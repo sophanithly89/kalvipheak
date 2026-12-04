@@ -36,7 +36,7 @@ function installTrigger() {   // រត់ម្តង (ឬរត់ម្តង
 /* ───────── ជំនួយ ───────── */
 const kh_ = s => String(s).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
 const iso_ = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
-function add_(ds, n) { const [y, m, d] = ds.split('-').map(Number); return iso_(new Date(y, m - 1, d + n)); }
+function add_(ds, n) { const [y, m, d] = ds.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
 function fd_(s) {
   const [y, m, d] = s.split('-').map(Number);
   return DAYS[new Date(y, m - 1, d).getDay()] + ' ' + kh_(d) + ' ' + MONTHS[m - 1] + ' ' + kh_(y);
@@ -136,7 +136,8 @@ function users_api_(b, u) {
 function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function pub_(o) {
   const x = {}; COLS.forEach(c => x[c] = o[c]);
-  ['secret', 'done', 'remind1d', 'remind30', 'remind6'].forEach(c => x[c] = o[c] === 'Y');
+  ['secret', 'done', 'remind1d', 'remind30'].forEach(c => x[c] = o[c] === 'Y');
+  x.remind6 = o.remind6 !== 'N';                      // ទទេ (កម្មវិធីចាស់) = បើក, 'N' = បិទ
   return x;
 }
 
@@ -167,7 +168,7 @@ function api_(b) {
     o.done = e.done ? 'Y' : '';
     o.remind1d = e.remind1d ? 'Y' : '';
     o.remind30 = e.remind30 ? 'Y' : '';
-    o.remind6 = e.remind6 ? 'Y' : '';
+    o.remind6 = e.remind6 ? 'Y' : 'N';
     o.secret = owner ? (e.secret ? 'Y' : '') : (cur ? cur.secret : '');
     o.updatedBy = u.name;
     if (cur && (cur.date !== o.date || cur.time !== o.time)) { o.sent1d = ''; o.sent30 = ''; o.sent6 = ''; }
@@ -333,22 +334,27 @@ function setupBot() {
 }
 
 /* ───────── ជូនដំណឹងតាមម៉ោង (trigger រាល់ ៥ នាទី) ───────── */
+/* ថ្ងៃ + ម៉ោង តាមម៉ោងកម្ពុជា (UTC+7 គ្មាន DST) មិនពឹងលើ timezone របស់ project */
+function kht_(date, time) {
+  const [h, m] = String(time).split(':');
+  return new Date(date + 'T' + ('0' + h).slice(-2) + ':' + m + ':00+07:00');
+}
 function checkReminders() {
   const now = new Date(), s = sheet_('Events');
   const mark = (o, c) => s.getRange(o._row, COLS.indexOf(c) + 1).setValue('Y');
   rows_().forEach(o => {
     if (o.deleted === 'Y' || o.done === 'Y' || !o.date) return;
-    const [y, m, d] = o.date.split('-').map(Number);
     const hasT = /^\d{1,2}:\d{2}$/.test(o.time);
-    const [hh, mm] = hasT ? o.time.split(':').map(Number) : [0, 0];
-    const start = new Date(y, m - 1, d, hh, mm);
+    const start = kht_(o.date, hasT ? o.time : '00:00');
     // ម៉ោង ៦ ព្រឹក ថ្ងៃប្រជុំ (បើប្រជុំមិនទាន់ចាប់ផ្តើម ឬគ្មានម៉ោង)
-    if (o.remind6 === 'Y' && o.sent6 !== 'Y' && o.date === iso_(now) && now.getHours() >= 6 && (!hasT || start > now)) {
+    // ទទេ = បើក (កម្មវិធីដែលបង្កើតមុនមានជួរ remind6); ម៉ោងគិតតាម TZ ភ្នំពេញ មិនមែន timezone របស់ project
+    if (o.remind6 !== 'N' && o.sent6 !== 'Y' && o.date === iso_(now) &&
+        Number(Utilities.formatDate(now, TZ, 'H')) >= 6 && (!hasT || start > now)) {
       send_('⏰ ជូនដំណឹងថ្ងៃនេះ (ម៉ោង ៦ ព្រឹក)\n\n' + body_(o)); mark(o, 'sent6');
     }
     if (start < now) return;
     if (o.remind1d === 'Y' && o.sent1d !== 'Y') {
-      const at = hasT ? new Date(start.getTime() - 864e5) : new Date(y, m - 1, d - 1, 18, 0);
+      const at = hasT ? new Date(start.getTime() - 864e5) : kht_(add_(o.date, -1), '18:00');
       if (now >= at) { send_('⏰ ជូនដំណឹងមុន ១ ថ្ងៃ\n\n' + body_(o)); mark(o, 'sent1d'); }
     }
     if (o.remind30 === 'Y' && hasT && o.sent30 !== 'Y' && now >= new Date(start.getTime() - 18e5)) {
