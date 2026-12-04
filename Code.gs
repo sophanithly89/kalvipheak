@@ -1,12 +1,18 @@
 /**
  * កាលវិភាគ — Backend (Google Apps Script, ភ្ជាប់ជាមួយ Google Sheets)
  * មុខងារ: ទិន្នន័យចែករំលែក, តួនាទី (owner/assistant), សម្ងាត់, ធុងសំរាម,
- *         Telegram bot (/today /tomorrow /week /month /all) តាម polling, ជូនដំណឹងតាមម៉ោង
+ *         Telegram bot (/today /tomorrow /week /nextweek /month /all) តាម polling,
+ *         សារសរុបថ្ងៃស្អែក ១៨:០០, ជូនដំណឹងមុន ៣០ នាទី, ស្ថានភាពចូលរួម, លិខិតអញ្ជើញ (Drive), ចម្លងទុកប្រចាំសប្តាហ៍
  */
 const TZ = 'Asia/Phnom_Penh';
 const P = PropertiesService.getScriptProperties();
 const COLS = ['id','k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note',
-  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6'];
+  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files'];
+// remind1d/sent1d/remind6/sent6/done លែងប្រើហើយ (ជំនួសដោយសារសរុប ១៨:០០ និង att) តែទុកជួរ កុំឱ្យខូចលំដាប់
+const FMT = 'A:AD';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
+const ATT = { yes: '✅ ចូលរួម', no: '❌ មិនចូលរួម', '': '⏳ មិនទាន់សម្រេចចិត្ត' };
+const att_ = v => (v === 'yes' || v === 'no') ? v : '';
+const MAX_FILE = 5 * 1024 * 1024;
 const TEXT_FIELDS = ['k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note'];
 const DAYS = ['ថ្ងៃអាទិត្យ','ថ្ងៃច័ន្ទ','ថ្ងៃអង្គារ','ថ្ងៃពុធ','ថ្ងៃព្រហស្បតិ៍','ថ្ងៃសុក្រ','ថ្ងៃសៅរ៍'];
 const MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
@@ -15,7 +21,7 @@ const MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const ev = ss.getSheetByName('Events') || ss.insertSheet('Events');
-  ev.getRange('A:AA').setNumberFormat('@');            // រក្សាថ្ងៃ/ម៉ោងជាអក្សរ
+  ev.getRange(FMT).setNumberFormat('@');               // រក្សាថ្ងៃ/ម៉ោងជាអក្សរ
   ev.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   ev.setFrozenRows(1);
   const us = ss.getSheetByName('Users') || ss.insertSheet('Users');
@@ -30,13 +36,18 @@ function installTrigger() {   // រត់ម្តង (ឬរត់ម្តង
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('checkReminders').timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger('pollTelegram').timeBased().everyMinutes(1).create();
+  ScriptApp.newTrigger('backupSheet').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(2).create();
   Logger.log(JSON.stringify(tgApi_('deleteWebhook', { drop_pending_updates: true })));
 }
 
 /* ───────── ជំនួយ ───────── */
 const kh_ = s => String(s).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
 const iso_ = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
+const today_ = () => iso_(new Date());
 function add_(ds, n) { const [y, m, d] = ds.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
+const dow_ = ds => new Date(ds + 'T00:00:00Z').getUTCDay();          // ថ្ងៃក្នុងសប្តាហ៍ពី yyyy-MM-dd (មិនពឹងលើ timezone)
+function monthEnd_(ds) { const [y, m] = ds.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
+function files_(o) { try { const a = JSON.parse((o && o.files) || '[]'); return Array.isArray(a) ? a : []; } catch (x) { return []; } }
 function fd_(s) {
   const [y, m, d] = s.split('-').map(Number);
   return DAYS[new Date(y, m - 1, d).getDay()] + ' ' + kh_(d) + ' ' + MONTHS[m - 1] + ' ' + kh_(y);
@@ -44,8 +55,8 @@ function fd_(s) {
 function sheet_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
 function rows_() {
   const s = sheet_('Events');
-  if (s.getLastColumn() < COLS.length) {                // ផ្ទាំងចាស់ គ្មានជួរ remind6/sent6
-    s.getRange('A:AA').setNumberFormat('@');
+  if (s.getLastColumn() < COLS.length) {                // ផ្ទាំងចាស់ គ្មានជួរថ្មីៗ (remind6, att, deletedAt, files)
+    s.getRange(FMT).setNumberFormat('@');
     s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   }
   const v = s.getDataRange().getValues().slice(1);
@@ -137,7 +148,8 @@ function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); t
 function pub_(o) {
   const x = {}; COLS.forEach(c => x[c] = o[c]);
   ['secret', 'done', 'remind1d', 'remind30'].forEach(c => x[c] = o[c] === 'Y');
-  x.remind6 = o.remind6 !== 'N';                      // ទទេ (កម្មវិធីចាស់) = បើក, 'N' = បិទ
+  x.att = att_(o.att);
+  x.files = files_(o);
   return x;
 }
 
@@ -151,31 +163,58 @@ function api_(b) {
   const all = rows_();
   const find = id => all.find(o => o.id === String(id));
 
-  if (b.action === 'list')
-    return { ok: true, role: u.role, name: u.name, username: u.username,
-             items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
+  if (b.action === 'list') {
+    const r = { ok: true, role: u.role, name: u.name, username: u.username,
+                items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
+    // ជំនួយការ៖ ឃើញតែ ថ្ងៃ/ម៉ោង របស់កម្មវិធីសម្ងាត់ (សម្រាប់ព្រមានម៉ោងជាន់គ្នា) គ្មានឈ្មោះ ឬព័ត៌មានផ្សេង
+    if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y').map(o => ({ date: o.date, end: o.end, time: o.time }));
+    return r;
+  }
 
   if (b.action === 'trash' && owner)
     return { ok: true, items: all.filter(o => o.deleted === 'Y').map(pub_) };
 
+  if (b.action === 'upload') return upload_(b);
+
+  let note = '';                                        // សារទៅ group ផ្ញើក្រោយដោះ lock
+  const out = (() => {
   if (b.action === 'save') return lock_(() => {
     const e = b.item || {};
     if (!String(e.title || '').trim() || !String(e.date || '').trim()) return { ok: false, error: 'missing' };
+    const date = String(e.date).trim();
+    let end = String(e.end || '').trim();
+    if (end && end < date) return { ok: false, error: 'badEnd' };
+    if (end === date) end = '';
     const cur = e.id ? find(e.id) : null;
     if (cur && cur.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
+    const old = cur ? Object.assign({}, cur) : null;
     const o = cur || { id: String(Date.now()), createdBy: u.name };
     TEXT_FIELDS.forEach(f => o[f] = String(e[f] || '').trim());
-    o.done = e.done ? 'Y' : '';
-    o.remind1d = e.remind1d ? 'Y' : '';
+    o.end = end;
     o.remind30 = e.remind30 ? 'Y' : '';
-    o.remind6 = e.remind6 ? 'Y' : 'N';
     o.secret = owner ? (e.secret ? 'Y' : '') : (cur ? cur.secret : '');
+    o.att = owner ? att_(e.att) : (cur ? att_(cur.att) : '');
     o.updatedBy = u.name;
-    if (cur && (cur.date !== o.date || cur.time !== o.time)) { o.sent1d = ''; o.sent30 = ''; o.sent6 = ''; }
+    // លិខិតអញ្ជើញ៖ ទទួលតែ id ឯកសារ ហើយបង្កើតតំណខ្លួនឯង; ឯកសារដែលដកចេញ → ដាក់ធុងសំរាម Drive
+    const nf = Array.isArray(e.files) ? e.files.filter(f => f && /^[\w-]{10,}$/.test(String(f.id || '')))
+      .slice(0, 10).map(f => ({ id: String(f.id), name: String(f.name || 'ឯកសារ').slice(0, 100),
+                                url: 'https://drive.google.com/file/d/' + f.id + '/view' })) : files_(cur);
+    const keep = nf.map(f => f.id);
+    files_(cur).filter(f => keep.indexOf(f.id) < 0).forEach(f => trashFile_(f.id));
+    o.files = nf.length ? JSON.stringify(nf) : '';
+    if (cur && (cur.date !== o.date || cur.time !== o.time)) { o.sent30 = ''; }
     const s = sheet_('Events');
     const row = cur ? cur._row : s.getLastRow() + 1;
     s.getRange(row, 1, 1, COLS.length).setValues([COLS.map(c => o[c] || '')]);
+    if (old && old.deleted !== 'Y' && ((old.end || old.date) >= today_() || (o.end || o.date) >= today_())) note = changeMsg_(old, o);
     return { ok: true, id: o.id };
+  });
+
+  if (b.action === 'att' && owner) return lock_(() => {   // ស្ថានភាពចូលរួម (តែម្ចាស់)
+    const o = find(b.id);
+    if (!o || o.deleted === 'Y') return { ok: false, error: 'notfound' };
+    sheet_('Events').getRange(o._row, COLS.indexOf('att') + 1).setValue(att_(b.att));
+    return { ok: true };
   });
 
   if (b.action === 'remove') return lock_(() => {
@@ -183,19 +222,69 @@ function api_(b) {
     if (!o) return { ok: false, error: 'notfound' };
     if (o.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
     const s = sheet_('Events');
-    s.getRange(o._row, COLS.indexOf('deleted') + 1).setValue('Y');
-    s.getRange(o._row, COLS.indexOf('deletedBy') + 1).setValue(u.name);
+    s.getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['Y', u.name]]);
+    s.getRange(o._row, COLS.indexOf('deletedAt') + 1).setValue(today_());
+    if (o.deleted !== 'Y' && (o.end || o.date) >= today_()) note = '❌ លុបចោល\n' + head_(o);
     return { ok: true };
   });
 
   if (b.action === 'restore' && owner) return lock_(() => {
     const o = find(b.id);
     if (!o) return { ok: false, error: 'notfound' };
-    sheet_('Events').getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['', '']]);
+    const s = sheet_('Events');
+    s.getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['', '']]);
+    s.getRange(o._row, COLS.indexOf('deletedAt') + 1).setValue('');
+    if (o.deleted === 'Y' && (o.end || o.date) >= today_()) note = '♻️ ស្តារវិញ\n\n' + body_(o);
     return { ok: true };
   });
 
   return { ok: false, error: 'forbidden' };
+  })();
+  if (note) { try { send_(note); } catch (x) { Logger.log(x); } }
+  return out;
+}
+
+/* ───────── លិខិតអញ្ជើញ (Google Drive) ───────── */
+function folder_(key, name) {                           // រក folder តាម id ក្នុង Script Properties ឬបង្កើតថ្មី
+  const id = P.getProperty(key);
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  const f = DriveApp.createFolder(name);
+  P.setProperty(key, f.getId());
+  return f;
+}
+function upload_(b) {
+  const mime = String(b.mime || ''), name = String(b.name || 'ឯកសារ').slice(0, 100);
+  if (!/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(mime)) return { ok: false, error: 'badfile' };
+  let bytes;
+  try { bytes = Utilities.base64Decode(String(b.data || '')); } catch (x) { return { ok: false, error: 'badfile' }; }
+  if (!bytes.length) return { ok: false, error: 'badfile' };
+  if (bytes.length > MAX_FILE) return { ok: false, error: 'toolarge' };
+  const file = folder_('FILES_FOLDER', 'Kalvipheak files').createFile(Utilities.newBlob(bytes, mime, name));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);   // អ្នកមានតំណមើលបាន
+  return { ok: true, file: { id: file.getId(), name: name, url: 'https://drive.google.com/file/d/' + file.getId() + '/view' } };
+}
+function trashFile_(id) {                               // ដាក់ធុងសំរាម តែឯកសារក្នុង folder របស់ app ប៉ុណ្ណោះ
+  try {
+    const fid = P.getProperty('FILES_FOLDER'), f = DriveApp.getFileById(id), ps = f.getParents();
+    while (ps.hasNext()) if (ps.next().getId() === fid) { f.setTrashed(true); return; }
+  } catch (x) { Logger.log('trashFile_: ' + x); }
+}
+
+/* ───────── ចម្លងទុក Sheet (trigger ប្រចាំសប្តាហ៍ ថ្ងៃអាទិត្យ ម៉ោង ២ យប់) ───────── */
+function backupSheet() {
+  const f = folder_('BACKUP_FOLDER', 'Kalvipheak backup');
+  DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).makeCopy('backup ' + today_(), f);
+  const list = [], it = f.getFiles();
+  while (it.hasNext()) { const x = it.next(); if (/^backup \d{4}-\d{2}-\d{2}$/.test(x.getName())) list.push(x); }
+  list.sort((a, b) => b.getName().localeCompare(a.getName())).slice(4).forEach(x => x.setTrashed(true));   // ទុក ៤ ច្បាប់
+}
+
+/* ───────── សម្អាតធុងសំរាម (លុបជាស្ថាពរ ក្រោយ ១ ឆ្នាំ) ───────── */
+function purgeTrash_() {
+  const limit = add_(today_(), -365), s = sheet_('Events');
+  rows_().filter(o => o.deleted === 'Y' && o.deletedAt && o.deletedAt < limit)
+    .sort((a, b) => b._row - a._row)                    // លុបពីក្រោមឡើងលើ កុំឱ្យលេខជួររំកិល
+    .forEach(o => { files_(o).forEach(f => trashFile_(f.id)); s.deleteRow(o._row); });
 }
 
 function doGet() { return ContentService.createTextOutput('OK'); }
@@ -224,6 +313,7 @@ function body_(o) {
   L.push(o.k === 'meet' ? '📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ' : '📢 សេចក្តីជូនដំណឹងកម្មវិធី');
   L.push('📝 ' + o.title, date);
   if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
+  L.push('📌 ស្ថានភាព៖ ' + ATT[att_(o.att)]);
   if (o.org) L.push('🎙 ក្រោមអធិបតីភាព៖ ' + o.org);
   if (o.place) L.push('📍 ' + o.place);
   if (o.map) L.push('🗺 ' + o.map);
@@ -233,13 +323,35 @@ function body_(o) {
   if (o.team) L.push('☎️ ទំនាក់ទំនង៖ ' + kh_(o.team));
   if (o.link) L.push('🔗 ' + o.link);
   if (o.note) L.push('💬 ' + o.note);
+  files_(o).forEach(f => L.push('📎 ' + f.name + '៖ ' + f.url));
   return L.join('\n');
 }
-function blocks_(from, to, head) {
+/* ឈ្មោះ ថ្ងៃ ម៉ោង (សម្ងាត់ = រវល់) សម្រាប់សារលុប */
+function head_(o) {
+  const L = [];
+  if (o.secret !== 'Y') L.push('📝 ' + o.title);
+  L.push('📅 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : ''));
+  if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
+  if (o.secret === 'Y') L.push('⛔ រវល់');
+  return L.join('\n');
+}
+/* សារពេលប្តូរ ថ្ងៃ/ម៉ោង/ទីកន្លែង (a = ចាស់, b = ថ្មី); ទទេ បើគ្មានអ្វីប្តូរ */
+function changeMsg_(a, b) {
+  const dt = o => fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '');
+  const tm = t => t ? kh_(t) : 'គ្មានម៉ោង';
+  const L = [];
+  if (dt(a) !== dt(b)) L.push('📅 ' + dt(a) + ' → ' + dt(b));
+  if (a.time !== b.time) L.push('⏰ ' + tm(a.time) + ' → ' + tm(b.time));
+  if (b.secret !== 'Y' && a.secret !== 'Y' && a.place !== b.place) L.push('📍 ' + (a.place || 'គ្មាន') + ' → ' + (b.place || 'គ្មាន'));
+  if (!L.length) return '';
+  if (b.secret === 'Y') return '✏️ ប្តូរកាលវិភាគ (⛔ រវល់)\n' + L.join('\n');
+  return '✏️ ប្តូរកាលវិភាគ\n📝 ' + b.title + (b.time && a.time === b.time ? '\n⏰ ម៉ោង ' + kh_(b.time) : '') + '\n' + L.join('\n');
+}
+function blocks_(from, to, head, empty) {
   const ev = rows_()
     .filter(o => o.deleted !== 'Y' && (o.end || o.date) >= from && o.date <= to)
     .sort((a, b) => (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99')));
-  if (!ev.length) return [head + '\n\n📭 មិនមានកម្មវិធី'];
+  if (!ev.length) return [empty || head + '\n\n📭 មិនមានកម្មវិធី'];
   const byDay = {};
   ev.forEach(o => (byDay[o.date] = byDay[o.date] || []).push(o));
   const out = [head];
@@ -251,7 +363,8 @@ function blocks_(from, to, head) {
   return out;
 }
 function send_(text) {
-  const r = tgApi_('sendMessage', { chat_id: String(P.getProperty('CHAT_ID')).trim(), text: text, disable_web_page_preview: true });
+  const r = tgApi_('sendMessage', { chat_id: String(P.getProperty('CHAT_ID')).trim(), text: text,
+                                     disable_web_page_preview: true, protect_content: true });   // បិទ forward/ចម្លង
   if (!r.ok) Logger.log('sendMessage បរាជ័យ: ' + JSON.stringify(r));
   return r;
 }
@@ -289,13 +402,14 @@ function pollTelegram() {
     });
   } finally { l.releaseLock(); }
 }
-function sendBlocks_(bl) {                               // បំបែកសារកុំឱ្យលើស ៤០៩៦ តួអក្សរ
-  let cur = '';
+function sendBlocks_(bl) {                               // បំបែកសារកុំឱ្យលើស ៤០៩៦ តួអក្សរ; true = ផ្ញើបានទាំងអស់
+  let cur = '', ok = true;
   bl.forEach(b => {
-    if (cur && (cur + '\n\n' + b).length > 3800) { send_(cur); cur = b; }
+    if (cur && (cur + '\n\n' + b).length > 3800) { ok = send_(cur).ok && ok; cur = b; }
     else cur = cur ? cur + '\n\n' + b : b;
   });
-  if (cur) send_(cur);
+  if (cur) ok = send_(cur).ok && ok;
+  return ok;
 }
 function tg_(u) {
   const m = u.message || u.edited_message;
@@ -310,8 +424,9 @@ function tg_(u) {
   let r = null, title = '';
   if (is('tomorrow', 'ថ្ងៃស្អែក')) { const d = add_(today, 1); r = [d, d]; title = 'ថ្ងៃស្អែក'; }
   else if (is('today', 'ថ្ងៃនេះ')) { r = [today, today]; title = 'ថ្ងៃនេះ'; }
-  else if (is('week', 'សប្តាហ៍នេះ')) { r = [today, add_(today, (7 - new Date().getDay()) % 7)]; title = 'សប្តាហ៍នេះ'; }
-  else if (is('month', 'ខែនេះ')) { const n = new Date(); r = [today, iso_(new Date(n.getFullYear(), n.getMonth() + 1, 0))]; title = 'ខែនេះ'; }
+  else if (is('week', 'សប្តាហ៍នេះ')) { r = [today, add_(today, (7 - dow_(today)) % 7)]; title = 'សប្តាហ៍នេះ'; }   // ថ្ងៃនេះ → អាទិត្យ
+  else if (is('nextweek', 'សប្តាហ៍ក្រោយ')) { const d = add_(today, (8 - dow_(today)) % 7 || 7); r = [d, add_(d, 6)]; title = 'សប្តាហ៍ក្រោយ'; }   // ច័ន្ទ → អាទិត្យ
+  else if (is('month', 'ខែនេះ')) { r = [today, monthEnd_(today)]; title = 'ខែនេះ'; }
   else if (is('all', 'ទាំងអស់')) { r = [today, '9999-12-31']; title = 'ទាំងអស់'; }
   if (r) sendBlocks_(blocks_(r[0], r[1], '📅 កម្មវិធី' + title));
 }
@@ -321,6 +436,7 @@ function setupBot() {
     { command: 'today', description: 'កម្មវិធីថ្ងៃនេះ' },
     { command: 'tomorrow', description: 'កម្មវិធីថ្ងៃស្អែក' },
     { command: 'week', description: 'កម្មវិធីសប្តាហ៍នេះ' },
+    { command: 'nextweek', description: 'កម្មវិធីសប្តាហ៍ក្រោយ' },
     { command: 'month', description: 'កម្មវិធីខែនេះ' },
     { command: 'all', description: 'កម្មវិធីទាំងអស់ដែលនឹងមកដល់' }
   ] })));
@@ -328,7 +444,8 @@ function setupBot() {
     chat_id: String(P.getProperty('CHAT_ID')).trim(),
     text: '⌨️ ចុចប៊ូតុងខាងក្រោម ដើម្បីមើលកាលវិភាគ',
     reply_markup: { keyboard: [[{ text: 'ថ្ងៃនេះ' }, { text: 'ថ្ងៃស្អែក' }],
-                               [{ text: 'សប្តាហ៍នេះ' }, { text: 'ខែនេះ' }, { text: 'ទាំងអស់' }]],
+                               [{ text: 'សប្តាហ៍នេះ' }, { text: 'សប្តាហ៍ក្រោយ' }],
+                               [{ text: 'ខែនេះ' }, { text: 'ទាំងអស់' }]],
                     resize_keyboard: true, is_persistent: true }
   }).ok));
 }
@@ -340,25 +457,21 @@ function kht_(date, time) {
   return new Date(date + 'T' + ('0' + h).slice(-2) + ':' + m + ':00+07:00');
 }
 function checkReminders() {
-  const now = new Date(), s = sheet_('Events');
-  const mark = (o, c) => s.getRange(o._row, COLS.indexOf(c) + 1).setValue('Y');
+  const now = new Date(), today = iso_(now), hour = Number(Utilities.formatDate(now, TZ, 'H'));
+  // សារសរុបកម្មវិធីថ្ងៃស្អែក (០០:០០-២៤:០០) ម្តងក្នុងមួយថ្ងៃ ចាប់ពីម៉ោង ១៨:០០; កត់តែពេលផ្ញើបាន
+  const tmr = add_(today, 1);
+  if (hour >= 18 && P.getProperty('SENT_TOMORROW') !== tmr) {
+    if (sendBlocks_(blocks_(tmr, tmr, '🌙 កម្មវិធីថ្ងៃស្អែក', '🌙 ថ្ងៃស្អែកគ្មានកម្មវិធី'))) P.setProperty('SENT_TOMORROW', tmr);
+  }
+  // មុន ៣០ នាទី (ត្រូវមានម៉ោង); កត់ sent30 តែពេលផ្ញើបាន បើបរាជ័យ សាកម្តងទៀតក្នុង ៥ នាទីបន្ទាប់
+  const s = sheet_('Events');
   rows_().forEach(o => {
-    if (o.deleted === 'Y' || o.done === 'Y' || !o.date) return;
-    const hasT = /^\d{1,2}:\d{2}$/.test(o.time);
-    const start = kht_(o.date, hasT ? o.time : '00:00');
-    // ម៉ោង ៦ ព្រឹក ថ្ងៃប្រជុំ (បើប្រជុំមិនទាន់ចាប់ផ្តើម ឬគ្មានម៉ោង)
-    // ទទេ = បើក (កម្មវិធីដែលបង្កើតមុនមានជួរ remind6); ម៉ោងគិតតាម TZ ភ្នំពេញ មិនមែន timezone របស់ project
-    if (o.remind6 !== 'N' && o.sent6 !== 'Y' && o.date === iso_(now) &&
-        Number(Utilities.formatDate(now, TZ, 'H')) >= 6 && (!hasT || start > now)) {
-      send_('⏰ ជូនដំណឹងថ្ងៃនេះ (ម៉ោង ៦ ព្រឹក)\n\n' + body_(o)); mark(o, 'sent6');
-    }
-    if (start < now) return;
-    if (o.remind1d === 'Y' && o.sent1d !== 'Y') {
-      const at = hasT ? new Date(start.getTime() - 864e5) : kht_(add_(o.date, -1), '18:00');
-      if (now >= at) { send_('⏰ ជូនដំណឹងមុន ១ ថ្ងៃ\n\n' + body_(o)); mark(o, 'sent1d'); }
-    }
-    if (o.remind30 === 'Y' && hasT && o.sent30 !== 'Y' && now >= new Date(start.getTime() - 18e5)) {
-      send_('⏰ ជូនដំណឹងមុន ៣០ នាទី\n\n' + body_(o)); mark(o, 'sent30');
-    }
+    if (o.deleted === 'Y' || !o.date || o.remind30 !== 'Y' || o.sent30 === 'Y') return;
+    if (!/^\d{1,2}:\d{2}$/.test(o.time)) return;
+    const start = kht_(o.date, o.time);
+    if (start < now || now < new Date(start.getTime() - 18e5)) return;
+    if (send_('⏰ ជូនដំណឹងមុន ៣០ នាទី\n\n' + body_(o)).ok) s.getRange(o._row, COLS.indexOf('sent30') + 1).setValue('Y');
   });
+  // សម្អាតធុងសំរាម ម្តងក្នុងមួយថ្ងៃ
+  if (P.getProperty('PURGED') !== today) { purgeTrash_(); P.setProperty('PURGED', today); }
 }
