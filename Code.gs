@@ -6,7 +6,7 @@
 const TZ = 'Asia/Phnom_Penh';
 const P = PropertiesService.getScriptProperties();
 const COLS = ['id','k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note',
-  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30'];
+  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6'];
 const TEXT_FIELDS = ['k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note'];
 const DAYS = ['ថ្ងៃអាទិត្យ','ថ្ងៃច័ន្ទ','ថ្ងៃអង្គារ','ថ្ងៃពុធ','ថ្ងៃព្រហស្បតិ៍','ថ្ងៃសុក្រ','ថ្ងៃសៅរ៍'];
 const MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
@@ -15,7 +15,7 @@ const MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const ev = ss.getSheetByName('Events') || ss.insertSheet('Events');
-  ev.getRange('A:Y').setNumberFormat('@');            // រក្សាថ្ងៃ/ម៉ោងជាអក្សរ
+  ev.getRange('A:AA').setNumberFormat('@');            // រក្សាថ្ងៃ/ម៉ោងជាអក្សរ
   ev.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   ev.setFrozenRows(1);
   const us = ss.getSheetByName('Users') || ss.insertSheet('Users');
@@ -43,7 +43,12 @@ function fd_(s) {
 }
 function sheet_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
 function rows_() {
-  const v = sheet_('Events').getDataRange().getValues().slice(1);
+  const s = sheet_('Events');
+  if (s.getLastColumn() < COLS.length) {                // ផ្ទាំងចាស់ គ្មានជួរ remind6/sent6
+    s.getRange('A:AA').setNumberFormat('@');
+    s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+  }
+  const v = s.getDataRange().getValues().slice(1);
   return v.map((r, i) => { const o = { _row: i + 2 }; COLS.forEach((c, j) => o[c] = String(r[j] ?? '')); return o; })
           .filter(o => o.id);
 }
@@ -131,7 +136,7 @@ function users_api_(b, u) {
 function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function pub_(o) {
   const x = {}; COLS.forEach(c => x[c] = o[c]);
-  ['secret', 'done', 'remind1d', 'remind30'].forEach(c => x[c] = o[c] === 'Y');
+  ['secret', 'done', 'remind1d', 'remind30', 'remind6'].forEach(c => x[c] = o[c] === 'Y');
   return x;
 }
 
@@ -162,9 +167,10 @@ function api_(b) {
     o.done = e.done ? 'Y' : '';
     o.remind1d = e.remind1d ? 'Y' : '';
     o.remind30 = e.remind30 ? 'Y' : '';
+    o.remind6 = e.remind6 ? 'Y' : '';
     o.secret = owner ? (e.secret ? 'Y' : '') : (cur ? cur.secret : '');
     o.updatedBy = u.name;
-    if (cur && (cur.date !== o.date || cur.time !== o.time)) { o.sent1d = ''; o.sent30 = ''; }
+    if (cur && (cur.date !== o.date || cur.time !== o.time)) { o.sent1d = ''; o.sent30 = ''; o.sent6 = ''; }
     const s = sheet_('Events');
     const row = cur ? cur._row : s.getLastRow() + 1;
     s.getRange(row, 1, 1, COLS.length).setValues([COLS.map(c => o[c] || '')]);
@@ -336,6 +342,10 @@ function checkReminders() {
     const hasT = /^\d{1,2}:\d{2}$/.test(o.time);
     const [hh, mm] = hasT ? o.time.split(':').map(Number) : [0, 0];
     const start = new Date(y, m - 1, d, hh, mm);
+    // ម៉ោង ៦ ព្រឹក ថ្ងៃប្រជុំ (បើប្រជុំមិនទាន់ចាប់ផ្តើម ឬគ្មានម៉ោង)
+    if (o.remind6 === 'Y' && o.sent6 !== 'Y' && o.date === iso_(now) && now.getHours() >= 6 && (!hasT || start > now)) {
+      send_('⏰ ជូនដំណឹងថ្ងៃនេះ (ម៉ោង ៦ ព្រឹក)\n\n' + body_(o)); mark(o, 'sent6');
+    }
     if (start < now) return;
     if (o.remind1d === 'Y' && o.sent1d !== 'Y') {
       const at = hasT ? new Date(start.getTime() - 864e5) : new Date(y, m - 1, d - 1, 18, 0);
