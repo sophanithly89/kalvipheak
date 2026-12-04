@@ -211,7 +211,19 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
 firebase init hosting:github
 ```
 
-ឆ្លើយសំណួរ៖ repo `sophanithly89/kalvipheak`, **កុំ** សរសេរជាន់ workflow ដែលមានស្រាប់ (ឆ្លើយ **No** ពេលសួរ set up workflow ឬ overwrite)។ បើមិនទាន់ធ្វើ ត្រូវ deploy ដោយដៃ (ជំហាន ៣.៣) រាល់ពេលកែ app។
+ឆ្លើយសំណួរ៖
+
+| សំណួរ | ចម្លើយ |
+|---|---|
+| GitHub repository | `sophanithly89/kalvipheak` (វាយឱ្យត្រូវ គ្មាន space) |
+| Run a build script before every deploy? | **No** |
+| PR previews workflow … Overwrite? | **Yes** |
+| Automatic deployment … when a PR is merged? | **Yes** |
+| Branch | `main` |
+| `firebase-hosting-merge.yml` already exists. Overwrite? | **No** (រក្សាឯកសារដែលមានស្រាប់) |
+| Install agent skills? | ជម្រើស (ឯកសារវា ត្រូវបាន ignore រួចហើយ) |
+
+ពេលឃើញ `Uploaded service account JSON to GitHub as secret FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` មានន័យថារួចរាល់។ បើ `firebase.json` ត្រូវបានរៀបទម្រង់ថ្មី ខ្លឹមសារនៅដដែល អាចដាក់វិញដោយ `git checkout firebase.json`។ (secret នេះកំណត់រួចហើយនៅ ៥ ធ្នូ ២០២៦ ត្រូវធ្វើម្តងទៀតតែពេលផ្ទេរ project ប៉ុណ្ណោះ)
 
 ពិនិត្យថាដើរ៖
 1. ក្នុង GitHub repo → **Settings → Secrets and variables → Actions** ត្រូវឃើញ `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026`
