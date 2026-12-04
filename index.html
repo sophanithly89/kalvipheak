@@ -154,6 +154,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <textarea id="fNote"></textarea>
     <p class="grp">ជូនដំណឹងតាម Telegram</p>
     <label class="chk"><input type="checkbox" id="fR1"> 🔔 មុន ១ ថ្ងៃ</label>
+    <label class="chk"><input type="checkbox" id="fR6"> 🔔 ម៉ោង ៦ ព្រឹក ថ្ងៃប្រជុំ</label>
     <label class="chk"><input type="checkbox" id="fR30"> 🔔 មុន ៣០ នាទី (ត្រូវមានម៉ោង)</label>
     <label class="chk" id="secretBox"><input type="checkbox" id="fSecret"> 🔒 សម្ងាត់ (ឃើញតែម្ចាស់)</label>
     <button class="save" id="save">រក្សាទុក</button>
@@ -193,7 +194,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* ← ដាក់តំណ Web App (/exec) របស់ Apps Script នៅទីនេះ */
 var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
-var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","done","remind1d","remind30"];
+var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","done","remind1d","remind30","remind6"];
 var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
@@ -324,7 +325,7 @@ function info(i){var s="";
 function byLine(i){var a=[];
   if(i.createdBy)a.push("បង្កើតដោយ "+esc(i.createdBy));
   if(i.updatedBy&&i.updatedBy!==i.createdBy)a.push("កែដោយ "+esc(i.updatedBy));
-  var r=[];if(i.remind1d)r.push("មុន ១ ថ្ងៃ");if(i.remind30&&i.time)r.push("មុន ៣០ នាទី");
+  var r=[];if(i.remind1d)r.push("មុន ១ ថ្ងៃ");if(i.remind6)r.push("ម៉ោង ៦ ព្រឹក");if(i.remind30&&i.time)r.push("មុន ៣០ នាទី");
   if(r.length)a.push("🔔 "+r.join(", "));
   return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
 function sortKey(i){return i.date+(i.time||"99:99")}
@@ -380,7 +381,7 @@ function openSheet(i){
   $("#fPlace").value=i&&i.place||"";$("#fNote").value=i&&i.note||"";
   $("#fOrg").value=i&&i.org||"";$("#fLink").value=i&&i.link||"";$("#fPeople").value=i&&i.people||"";$("#fAgenda").value=i&&i.agenda||"";
   $("#fMap").value=i&&i.map||"";$("#fTeam").value=i&&i.team||"";$("#fDress").value=i&&i.dress||"";
-  $("#fR1").checked=i?!!i.remind1d:true;$("#fR30").checked=i?!!i.remind30:true;
+  $("#fR1").checked=i?!!i.remind1d:true;$("#fR6").checked=i?!!i.remind6:true;$("#fR30").checked=i?!!i.remind30:true;
   $("#fSecret").checked=!!(i&&i.secret);$("#secretBox").hidden=!isOwner();
   unbusy($("#save"));
   $("#scrim").classList.add("open");setTimeout(function(){$("#fTitle").focus()},50)
@@ -399,7 +400,7 @@ $("#save").onclick=function(){
   if($("#fEnd").value&&$("#fEnd").value<$("#fDate").value){toast("ថ្ងៃដល់ត្រូវនៅក្រោយថ្ងៃចាប់ផ្តើម");return}
   var cur=editId?find(editId):null;
   var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value,time:$("#fTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
-    done:cur?!!cur.done:false,remind1d:$("#fR1").checked,remind30:$("#fR30").checked,
+    done:cur?!!cur.done:false,remind1d:$("#fR1").checked,remind6:$("#fR6").checked,remind30:$("#fR30").checked,
     secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
   if(o.remind30&&!o.time)toast("«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
   busy(b,"កំពុងរក្សាទុក...");
