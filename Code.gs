@@ -461,7 +461,7 @@ function checkReminders() {
   // សារសរុបកម្មវិធីថ្ងៃស្អែក (០០:០០-២៤:០០) ម្តងក្នុងមួយថ្ងៃ ចាប់ពីម៉ោង ១៨:០០; កត់តែពេលផ្ញើបាន
   const tmr = add_(today, 1);
   if (hour >= 18 && P.getProperty('SENT_TOMORROW') !== tmr) {
-    if (sendBlocks_(blocks_(tmr, tmr, '🌙 កម្មវិធីថ្ងៃស្អែក', '🌙 ថ្ងៃស្អែកគ្មានកម្មវិធី'))) P.setProperty('SENT_TOMORROW', tmr);
+    if (sendBlocks_(blocks_(tmr, tmr, '🗓 កម្មវិធីថ្ងៃស្អែក', '🗓 ថ្ងៃស្អែកគ្មានកម្មវិធី'))) P.setProperty('SENT_TOMORROW', tmr);
   }
   // មុន ៣០ នាទី (ត្រូវមានម៉ោង); កត់ sent30 តែពេលផ្ញើបាន បើបរាជ័យ សាកម្តងទៀតក្នុង ៥ នាទីបន្ទាប់
   const s = sheet_('Events');
