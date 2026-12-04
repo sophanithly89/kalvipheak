@@ -13,6 +13,7 @@
 - [ផ្នែក ៤៖ ចូល app លើកដំបូង និងបន្ថែមអ្នកប្រើ](#ផ្នែក-៤-ចូល-app-លើកដំបូង-និងបន្ថែមអ្នកប្រើ)
 - [ផ្នែក ៥៖ ដំឡើង app លើទូរសព្ទ](#ផ្នែក-៥-ដំឡើង-app-លើទូរសព្ទ)
 - [ផ្នែក ៦៖ ពេលកែកូដ ឬធ្វើបច្ចុប្បន្នភាព](#ផ្នែក-៦-ពេលកែកូដ-ឬធ្វើបច្ចុប្បន្នភាព)
+- [ផ្នែក ៧៖ Script Properties លម្អិត](#ផ្នែក-៧-script-properties-លម្អិត)
 - [បញ្ជីពិនិត្យចុងក្រោយ](#បញ្ជីពិនិត្យចុងក្រោយ)
 - [ដោះស្រាយបញ្ហា](#ដោះស្រាយបញ្ហា)
 
@@ -106,6 +107,8 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
    - ចាំបាច់ ដើម្បីឱ្យ bot អានពាក្យបញ្ជាដូចជា «ថ្ងៃនេះ» ដែលគ្មាន `/`
 
 ### ២.៣ ដាក់ `BOT_TOKEN` ក្នុង Script Properties
+
+> ការពន្យល់ពេញលេញពី property នីមួយៗ មាននៅ [ផ្នែក ៧](#ផ្នែក-៧-script-properties-លម្អិត)។
 
 1. ក្នុង Apps Script ចុច ⚙️ **Project Settings** (រូបតំណាងខាងឆ្វេង)
 2. រំកិលចុះក្រោមដល់ **Script Properties** → **Add script property**
@@ -317,6 +320,80 @@ App ជា PWA ដំឡើងលើអេក្រង់ដើមបាន ដ�
    - **កុំ** ចុច «New deployment» ព្រោះវាបង្កើតតំណ `/exec` ថ្មី ហើយ app នឹងភ្ជាប់មិនបាន
 4. បើកំណែថ្មីមាន trigger ឬម៉ឺនុយ bot ថ្មី រត់ `installTrigger` និង `setupBot` ម្តងទៀត
 5. បើ `index.html` ពឹងលើ API ថ្មីក្នុង `Code.gs` ត្រូវ deploy `Code.gs` **មុន** deploy `index.html`
+
+---
+
+## ផ្នែក ៧៖ Script Properties លម្អិត
+
+**Script Properties** ជាកន្លែងរក្សាទុកតម្លៃសម្ងាត់ និងស្ថានភាពរបស់ server ក្នុង Apps Script។ វាមិននៅក្នុងកូដ `Code.gs` ទេ ដូច្នេះ repo អាចជា public បានដោយសុវត្ថិភាព ហើយពេល paste `Code.gs` ថ្មី តម្លៃទាំងនេះនៅដដែល។
+
+### ៧.១ បើកមើល និងកែ
+
+1. បើក Apps Script (ពី Sheet៖ **Extensions → Apps Script**)
+2. ចុច ⚙️ **Project Settings** នៅរបារខាងឆ្វេង
+3. រំកិលចុះដល់ **Script Properties**
+4. ចុច **Edit script properties** ហើយ៖
+   - **បន្ថែម**៖ **Add script property** → វាយ Property និង Value
+   - **កែ**៖ ចុចលើប្រអប់ Value ហើយវាយតម្លៃថ្មី
+   - **លុប**៖ ចុច 🗑 នៅខាងស្តាំជួរ
+5. ចុច **Save script properties** (បើមិនចុច ការកែនឹងបាត់)
+
+> ឈ្មោះ Property ត្រូវវាយ **អក្សរធំ** ឱ្យត្រូវគ្រប់តួ (ឧ. `BOT_TOKEN` មិនមែន `bot_token`) ហើយគ្មាន space ខាងមុខ ឬខាងក្រោយ Value។
+
+### ៧.២ Property ដែលអ្នកត្រូវដាក់ដោយដៃ
+
+| Property | តម្លៃ | ដាក់ពេលណា | បើខុស ឬគ្មាន |
+|---|---|---|---|
+| `BOT_TOKEN` | token ពី @BotFather រាង `123456789:AAH…` | ជំហាន ២.៣ | bot មិនផ្ញើ មិនឆ្លើយ; `testTelegram` បង្ហាញ `BOT_TOKEN: ខុស` |
+| `CHAT_ID` | id របស់ group រាង `-100xxxxxxxxxx` (មានសញ្ញា `-`) | ជំហាន ២.៥ | សារមិនចូល group; bot មិនឆ្លើយពាក្យបញ្ជា ហើយ log `pollTelegram` សរសេរ `មិនឆ្លើយ: សារមកពី chat …` |
+
+**`BOT_TOKEN`**
+- ជាសោចូលបញ្ជា bot ទាំងស្រុង។ អ្នកមាន token អាចផ្ញើសារក្នុងឈ្មោះ bot បាន
+- **កុំ** ផ្ញើក្នុង chat, កុំដាក់ក្នុង git, កុំថតអេក្រង់ចែករំលែក
+- បើ token លេចធ្លាយ៖ ក្នុង @BotFather ផ្ញើ `/revoke` → ជ្រើស bot → ទទួល token ថ្មី → ដាក់ក្នុង `BOT_TOKEN` វិញ → រត់ `testTelegram`
+
+**`CHAT_ID`**
+- Bot ផ្ញើសារទៅ group នេះតែមួយគត់ ហើយឆ្លើយតែសារពី group នេះ (សារពីកន្លែងផ្សេងមិនឆ្លើយទេ)
+- Telegram អាចប្តូរ group ធម្មតាទៅជា supergroup (ឧ. ពេលបើក history ឬធ្វើជា public) ហើយ **CHAT_ID ប្រែ**។ រកលេខថ្មីតាមជំហាន ២.៥ ហើយដាក់ជំនួស
+- ចង់ប្តូរទៅ group ថ្មី៖ បន្ថែម bot ជា admin ក្នុង group ថ្មី → ដាក់ `CHAT_ID` ថ្មី → រត់ `setupBot` ម្តងទៀត (ដើម្បីដាក់ប៊ូតុងខ្មែរក្នុង group ថ្មី)
+
+### ៧.៣ Property ដែល server បង្កើតដោយខ្លួនឯង
+
+ពួកវាលេចឡើងដោយស្វ័យប្រវត្តិ។ **ជាធម្មតាកុំកែ ឬលុប** លុះត្រាតែដោះស្រាយបញ្ហាដូចក្នុងជួរចុងក្រោយ។
+
+| Property | បង្កើតដោយ | តួនាទី | បើលុប |
+|---|---|---|---|
+| `TG_OFFSET` | `pollTelegram` | លេខសារ Telegram ចុងក្រោយដែលបានអាន ដើម្បីកុំឆ្លើយសារដដែលពីរដង | ជាធម្មតាគ្មានបញ្ហា ព្រោះ Telegram លុបសារដែលបានអានរួចហើយ; server បង្កើតវាឡើងវិញពេលមានសារថ្មី |
+| `SENT_TOMORROW` | `checkReminders` | ថ្ងៃ (`yyyy-mm-dd`) ដែលសារសរុប «🗓 កម្មវិធីថ្ងៃស្អែក» បានផ្ញើរួច | បើលុបក្រោយ ១៨:០០ សារសរុបនឹងផ្ញើម្តងទៀតក្នុង ៥ នាទី (ប្រើបានពេលចង់ផ្ញើឡើងវិញ) |
+| `PURGED` | `checkReminders` | ថ្ងៃដែលបានសម្អាតធុងសំរាមរួច (លុបកម្មវិធីដែលនៅធុងសំរាមលើស ១ ឆ្នាំ) | សម្អាតម្តងទៀតក្នុង ៥ នាទី (គ្មានគ្រោះថ្នាក់) |
+| `FILES_FOLDER` | ផ្ទុកលិខិតអញ្ជើញលើកដំបូង | id របស់ folder Drive «Kalvipheak files» ដែលរក្សាលិខិតអញ្ជើញ | លិខិតថ្មីទៅ folder ថ្មី; លិខិតចាស់នៅដដែល តែមិនត្រូវបានសម្អាតស្វ័យប្រវត្តិក្រោយ ១ ឆ្នាំទៀតទេ |
+| `BACKUP_FOLDER` | `backupSheet` លើកដំបូង | id របស់ folder Drive «Kalvipheak backup» ដែលរក្សាច្បាប់ចម្លង Sheet ប្រចាំសប្តាហ៍ | ច្បាប់ចម្លងថ្មីទៅ folder ថ្មី; folder ចាស់នៅដដែល (ត្រូវលុបដោយដៃ) |
+| `TG_SECRET` | `setup` | សោសម្រាប់ webhook Telegram (កំណែចាស់)។ ឥឡូវប្រើ polling ជំនួសហើយ | គ្មានផលប៉ះពាល់ |
+
+> **រក folder ក្នុង Drive៖** ចម្លង id ពី `FILES_FOLDER` ឬ `BACKUP_FOLDER` ហើយបើក `https://drive.google.com/drive/folders/` + id។ ឬស្វែងរក «Kalvipheak» ក្នុង Google Drive។
+
+### ៧.៤ សុវត្ថិភាព
+
+- អ្នកណាដែលមានសិទ្ធិ **កែ** Google Sheet អាចបើក Apps Script ហើយមើល Script Properties (រួមទាំង `BOT_TOKEN`) បាន។ នេះជាហេតុផលមួយទៀតដែល **មិនត្រូវចែករំលែក Sheet ទៅជំនួយការ**
+- កូដចូល និងពាក្យសម្ងាត់អ្នកប្រើ **មិន** នៅក្នុង Script Properties ទេ។ វានៅក្នុងផ្ទាំង `Users` (ពាក្យសម្ងាត់រក្សាជា hash)
+- ពេលផ្ទេរ project ទៅគណនី Google ថ្មី (ចម្លង Sheet)៖ Script Properties **មិនចម្លងតាមទេ**។ ត្រូវដាក់ `BOT_TOKEN` និង `CHAT_ID` ម្តងទៀត ហើយរត់ `setup`, `installTrigger`, `setupBot`
+
+### ៧.៥ ពិនិត្យរហ័ស
+
+រត់ **`testTelegram`** ក្នុង Apps Script ហើយមើល Execution log៖
+
+```text
+BOT_TOKEN: ត្រឹមត្រូវ @kalvipheak_bot
+CHAT_ID: "-100xxxxxxxxxx"
+webhook: គ្មាន ✓, pending 0
+triggers: checkReminders, pollTelegram, backupSheet
+TG_OFFSET: 123456789
+ផ្ញើសារសាកល្បង: បាន ✓
+```
+
+- `BOT_TOKEN: ខុស …` → ពិនិត្យ token (ចម្លងម្តងទៀតពី @BotFather)
+- `CHAT_ID: null` → មិនទាន់ដាក់ `CHAT_ID`
+- `ផ្ញើសារសាកល្បង: បរាជ័យ … chat not found` → `CHAT_ID` ខុស ឬ bot មិននៅក្នុង group
 
 ---
 
