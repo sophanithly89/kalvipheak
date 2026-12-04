@@ -3,3 +3,7 @@
 firebase-debug.log
 node_modules/
 .env
+# Firebase agent skills (ក្នុងកុំព្យូទ័រប៉ុណ្ណោះ)
+.agents/
+.claude/skills/
+skills-lock.json

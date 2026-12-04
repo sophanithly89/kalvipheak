@@ -102,7 +102,7 @@ Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូល
 firebase deploy --only hosting --project kalvipheak-2026
 ```
 
-ការ deploy ស្វ័យប្រវត្តិពី GitHub Actions ត្រូវការ secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` (រត់ `firebase init hosting:github` ម្តង)។ បើមិនទាន់មាន ត្រូវ deploy ដោយដៃដូចខាងលើ
+ពេល merge ចូល `main` GitHub Actions deploy ដោយខ្លួនឯង (secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` កំណត់រួចហើយ)។ PR នីមួយៗក៏មានតំណ preview សម្រាប់មើលមុន merge ដែរ។ ពាក្យបញ្ជាខាងលើប្រើពេលចង់ deploy ដោយដៃ
 
 ## ពេលកែកូដ
 
