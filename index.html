@@ -7,8 +7,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#f2f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1822" media="(prefers-color-scheme: dark)">
+<script>/* ពណ៌ស្រាល/ងងឹតដែលបានជ្រើស (មុនពេលបង្ហាញ កុំឱ្យភ្លឹបភ្លែត) */try{var t=localStorage.getItem("schedule.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -26,7 +27,16 @@ main{max-width:560px;margin:0 auto;padding:22px 18px calc(110px + env(safe-area-
 h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .date{color:var(--mute);margin:2px 0 14px;font-size:.9rem}
-.avatar{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:none}
+.headr{display:flex;align-items:center;gap:8px;min-width:0}
+.meName{font-weight:600;font-size:.95rem;text-align:right;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.meName small{display:block;font-weight:400;font-size:.78rem;color:var(--mute)}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.seg3 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.seg3 button[aria-pressed="true"]{border:1.5px solid var(--ink);background:var(--soft);font-weight:700}
 .sum{display:flex;gap:10px;margin-bottom:14px}
 .sum div{flex:1;background:var(--card);border:1px solid var(--cardline);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .sum b{display:block;font-size:1.6rem;line-height:1.2;color:var(--meet)}
@@ -74,7 +84,7 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .nav button[aria-current="page"]{color:var(--ink);font-weight:700}
 .nav .add{flex:0 0 auto;width:58px;height:58px;min-height:0;border-radius:29px;background:var(--btn);color:var(--btnink);margin:0 4px 12px;box-shadow:0 6px 16px rgba(20,38,58,.25);padding:0}
 .nav .add svg{width:28px;height:28px}
-.menu button{display:block;width:100%;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0 4px}
+.menu>button{display:block;width:100%;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0 4px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .scrim.open{display:flex}
 .sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto}
@@ -126,7 +136,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <section id="app" hidden>
     <div class="head">
       <div><h1>កាលវិភាគ</h1><p class="date" id="today"></p></div>
-      <button class="avatar" id="meBtn" aria-label="គណនី"></button>
+      <div class="headr">
+        <p class="meName" id="meName"></p>
+        <button class="iconbtn" id="reload" aria-label="ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ" title="ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"></path><path d="M21 3v6h-6"></path></svg></button>
+      </div>
     </div>
     <div class="sum">
       <div><b id="nMeet">០</b><span>ប្រជុំនឹងមកដល់</span></div>
@@ -162,7 +175,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <h2 id="mTitle">គណនី</h2>
     <p class="who" id="who"></p>
     <button id="usersBtn" hidden>គ្រប់គ្រងអ្នកប្រើ</button>
-    <button id="reload">ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ</button>
+    <p class="grp" style="margin:14px 0 0">រូបរាង</p>
+    <div class="seg3" id="themeSeg" role="group" aria-label="រូបរាង">
+      <button data-t="auto">តាមប្រព័ន្ធ</button>
+      <button data-t="light">ស្រាល</button>
+      <button data-t="dark">ងងឹត</button>
+    </div>
     <button id="logout" style="color:var(--bad)">ចាកចេញ</button>
     <button class="cancel" id="mClose" style="border:0;text-align:center">បិទ</button>
   </div>
@@ -341,7 +359,14 @@ function loadUsers(){
 }
 /* ម៉ឺនុយគណនី */
 function openMenu(){$("#mScrim").classList.add("open")}
-$("#acct").onclick=openMenu;$("#meBtn").onclick=openMenu;
+$("#acct").onclick=openMenu;
+/* រូបរាង៖ តាមប្រព័ន្ធ / ស្រាល / ងងឹត (ចងចាំក្នុង schedule.theme) */
+function setTheme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else{delete r.dataset.theme;t="auto"}
+  lsSet("schedule.theme",t==="auto"?null:t);
+  document.querySelectorAll("#themeSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t)});
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0e1822":t==="light"?"#f4f6f8":(/dark/.test(m.media)?"#0e1822":"#f4f6f8")})}
+setTheme(lsGet("schedule.theme")||"auto");
+$("#themeSeg").onclick=function(e){var b=e.target.closest("button[data-t]");if(b)setTheme(b.dataset.t)};
 $("#mClose").onclick=function(){$("#mScrim").classList.remove("open")};
 $("#mScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#usersBtn").onclick=function(){$("#mScrim").classList.remove("open");uReset();$("#uList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#uScrim").classList.add("open");loadUsers()};
@@ -357,8 +382,8 @@ $("#uSave").onclick=function(){var b=this;if(b.disabled)return;
     if(r.code){code=r.code;lsSet(CODE_KEY,code)}   /* ប្តូរពាក្យសម្ងាត់ខ្លួនឯង */
     toast(uEdit?"បានរក្សាទុក":"បានបន្ថែម "+x.name);uReset();loadUsers();refresh()})};
 $("#logout").onclick=function(){sure(this,"ចុចម្តងទៀតដើម្បីចាកចេញ",function(){logout("")})};
-$("#reload").onclick=function(){var b=this;if(b.disabled)return;busy(b,"កំពុងផ្ទុក...");
-  refresh().then(function(r){unbusy(b);if(r.ok)toast("ទិន្នន័យថ្មីបំផុត")})};
+$("#reload").onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;b.classList.add("spin");
+  refresh().then(function(r){b.disabled=false;b.classList.remove("spin");if(r.ok)toast("ទិន្នន័យថ្មីបំផុត")})};
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&me)refresh()});
 
 /* ───────── បង្ហាញ ───────── */
@@ -415,7 +440,7 @@ function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(
 function render(){
   if(!me)return;
   $("#today").textContent=fmtDate(td);
-  $("#who").textContent=me.name+(me.username?" (@"+me.username+")":"")+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");$("#meBtn").textContent=Array.from(me.name||"?")[0];
+  $("#who").textContent=me.name+(me.username?" (@"+me.username+")":"")+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");$("#meName").innerHTML=esc(me.name)+'<small>'+(isOwner()?"ម្ចាស់":"ជំនួយការ")+'</small>';
   $("#trashTab").hidden=!isOwner();
   var up=items.filter(function(i){return (i.end||i.date)>=td});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
