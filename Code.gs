@@ -19,8 +19,7 @@ function setup() {
   ev.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   ev.setFrozenRows(1);
   const us = ss.getSheetByName('Users') || ss.insertSheet('Users');
-  us.getRange('A:F').setNumberFormat('@');
-  if (us.getLastRow() < 1) us.getRange(1, 1, 1, UCOLS.length).setValues([UCOLS]);
+  if (us.getLastRow() < 1) us.getRange(1, 1, 1, 3).setValues([['code', 'name', 'role']]);
   if (us.getLastRow() < 2) us.appendRow([Utilities.getUuid().slice(0, 8), 'ម្ចាស់', 'owner']);
   if (!P.getProperty('TG_SECRET')) P.setProperty('TG_SECRET', Utilities.getUuid().replace(/-/g, ''));
 }
@@ -55,83 +54,7 @@ function rows_() {
 function user_(code) {
   if (!code) return null;
   const r = sheet_('Users').getDataRange().getValues().slice(1).find(x => String(x[0]) === String(code));
-  return r ? { name: String(r[1]), role: String(r[2]), username: String(r[3] ?? '') } : null;
-}
-
-/* ───────── អ្នកប្រើ (ឈ្មោះអ្នកប្រើ + ពាក្យសម្ងាត់) ─────────
- * ផ្ទាំង Users: code (សញ្ញាសម្គាល់ការចូល មិនបង្ហាញ), name, role, username, hash, salt
- * ពាក្យសម្ងាត់រក្សាជា hash (SHA-256 + salt) មិនរក្សាអក្សរដើមទេ */
-const UCOLS = ['code', 'name', 'role', 'username', 'hash', 'salt'];
-function users_() {
-  const s = sheet_('Users');
-  if (s.getLastColumn() < UCOLS.length) {               // ផ្ទាំងចាស់មានតែ code/name/role
-    s.getRange('A:F').setNumberFormat('@');
-    s.getRange(1, 1, 1, UCOLS.length).setValues([UCOLS]);
-  }
-  return s.getDataRange().getValues().slice(1)
-    .map((r, i) => { const o = { _row: i + 2 }; UCOLS.forEach((c, j) => o[c] = String(r[j] ?? '')); return o; })
-    .filter(o => o.code || o.username);
-}
-function hash_(pw, salt) {
-  let h = salt + '|' + pw;
-  for (let i = 0; i < 300; i++)
-    h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h, Utilities.Charset.UTF_8));
-  return h;
-}
-/* ចូលដោយ username + password → ឆ្លើយ code (សម្រាប់ហៅ API បន្ត)
- * ទុក username ទទេ ហើយវាយកូដចូលចាស់ជា password ក៏ចូលបាន (សម្រាប់ចូលលើកដំបូង) */
-function login_(b) {
-  const un = String(b.username || '').trim().toLowerCase(), pw = String(b.password || '');
-  if (!pw) return { ok: false, error: 'badlogin' };
-  const cache = CacheService.getScriptCache(), key = 'fail:' + (un || '#code'), n = Number(cache.get(key) || 0);
-  if (n >= 5) return { ok: false, error: 'locked' };   // ខុស ៥ ដង → ចាក់សោ ១០ នាទី
-  let u;
-  if (un) {
-    u = users_().find(o => o.username.toLowerCase() === un);
-    if (u && (!u.hash || hash_(pw, u.salt) !== u.hash)) u = null;
-  } else {
-    u = users_().find(o => o.code && o.code === pw.trim() && !o.hash);   // កូដចូលចាស់ (មិនទាន់កំណត់ពាក្យសម្ងាត់)
-  }
-  if (!u || !u.code) { cache.put(key, String(n + 1), 600); return { ok: false, error: 'badlogin' }; }
-  cache.remove(key);
-  return { ok: true, code: u.code };
-}
-/* គ្រប់គ្រងអ្នកប្រើ (សម្រាប់តែម្ចាស់) */
-function users_api_(b, u) {
-  if (b.action === 'users')
-    return { ok: true, users: users_().map(o => ({ row: o._row, username: o.username, name: o.name, role: o.role,
-                                                   hasPw: !!o.hash, me: o.code === String(b.code) })) };
-
-  if (b.action === 'userSave') return lock_(() => {
-    const x = b.user || {}, list = users_();
-    const un = String(x.username || '').trim(), nm = String(x.name || '').trim(), pw = String(x.password || '');
-    const role = x.role === 'owner' ? 'owner' : 'assistant';
-    if (!nm) return { ok: false, error: 'noname' };
-    if (!/^[A-Za-z0-9._-]{3,30}$/.test(un)) return { ok: false, error: 'badusername' };
-    const cur = x.row ? list.find(o => o._row === Number(x.row) && o.username === String(x.orig || '')) : null;
-    if (x.row && !cur) return { ok: false, error: 'notfound' };
-    if (list.some(o => o !== cur && o.username.toLowerCase() === un.toLowerCase())) return { ok: false, error: 'taken' };
-    if (!pw && !(cur && cur.hash)) return { ok: false, error: 'nopw' };
-    if (pw && pw.length < 6) return { ok: false, error: 'shortpw' };
-    if (cur && cur.role === 'owner' && role !== 'owner' && list.filter(o => o.role === 'owner').length < 2)
-      return { ok: false, error: 'lastowner' };
-    const self = !!cur && cur.code === String(b.code);
-    const o = cur || {};
-    o.username = un; o.name = nm; o.role = role;
-    if (pw) { o.salt = Utilities.getUuid(); o.hash = hash_(pw, o.salt); o.code = Utilities.getUuid(); }  // ប្តូរពាក្យសម្ងាត់ → ឧបករណ៍ចាស់ត្រូវចូលម្តងទៀត
-    const s = sheet_('Users'), row = cur ? cur._row : s.getLastRow() + 1;
-    s.getRange(row, 1, 1, UCOLS.length).setValues([UCOLS.map(c => o[c] || '')]);
-    return { ok: true, code: self && pw ? o.code : undefined };
-  });
-
-  if (b.action === 'userDelete') return lock_(() => {
-    const cur = users_().find(o => o._row === Number(b.row) && o.username === String(b.orig || ''));
-    if (!cur) return { ok: false, error: 'notfound' };
-    if (cur.code === String(b.code)) return { ok: false, error: 'self' };
-    sheet_('Users').deleteRow(cur._row);
-    return { ok: true };
-  });
-  return null;
+  return r ? { name: String(r[1]), role: String(r[2]) } : null;
 }
 function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function pub_(o) {
@@ -142,16 +65,14 @@ function pub_(o) {
 
 /* ───────── API សម្រាប់ app ───────── */
 function api_(b) {
-  if (b.action === 'login') return login_(b);
   const u = user_(b.code);
   if (!u) return { ok: false, error: 'unauthorized' };
   const owner = u.role === 'owner';
-  if (/^user/.test(b.action || '')) return owner ? (users_api_(b, u) || { ok: false, error: 'forbidden' }) : { ok: false, error: 'forbidden' };
   const all = rows_();
   const find = id => all.find(o => o.id === String(id));
 
   if (b.action === 'list')
-    return { ok: true, role: u.role, name: u.name, username: u.username,
+    return { ok: true, role: u.role, name: u.name,
              items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
 
   if (b.action === 'trash' && owner)

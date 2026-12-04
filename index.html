@@ -79,10 +79,6 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .login{padding-top:12vh}
 .login p.hint{color:var(--mute);margin:4px 0 18px}
 .login input{font-size:1.1rem;letter-spacing:.05em}
-.login .note{color:var(--mute);font-size:.82rem;margin:14px 0 0}
-.urow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.urow div{flex:1;min-width:0}.urow b{display:block}.urow small{color:var(--mute)}
-.urow button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 12px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
 .err{color:var(--bad);min-height:1.6em;margin:10px 0 0}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--meet);outline-offset:2px}
 </style>
@@ -91,20 +87,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <main>
   <section class="login" id="login" hidden>
     <h1>កាលវិភាគ</h1>
-    <p class="hint">សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់ ដែលម្ចាស់បានផ្តល់ឱ្យ។</p>
-    <label for="lUser">ឈ្មោះអ្នកប្រើ (username)</label>
-    <input id="lUser" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ឧ. sokha">
-    <label for="lPass">ពាក្យសម្ងាត់ (password)</label>
-    <input id="lPass" type="password" autocomplete="current-password">
+    <p class="hint">សូមបញ្ចូលកូដចូលដែលម្ចាស់បានផ្តល់ឱ្យ ដើម្បីមើល និងកត់ត្រាកម្មវិធី។</p>
+    <label for="lCode">កូដចូល</label>
+    <input id="lCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ឧ. a1b2c3d4">
     <button class="save" id="lGo">ចូល</button>
     <p class="err" id="lErr" role="alert"></p>
-    <p class="note">ចូលលើកដំបូង (មិនទាន់មានឈ្មោះអ្នកប្រើ)៖ ទុកឈ្មោះអ្នកប្រើទទេ ហើយវាយកូដចូលចាស់ក្នុងប្រអប់ពាក្យសម្ងាត់។</p>
   </section>
 
   <section id="app" hidden>
     <h1>កាលវិភាគរបស់ខ្ញុំ</h1>
     <p class="date" id="today"></p>
-    <div class="who"><span id="who"></span><button id="usersBtn" hidden>អ្នកប្រើ</button><button id="reload">ធ្វើបច្ចុប្បន្នភាព</button><button id="logout">ចាកចេញ</button></div>
+    <div class="who"><span id="who"></span><button id="reload">ធ្វើបច្ចុប្បន្នភាព</button><button id="logout">ចាកចេញ</button></div>
     <div class="sum">
       <div><b id="nMeet">០</b><span>ប្រជុំនឹងមកដល់</span></div>
       <div><b id="nEvent">០</b><span>កម្មវិធីនឹងមកដល់</span></div>
@@ -170,23 +163,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <button class="cancel" id="tgClose">បិទ</button>
   </div>
 </div>
-<div class="scrim" id="uScrim">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="uTitle">
-    <h2 id="uTitle">អ្នកប្រើ</h2>
-    <div id="uList"><div class="empty">កំពុងផ្ទុក...</div></div>
-    <p class="grp" id="uFormTitle">បន្ថែមអ្នកប្រើថ្មី</p>
-    <label for="uName">ឈ្មោះបង្ហាញ</label>
-    <input id="uName" placeholder="ឧ. សុខា">
-    <label for="uUser">ឈ្មោះអ្នកប្រើ (username)</label>
-    <input id="uUser" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ឧ. sokha (a-z, 0-9, . _ -)">
-    <label for="uPass">ពាក្យសម្ងាត់ (password)</label>
-    <input id="uPass" type="password" autocomplete="new-password" placeholder="យ៉ាងតិច ៦ តួ">
-    <label class="chk"><input type="checkbox" id="uOwner"> 👑 ម្ចាស់ (គ្រប់គ្រងអ្នកប្រើ និងឃើញកម្មវិធីសម្ងាត់)</label>
-    <button class="save" id="uSave">បន្ថែមអ្នកប្រើ</button>
-    <button class="cancel" id="uReset" hidden>បោះបង់ការកែ</button>
-    <button class="cancel" id="uClose">បិទ</button>
-  </div>
-</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -195,11 +171,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","done","remind1d","remind30","remind6"];
-var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
-  locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
-  badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
-  nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
-  self:"មិនអាចលុបគណនីខ្លួនឯងបានទេ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលឈ្មោះ និងថ្ងៃ",
+var ERR={unauthorized:"កូដចូលមិនត្រឹមត្រូវ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលឈ្មោះ និងថ្ងៃ",
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)"};
 var code=lsGet(CODE_KEY)||"",me=null,items=[],trash=null,filter="all",kind="meet",editId=null;
@@ -230,7 +202,7 @@ function call(body){
     .then(function(r){r=r||{ok:false};if(r.error==="unauthorized"&&me)logout(ERR.unauthorized);return r})
 }
 function applyList(r){
-  me={name:r.name,role:r.role,username:r.username||""};items=r.items||[];
+  me={name:r.name,role:r.role};items=r.items||[];
   lsSet(CACHE_KEY,JSON.stringify({me:me,items:items}));
   enter();render()
 }
@@ -250,60 +222,21 @@ function loadTrash(){
 
 /* ───────── ចូល / ចេញ ───────── */
 function showLogin(msg){me=null;$("#app").hidden=true;$("#add").hidden=true;$("#login").hidden=false;
-  $("#lErr").textContent=msg||(API?"":ERR.noapi);setTimeout(function(){$("#lUser").focus()},50)}
-function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#add").hidden=false;$("#usersBtn").hidden=!isOwner();
+  $("#lErr").textContent=msg||(API?"":ERR.noapi);if(!$("#lCode").value)$("#lCode").value=code;setTimeout(function(){$("#lCode").focus()},50)}
+function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#add").hidden=false;
   if(!isOwner()&&filter==="trash")setFilter("all")}
 function logout(msg){code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];trash=null;setFilter("all");
-  closeSheet();$("#tgScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#lPass").value="";showLogin(msg)}
+  closeSheet();$("#tgScrim").classList.remove("open");$("#lCode").value="";showLogin(msg)}
 function doLogin(){
-  var u=$("#lUser").value.trim(),p=$("#lPass").value,b=$("#lGo");
-  if(!p){$("#lErr").textContent="សូមបញ្ចូលពាក្យសម្ងាត់";$("#lPass").focus();return}
-  if(b.disabled)return;busy(b,"កំពុងពិនិត្យ...");$("#lErr").textContent="";code="";
-  call({action:"login",username:u,password:p}).then(function(r){
-    if(!r.ok)return r;code=r.code;return call({action:"list"})
-  }).then(function(r){unbusy(b);
-    if(r.ok){lsSet(CODE_KEY,code);$("#lPass").value="";applyList(r);toast("សួស្តី "+r.name)}
+  var c=$("#lCode").value.trim(),b=$("#lGo");
+  if(!c){$("#lErr").textContent="សូមបញ្ចូលកូដចូល";$("#lCode").focus();return}
+  if(b.disabled)return;busy(b,"កំពុងពិនិត្យ...");$("#lErr").textContent="";code=c;
+  call({action:"list"}).then(function(r){unbusy(b);
+    if(r.ok){lsSet(CODE_KEY,c);applyList(r);toast("សួស្តី "+r.name)}
     else{code="";$("#lErr").textContent=errText(r)}})
 }
 $("#lGo").onclick=doLogin;
-$("#lUser").onkeydown=function(e){if(e.key==="Enter")$("#lPass").focus()};
-$("#lPass").onkeydown=function(e){if(e.key==="Enter")doLogin()};
-
-/* ───────── គ្រប់គ្រងអ្នកប្រើ (សម្រាប់តែម្ចាស់) ───────── */
-var uEdit=null;
-function uReset(){uEdit=null;["#uName","#uUser","#uPass"].forEach(function(k){$(k).value=""});$("#uOwner").checked=false;
-  $("#uFormTitle").textContent="បន្ថែមអ្នកប្រើថ្មី";$("#uSave").textContent="បន្ថែមអ្នកប្រើ";$("#uPass").placeholder="យ៉ាងតិច ៦ តួ";$("#uReset").hidden=true}
-function loadUsers(){
-  call({action:"users"}).then(function(r){
-    if(!r.ok){$("#uList").innerHTML='<div class="empty">'+esc(errText(r))+'</div>';return}
-    var L=$("#uList");L.innerHTML="";
-    r.users.forEach(function(x){
-      var d=document.createElement("div");d.className="urow";
-      d.innerHTML='<div><b>'+esc(x.name)+(x.me?' (អ្នក)':'')+'</b><small>'+(x.username?'@'+esc(x.username):'មិនទាន់មានឈ្មោះអ្នកប្រើ')+
-        ' · '+(x.role==="owner"?"ម្ចាស់":"ជំនួយការ")+(x.hasPw?'':' · ⚠️ គ្មានពាក្យសម្ងាត់')+'</small></div>';
-      var e=document.createElement("button");e.textContent="កែ";d.appendChild(e);
-      e.onclick=function(){uEdit=x;$("#uName").value=x.name;$("#uUser").value=x.username;$("#uPass").value="";$("#uOwner").checked=x.role==="owner";
-        $("#uFormTitle").textContent="កែអ្នកប្រើ៖ "+x.name;$("#uSave").textContent="រក្សាទុក";
-        $("#uPass").placeholder=x.hasPw?"ទុកទទេ បើមិនប្តូរ":"យ៉ាងតិច ៦ តួ";$("#uReset").hidden=false;$("#uName").focus()};
-      if(!x.me){var del=document.createElement("button");del.textContent="លុប";d.appendChild(del);
-        del.onclick=function(){sure(del,"ចុចម្តងទៀត",function(){
-          call({action:"userDelete",row:x.row,orig:x.username}).then(function(r){
-            if(r.ok){toast("បានលុប "+x.name);if(uEdit&&uEdit.row===x.row)uReset()}else toast(errText(r));loadUsers()})})}}
-      L.appendChild(d)});
-  })
-}
-$("#usersBtn").onclick=function(){uReset();$("#uList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#uScrim").classList.add("open");loadUsers()};
-$("#uClose").onclick=function(){$("#uScrim").classList.remove("open")};
-$("#uScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
-$("#uReset").onclick=uReset;
-$("#uSave").onclick=function(){var b=this;if(b.disabled)return;
-  var x={name:$("#uName").value.trim(),username:$("#uUser").value.trim(),password:$("#uPass").value,role:$("#uOwner").checked?"owner":"assistant"};
-  if(uEdit){x.row=uEdit.row;x.orig=uEdit.username}
-  busy(b,"កំពុងរក្សាទុក...");
-  call({action:"userSave",user:x}).then(function(r){unbusy(b);
-    if(!r.ok){toast(errText(r));return}
-    if(r.code){code=r.code;lsSet(CODE_KEY,code)}   /* ប្តូរពាក្យសម្ងាត់ខ្លួនឯង */
-    toast(uEdit?"បានរក្សាទុក":"បានបន្ថែម "+x.name);uReset();loadUsers();refresh()})};
+$("#lCode").onkeydown=function(e){if(e.key==="Enter")doLogin()};
 $("#logout").onclick=function(){sure(this,"ចុចម្តងទៀតដើម្បីចាកចេញ",function(){logout("")})};
 $("#reload").onclick=function(){var b=this;if(b.disabled)return;busy(b,"កំពុងផ្ទុក...");
   refresh().then(function(r){unbusy(b);if(r.ok)toast("ទិន្នន័យថ្មីបំផុត")})};
@@ -333,7 +266,7 @@ function oldItems(){try{var a=JSON.parse(lsGet(OLD_KEY));return Array.isArray(a)
 function render(){
   if(!me)return;
   $("#today").textContent=fmtDate(td);
-  $("#who").textContent="👤 "+me.name+(me.username?" (@"+me.username+")":"")+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");
+  $("#who").textContent="👤 "+me.name+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");
   $("#trashTab").hidden=!isOwner();
   var up=items.filter(function(i){return (i.end||i.date)>=td&&!i.done});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
