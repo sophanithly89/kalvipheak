@@ -59,9 +59,10 @@ Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូល
 
 1. បង្កើត Google Sheet ថ្មី រួចចុច **Extensions → Apps Script** ហើយបិទភ្ជាប់កូដពី `Code.gs`
 2. រត់ **`setup`** ម្តង។ វាបង្កើតផ្ទាំង `Events` និង `Users` ហើយបង្កើតកូដចូលសម្រាប់ម្ចាស់
-3. បន្ថែមអ្នកប្រើក្នុងផ្ទាំង **Users**៖ `code | name | role` (`owner` ឬ `assistant`)
-4. ចុច **Deploy → New deployment → Web app**៖ Execute as = **Me**, Who has access = **Anyone**
-5. ដាក់តំណ `/exec` ក្នុងអថេរ `API` ខាងលើ `<script>` ក្នុង `index.html`
+3. ចូល app លើកដំបូង៖ ទុក **ឈ្មោះអ្នកប្រើ** ទទេ ហើយវាយកូដចូលរបស់ម្ចាស់ (ពីផ្ទាំង `Users`) ក្នុងប្រអប់ **ពាក្យសម្ងាត់**។ បន្ទាប់មកចុច **អ្នកប្រើ → កែ** ដើម្បីកំណត់ username/password ឱ្យខ្លួនឯង (កូដចូលចាស់នឹងលែងប្រើបាន)
+4. បន្ថែមជំនួយការក្នុង app៖ **អ្នកប្រើ → បន្ថែមអ្នកប្រើថ្មី** (ឈ្មោះបង្ហាញ, username, password)។ ផ្ទាំង `Users` មានជួរ `code | name | role | username | hash | salt` ពាក្យសម្ងាត់រក្សាជា hash
+5. ចុច **Deploy → New deployment → Web app**៖ Execute as = **Me**, Who has access = **Anyone**
+6. ដាក់តំណ `/exec` ក្នុងអថេរ `API` ខាងលើ `<script>` ក្នុង `index.html`
 
 ### ២. Telegram bot
 

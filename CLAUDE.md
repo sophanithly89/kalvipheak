@@ -8,7 +8,10 @@
 
 ## ស្ថានភាពបច្ចុប្បន្ន
 - `index.html` ភ្ជាប់ API របស់ `Code.gs` រួចហើយ៖ ដាក់តំណ `/exec` ក្នុងអថេរ `API` (ខាងលើ `<script>`) POST ជា `text/plain`
-- ចូលដោយកូដចូល (localStorage `schedule.code`), តួនាទីពិតមកពី server, cache បញ្ជីក្នុង `schedule.cache`
+- ចូលដោយ username + password (action `login` ឆ្លើយ `code` ទុកក្នុង localStorage `schedule.code`), តួនាទីពិតមកពី server, cache បញ្ជីក្នុង `schedule.cache`
+- ផ្ទាំង Users: `code | name | role | username | hash | salt` (hash = SHA-256 + salt ៣០០ ជុំ); ប្តូរពាក្យសម្ងាត់ → `code` ថ្មី; ខុស ៥ ដង ចាក់សោ ១០ នាទី (CacheService)
+- អ្នកប្រើដែលមិនទាន់មានពាក្យសម្ងាត់ ចូលបានដោយទុក username ទទេ ហើយវាយ `code` ចាស់ជា password
+- ម្ចាស់គ្រប់គ្រងអ្នកប្រើក្នុង app (ប៊ូតុង «អ្នកប្រើ»: actions `users`/`userSave`/`userDelete`) មិនលុបខ្លួនឯង ហើយត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់
 - ធុងសំរាម (ផ្ទាំងសម្រាប់ម្ចាស់) ស្តារវិញបាន; កាតបង្ហាញ createdBy/updatedBy/deletedBy; ទម្រង់មានប្រអប់ remind1d/remind30 (លំនាំដើម៖ ធីកទាំងពីរ)
 - ទិន្នន័យចាស់ក្នុង `schedule.v1` (កំណែមុន)៖ ម្ចាស់ឃើញប៊ូតុង «ផ្ទុកឡើង server»; ច្បាប់ចម្លងទុកក្នុង `schedule.v1.backup`
 - ប៊ូតុង «ផ្ញើទៅ Telegram» ក្នុង app បើកប្រអប់សារ (ចម្លង / share) មិនមែនផ្ញើដោយស្វ័យប្រវត្តិ
