@@ -26,6 +26,7 @@
 6. ~~PWA~~ ✅ (`manifest.json`, `sw.js`, `icons/`; firebase.json រួចហើយ) — **ពេលកែ index.html ត្រូវដំឡើង `VERSION` ក្នុង `sw.js`**
    ដើម PWA៖ `manifest.json`, service worker, រូបតំណាង
 7. ~~ដាក់ឡើង Firebase Hosting~~ ✅ project `kalvipheak-2026` → https://kalvipheak-2026.web.app (ដាក់ឡើងវិញ៖ `firebase deploy --only hosting`; **កុំ deploy ទៅ project `nis-meeting-system-2026`** ព្រោះមាន app ផ្សេង)
+8. ~~Deploy ស្វ័យប្រវត្តិ~~ ✅ GitHub Actions (`.github/workflows/firebase-hosting-merge.yml`) deploy ពេល push ចូល `main` (រំលង `*.md`, `Code.gs`); secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026`។ `Code.gs` នៅតែត្រូវដាក់ក្នុង Apps Script ដោយដៃ — **deploy Code.gs មុន merge** បើ index.html ពឹងលើ API ថ្មី
 
 ## វាលទិន្នន័យ (លំដាប់បង្ហាញ)
 ឈ្មោះ (`title`), ប្រភេទ (`k`: `meet` ប្រជុំ / `event` កម្មវិធី), ថ្ងៃ (`date`), ម៉ោង (`time`), ដល់ថ្ងៃ (`end`, សម្រាប់ច្រើនថ្ងៃ), ក្រោមអធិបតីភាព (`org`), ទីកន្លែង (`place`), តំណផែនទី (`map`), សម្លៀកបំពាក់ (`dress`), អ្នកចូលរួម (`people`), របៀបវារៈ (`agenda`), លេខទំនាក់ទំនងក្រុមការងារ (`team`), តំណ Zoom/Meet (`link`), កំណត់ចំណាំ (`note`), សម្ងាត់ (`secret`), បានចូលរួម (`done`)។
