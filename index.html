@@ -58,7 +58,9 @@ h1{font-size:1.6rem;margin:0;font-weight:700}
 label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 3px}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
 textarea{min-height:64px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* iOS Safari៖ កុំឱ្យប្រអប់ថ្ងៃ/ម៉ោង លាតហួសទទឹង ឬរួញពេលទទេ */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{padding:10px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .seg button[aria-pressed="true"][data-k="meet"]{border-color:var(--meet);color:var(--meet);font-weight:700}
@@ -120,12 +122,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </div>
     <label for="fTitle">ឈ្មោះ</label>
     <input id="fTitle" placeholder="ឧ. ប្រជុំគណៈកម្មការ">
-    <div class="two">
-      <div><label for="fDate">ថ្ងៃ</label><input id="fDate" type="date"></div>
-      <div><label for="fTime">ម៉ោង</label><input id="fTime" type="time"></div>
-    </div>
+    <label for="fDate">ថ្ងៃ</label>
+    <input id="fDate" type="date">
     <label for="fEnd">ដល់ថ្ងៃ (បើប្រជុំលើសពី ១ ថ្ងៃ)</label>
     <input id="fEnd" type="date">
+    <label for="fTime">ម៉ោង</label>
+    <input id="fTime" type="time">
     <label for="fOrg">ក្រោមអធិបតីភាព</label><input id="fOrg" placeholder="ឧ. ឯកឧត្តម ...">
     <label for="fPlace">ទីកន្លែង</label>
     <input id="fPlace" placeholder="ឧ. បន្ទប់ប្រជុំ ក">
