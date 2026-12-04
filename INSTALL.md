@@ -1,0 +1,330 @@
+# សៀវភៅជំនួយស្មារតី៖ ការដំឡើង «កាលវិភាគ»
+
+ឯកសារនេះពន្យល់ការដំឡើងប្រព័ន្ធទាំងមូលពីដំបូង ម្តងមួយជំហាន ក្នុងករណីត្រូវដំឡើងម្តងទៀត ផ្ទេរទៅគណនីថ្មី ឬភ្លេចជំហានណាមួយ។ សម្រាប់ការពន្យល់មុខងាររបស់ app សូមមើល [README.md](README.md)។
+
+> **មុនចាប់ផ្តើម៖** កុំដាក់ `BOT_TOKEN`, `CHAT_ID` ឬកូដចូល ក្នុងឯកសារណាមួយក្នុង repo នេះ ព្រោះ repo ជា **public**។ ទុកតែក្នុង Script Properties របស់ Apps Script ប៉ុណ្ណោះ។
+
+## មាតិកា
+
+- [អ្វីដែលត្រូវមានជាមុន](#អ្វីដែលត្រូវមានជាមុន)
+- [ផ្នែក ១៖ Google Sheet និង Apps Script](#ផ្នែក-១-google-sheet-និង-apps-script)
+- [ផ្នែក ២៖ Telegram bot និង group](#ផ្នែក-២-telegram-bot-និង-group)
+- [ផ្នែក ៣៖ Firebase Hosting (គេហទំព័រ app)](#ផ្នែក-៣-firebase-hosting-គេហទំព័រ-app)
+- [ផ្នែក ៤៖ ចូល app លើកដំបូង និងបន្ថែមអ្នកប្រើ](#ផ្នែក-៤-ចូល-app-លើកដំបូង-និងបន្ថែមអ្នកប្រើ)
+- [ផ្នែក ៥៖ ដំឡើង app លើទូរសព្ទ](#ផ្នែក-៥-ដំឡើង-app-លើទូរសព្ទ)
+- [ផ្នែក ៦៖ ពេលកែកូដ ឬធ្វើបច្ចុប្បន្នភាព](#ផ្នែក-៦-ពេលកែកូដ-ឬធ្វើបច្ចុប្បន្នភាព)
+- [បញ្ជីពិនិត្យចុងក្រោយ](#បញ្ជីពិនិត្យចុងក្រោយ)
+- [ដោះស្រាយបញ្ហា](#ដោះស្រាយបញ្ហា)
+
+---
+
+## អ្វីដែលត្រូវមានជាមុន
+
+| ត្រូវការ | សម្រាប់ | តម្លៃ |
+|---|---|---|
+| គណនី Google (Gmail) | Google Sheet, Apps Script, Google Drive, Firebase | ឥតគិតថ្លៃ |
+| គណនី Telegram | បង្កើត bot និង group | ឥតគិតថ្លៃ |
+| កុំព្យូទ័រ (Mac ឬ Windows) | ដាក់ app ឡើង Firebase | — |
+| [Node.js](https://nodejs.org) (LTS) | ដំឡើង Firebase CLI | ឥតគិតថ្លៃ |
+| ឯកសារក្នុង repo នេះ | `index.html`, `Code.gs`, `sw.js`, `manifest.json`, `icons/`, `firebase.json` | — |
+
+ទាញ repo មកកុំព្យូទ័រ (បើមិនទាន់មាន)៖
+
+```bash
+git clone https://github.com/sophanithly89/kalvipheak.git
+```
+
+---
+
+## ផ្នែក ១៖ Google Sheet និង Apps Script
+
+Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហើយ Apps Script ជា server (API) របស់ app។
+
+### ១.១ បង្កើត Google Sheet
+
+1. ចូល [sheets.google.com](https://sheets.google.com) ហើយចុច **Blank** ដើម្បីបង្កើតឯកសារថ្មី
+2. ដាក់ឈ្មោះ ឧ. **Meeting Schedule** (ចុចលើ «Untitled spreadsheet» ខាងលើឆ្វេង)
+
+### ១.២ ដាក់កូដ `Code.gs`
+
+1. ក្នុង Sheet ចុច **Extensions → Apps Script**។ ផ្ទាំងថ្មីបើកឡើង មានឯកសារ `Code.gs` ទទេ
+2. លុបកូដគំរូ (`function myFunction() {}`) ចេញទាំងអស់
+3. បើកឯកសារ `Code.gs` ក្នុង repo ចម្លងទាំងអស់ ហើយបិទភ្ជាប់ចូល
+4. ចុច 💾 **Save** (ឬ ⌘S / Ctrl+S)
+5. ដាក់ឈ្មោះ project ខាងលើ ឧ. **កាលវិភាគ**
+
+### ១.៣ រត់ `setup` (ម្តងគត់)
+
+1. ក្នុងបញ្ជីមុខងារខាងលើ (ក្បែរប៊ូតុង ▶ Run) ជ្រើស **`setup`**
+2. ចុច **▶ Run**
+3. លើកដំបូង Google សុំសិទ្ធិ៖
+   - ចុច **Review permissions** → ជ្រើសគណនីរបស់អ្នក
+   - បើឃើញ «Google hasn't verified this app» ចុច **Advanced → Go to កាលវិភាគ (unsafe)** (នេះជាកូដរបស់អ្នកផ្ទាល់)
+   - ចុច **Allow**
+4. ត្រឡប់ទៅ Sheet វិញ នឹងឃើញផ្ទាំងថ្មីពីរ៖
+   - **`Events`** — ទិន្នន័យកម្មវិធី
+   - **`Users`** — អ្នកប្រើ មានជួរម្ចាស់មួយ ដែលជួរ `code` ជាកូដចូលលើកដំបូង (អក្សរ ៨ តួ)
+5. **កត់កូដចូលនេះទុកមួយភ្លែត** (ប្រើក្នុងផ្នែក ៤)
+
+### ១.៤ Deploy ជា Web App
+
+1. ក្នុង Apps Script ចុច **Deploy → New deployment**
+2. ចុច ⚙️ ក្បែរ «Select type» → ជ្រើស **Web app**
+3. កំណត់៖
+   - Description៖ ឧ. `v1`
+   - Execute as៖ **Me**
+   - Who has access៖ **Anyone**
+4. ចុច **Deploy** (បើសុំសិទ្ធិម្តងទៀត ចុច Allow)
+5. ចម្លង **Web app URL** ដែលបញ្ចប់ដោយ `/exec`
+
+### ១.៥ ដាក់តំណ `/exec` ក្នុង `index.html`
+
+1. បើក `index.html` ក្នុងកម្មវិធីកែអត្ថបទ
+2. រកបន្ទាត់ `var API="..."` (ខាងក្រោម `<script>`)
+3. ជំនួសតំណក្នុងសញ្ញា `"..."` ដោយតំណ `/exec` ដែលទើបចម្លង
+4. រក្សាទុក
+
+> តំណ `/exec` ដាក់ជាសាធារណៈបាន ព្រោះគ្រប់សំណើត្រូវការកូដចូលត្រឹមត្រូវ។
+
+---
+
+## ផ្នែក ២៖ Telegram bot និង group
+
+### ២.១ បង្កើត bot
+
+1. ក្នុង Telegram ស្វែងរក **@BotFather** ហើយចុច **Start**
+2. ផ្ញើ `/newbot`
+3. វាយឈ្មោះបង្ហាញ ឧ. `កាលវិភាគ`
+4. វាយ username ដែលបញ្ចប់ដោយ `bot` ឧ. `kalvipheak_bot`
+5. BotFather ផ្ញើ **token** មក (រាង `123456789:ABC...`)។ **រក្សាវាជាសម្ងាត់** កុំផ្ញើទៅអ្នកណា កុំដាក់ក្នុង git
+
+### ២.២ បង្កើត group និងបន្ថែម bot
+
+1. បង្កើត group ថ្មី ឧ. **កម្មវិធីប្រចាំថ្ងៃ** ហើយបន្ថែមសមាជិក
+2. បន្ថែម bot ចូល group (ស្វែងរកតាម username)
+3. ធ្វើឱ្យ bot ជា **admin**៖ ចុចឈ្មោះ group → **Edit → Administrators → Add Admin** → ជ្រើស bot
+   - ចាំបាច់ ដើម្បីឱ្យ bot អានពាក្យបញ្ជាដូចជា «ថ្ងៃនេះ» ដែលគ្មាន `/`
+
+### ២.៣ ដាក់ `BOT_TOKEN` ក្នុង Script Properties
+
+1. ក្នុង Apps Script ចុច ⚙️ **Project Settings** (រូបតំណាងខាងឆ្វេង)
+2. រំកិលចុះក្រោមដល់ **Script Properties** → **Add script property**
+3. Property៖ `BOT_TOKEN` · Value៖ token ពី BotFather
+4. ចុច **Save script properties**
+
+### ២.៤ រត់ `installTrigger` (ម្តងគត់)
+
+1. ត្រឡប់ទៅ **Editor** (រូបតំណាង `< >`) ជ្រើស **`installTrigger`** → **▶ Run**
+2. បើសុំសិទ្ធិ (Google Drive, ភ្ជាប់សេវាខាងក្រៅ) ចុច **Allow**
+3. វាបង្កើត trigger បី និងលុប webhook ចាស់៖
+
+   | Trigger | ពេលរត់ | ការងារ |
+   |---|---|---|
+   | `pollTelegram` | រាល់ ១ នាទី | អានពាក្យបញ្ជាក្នុង group ហើយឆ្លើយ |
+   | `checkReminders` | រាល់ ៥ នាទី | សារសរុបថ្ងៃស្អែក ១៨:០០, ជូនដំណឹងមុន ៣០ នាទី, សម្អាតធុងសំរាម |
+   | `backupSheet` | ថ្ងៃអាទិត្យ ម៉ោង ២ យប់ | ចម្លង Sheet ទុកក្នុង Google Drive (ទុក ៤ ច្បាប់) |
+
+4. ពិនិត្យ៖ ចុច ⏰ **Triggers** (ខាងឆ្វេង) ត្រូវឃើញ trigger ទាំងបី
+
+### ២.៥ រក `CHAT_ID` របស់ group
+
+1. ក្នុង group ផ្ញើសារអ្វីមួយ ឧ. `សួស្តី`
+2. រង់ចាំ ១–២ នាទី (ឱ្យ `pollTelegram` រត់)
+3. ក្នុង Apps Script ចុច ☰ **Executions** (ខាងឆ្វេង) → ចុចលើ `pollTelegram` ចុងក្រោយ
+4. នឹងឃើញ log `សារ: chat -100xxxxxxxxxx «សួស្តី»`។ លេខ `-100…` គឺ **CHAT_ID** (រួមទាំងសញ្ញា `-`)
+5. ទៅ **Project Settings → Script Properties** បន្ថែម Property៖ `CHAT_ID` · Value៖ លេខនោះ → **Save**
+
+### ២.៦ រត់ `setupBot` (ម្តងគត់)
+
+1. ជ្រើស **`setupBot`** → **▶ Run**
+2. វាកំណត់ម៉ឺនុយពាក្យបញ្ជា (`/today` `/tomorrow` `/week` `/nextweek` `/month` `/all`) និងប៊ូតុងខ្មែរខាងក្រោមប្រអប់វាយសារក្នុង group
+
+### ២.៧ សាកល្បង
+
+1. ជ្រើស **`testTelegram`** → **▶ Run**
+2. មើល **Execution log** ខាងក្រោម ត្រូវឃើញ៖
+   - `BOT_TOKEN: ត្រឹមត្រូវ @kalvipheak_bot`
+   - `webhook: គ្មាន ✓`
+   - `triggers: checkReminders, pollTelegram, backupSheet`
+   - `ផ្ញើសារសាកល្បង: បាន ✓`
+3. ក្នុង group ត្រូវឃើញសារ «✅ សាកល្បងការភ្ជាប់ Telegram ពីកាលវិភាគ»
+4. វាយ `ថ្ងៃនេះ` ក្នុង group ហើយរង់ចាំ (រហូតដល់ ១ នាទី) bot ត្រូវឆ្លើយ
+
+### ២.៨ រូប profile (ជម្រើស)
+
+- **Group**៖ ចុចឈ្មោះ group → ✏️ **Edit** → **Set group photo** → ជ្រើស `telegram/group.png`
+- **Bot**៖ ក្នុង @BotFather ផ្ញើ `/setuserpic` → ជ្រើស bot → ផ្ញើ `telegram/bot.png` ជារូបថត
+
+---
+
+## ផ្នែក ៣៖ Firebase Hosting (គេហទំព័រ app)
+
+### ៣.១ បង្កើត Firebase project
+
+1. ចូល [console.firebase.google.com](https://console.firebase.google.com) ដោយគណនី Google
+2. ចុច **Create a project** → ដាក់ឈ្មោះ ឧ. `kalvipheak-2026` → បិទ Google Analytics (មិនចាំបាច់) → **Create project**
+3. ប្រើគម្រោង **Spark (ឥតគិតថ្លៃ)** មិនចាំបាច់ភ្ជាប់កាតធនាគារ
+
+> **កុំ deploy ទៅ project `nis-meeting-system-2026`** ព្រោះជា app ផ្សេង។
+
+### ៣.២ ដំឡើង Firebase CLI (ម្តងក្នុងកុំព្យូទ័រនីមួយៗ)
+
+1. ដំឡើង [Node.js](https://nodejs.org) (LTS)
+2. បើក Terminal ហើយរត់៖
+
+   ```bash
+   npm install -g firebase-tools
+   ```
+
+3. ចូលគណនី Google (browser បើកឡើង ចុច Allow)៖
+
+   ```bash
+   firebase login
+   ```
+
+### ៣.៣ ដាក់ app ឡើង
+
+1. ក្នុង Terminal ចូល folder របស់ repo៖
+
+   ```bash
+   cd "Meeting Schedule"
+   ```
+
+2. ពិនិត្យថា `.firebaserc` ចង្អុលទៅ project ត្រឹមត្រូវ (`"default": "kalvipheak-2026"`)។ បើប្រើ project ឈ្មោះផ្សេង កែឈ្មោះក្នុងឯកសារនោះ
+3. Deploy៖
+
+   ```bash
+   firebase deploy --only hosting --project kalvipheak-2026
+   ```
+
+4. ពេលឃើញ `✔ Deploy complete!` បើក **https://kalvipheak-2026.web.app** ត្រូវឃើញទំព័រចូល (logo ប្រតិទិន)
+
+### ៣.៤ Deploy ស្វ័យប្រវត្តិពី GitHub (ជម្រើស)
+
+ឯកសារ `.github/workflows/firebase-hosting-merge.yml` deploy ដោយខ្លួនឯងពេល push ចូល `main` តែត្រូវការ secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026`។ ដើម្បីបង្កើត secret នោះ រត់ម្តង៖
+
+```bash
+firebase init hosting:github
+```
+
+ឆ្លើយសំណួរ៖ repo `sophanithly89/kalvipheak`, **កុំ** សរសេរជាន់ workflow ដែលមានស្រាប់។ បើមិនទាន់ធ្វើ ត្រូវ deploy ដោយដៃ (ជំហាន ៣.៣) រាល់ពេលកែ app។
+
+---
+
+## ផ្នែក ៤៖ ចូល app លើកដំបូង និងបន្ថែមអ្នកប្រើ
+
+### ៤.១ ម្ចាស់ចូលលើកដំបូង
+
+1. បើក app (https://kalvipheak-2026.web.app)
+2. **ឈ្មោះអ្នកប្រើ**៖ ទុកទទេ
+3. **ពាក្យសម្ងាត់**៖ វាយកូដចូលពីផ្ទាំង `Users` (ជួរ `code` ក្នុងជំហាន ១.៣)
+4. ចុច **ចូល**
+
+### ៤.២ កំណត់ username/password ឱ្យម្ចាស់
+
+1. ចុច **គណនី** (ម៉ឺនុយខាងក្រោម) → **គ្រប់គ្រងអ្នកប្រើ**
+2. ចុច **កែ** លើជួរ «ម្ចាស់ (អ្នក)»
+3. បំពេញ ឈ្មោះបង្ហាញ (ឈ្មោះពេញ), ឈ្មោះអ្នកប្រើ (`a-z 0-9 . _ -`, ៣–៣០ តួ), ពាក្យសម្ងាត់ (យ៉ាងតិច ៦ តួ)
+4. ចុច **រក្សាទុក**។ ចាប់ពីពេលនេះ កូដចូលចាស់លែងប្រើបានទៀតហើយ
+5. ចាកចេញ ហើយចូលវិញដោយ username/password ថ្មី ដើម្បីប្រាកដថាដើរ
+
+### ៤.៣ បន្ថែមជំនួយការ
+
+1. **គណនី → គ្រប់គ្រងអ្នកប្រើ → ＋ បន្ថែមអ្នកប្រើថ្មី**
+2. បំពេញ ឈ្មោះបង្ហាញ, ឈ្មោះអ្នកប្រើ, ពាក្យសម្ងាត់
+3. ទុកប្រអប់ **👑 ម្ចាស់** មិនធីក (ជំនួយការ)
+4. ចុច **បន្ថែមអ្នកប្រើ**
+5. ផ្ញើ username/password ទៅជំនួយការដោយផ្ទាល់ (កុំផ្ញើក្នុង group)
+
+> **កុំចែករំលែក Google Sheet ទៅជំនួយការ**។ ពួកគេត្រូវប្រើតាម app ប៉ុណ្ណោះ ទើបកម្មវិធីសម្ងាត់ត្រូវបានបិទបាំង។
+
+### ៤.៤ ការកំណត់ផ្ទាល់ខ្លួន (អ្នកប្រើម្នាក់ៗ)
+
+ក្នុង **គណនី**៖
+- **រូបរាង**៖ តាមប្រព័ន្ធ / ស្រាល / ងងឹត
+- **ភាសា**៖ ខ្មែរ / English
+
+---
+
+## ផ្នែក ៥៖ ដំឡើង app លើទូរសព្ទ
+
+App ជា PWA ដំឡើងលើអេក្រង់ដើមបាន ដោយមិនចាំបាច់ App Store ឬ Play Store។
+
+### iPhone / iPad
+
+1. បើក **Safari** (ត្រូវតែ Safari) → ចូល https://kalvipheak-2026.web.app
+2. ចុចប៊ូតុង **Share** (ការ៉េមានព្រួញឡើងលើ)
+3. រំកិលចុះ → ចុច **Add to Home Screen**
+4. ចុច **Add**។ រូបតំណាង «កាលវិភាគ» នឹងនៅលើអេក្រង់ដើម
+
+### Android
+
+1. បើក **Chrome** → ចូល https://kalvipheak-2026.web.app
+2. ចុច **⋮** (ខាងលើស្តាំ)
+3. ចុច **Install app** ឬ **Add to Home screen**
+4. ចុច **Install**
+
+### ក្រោយដំឡើង
+
+- បើក app ពីរូបតំណាង ហើយចូលដោយ username/password
+- App ចងចាំការចូល មិនចាំបាច់ចូលរាល់ពេលទេ
+- បើគ្មានអ៊ីនធឺណិត app នៅតែបើកបាន ហើយបង្ហាញទិន្នន័យចុងក្រោយ
+
+---
+
+## ផ្នែក ៦៖ ពេលកែកូដ ឬធ្វើបច្ចុប្បន្នភាព
+
+### កែ `index.html` (ផ្នែកមុខ)
+
+1. កែ `index.html`
+2. បើក `sw.js` ដំឡើង `VERSION` មួយលេខ (ឧ. `'v11'` → `'v12'`)។ **បើភ្លេច ទូរសព្ទនឹងបង្ហាញកំណែចាស់**
+3. Deploy៖
+
+   ```bash
+   firebase deploy --only hosting --project kalvipheak-2026
+   ```
+
+4. លើទូរសព្ទ បិទ app ហើយបើកម្តងទៀត (ម្តង ឬពីរដង) ដើម្បីផ្ទុកកំណែថ្មី
+
+### កែ `Code.gs` (server)
+
+1. បើក Apps Script → លុបកូដចាស់ក្នុង `Code.gs` → បិទភ្ជាប់កូដថ្មី → **Save**
+2. **Deploy → Manage deployments** → ចុច ✏️ (កែ) លើ deployment ដែលមានស្រាប់
+3. **Version** → ជ្រើស **New version** → **Deploy**
+   - **កុំ** ចុច «New deployment» ព្រោះវាបង្កើតតំណ `/exec` ថ្មី ហើយ app នឹងភ្ជាប់មិនបាន
+4. បើកំណែថ្មីមាន trigger ឬម៉ឺនុយ bot ថ្មី រត់ `installTrigger` និង `setupBot` ម្តងទៀត
+5. បើ `index.html` ពឹងលើ API ថ្មីក្នុង `Code.gs` ត្រូវ deploy `Code.gs` **មុន** deploy `index.html`
+
+---
+
+## បញ្ជីពិនិត្យចុងក្រោយ
+
+- [ ] Sheet មានផ្ទាំង `Events` និង `Users`
+- [ ] Web App deploy ជា Execute as **Me**, access **Anyone**
+- [ ] តំណ `/exec` នៅក្នុង `var API` របស់ `index.html`
+- [ ] Script Properties មាន `BOT_TOKEN` និង `CHAT_ID`
+- [ ] Triggers មាន `pollTelegram`, `checkReminders`, `backupSheet`
+- [ ] Bot ជា admin ក្នុង group ហើយ `testTelegram` ផ្ញើសារបាន
+- [ ] វាយ `ថ្ងៃនេះ` ក្នុង group bot ឆ្លើយ
+- [ ] App បើកបានលើ https://kalvipheak-2026.web.app
+- [ ] ម្ចាស់មាន username/password (កូដចូលចាស់លែងប្រើ)
+- [ ] ជំនួយការចូលបាន ហើយមិនឃើញកម្មវិធីសម្ងាត់
+- [ ] បន្ថែមកម្មវិធីសាកល្បងមួយ ថ្ងៃស្អែក ហើយម៉ោង ១៨:០០ group ទទួលសារ «🗓 កម្មវិធីថ្ងៃស្អែក»
+- [ ] App ដំឡើងលើទូរសព្ទរបស់អ្នកប្រើទាំងអស់
+
+---
+
+## ដោះស្រាយបញ្ហា
+
+| បញ្ហា | មូលហេតុ / ដំណោះស្រាយ |
+|---|---|
+| App បង្ហាញ «មិនអាចភ្ជាប់ server បាន» | ពិនិត្យអ៊ីនធឺណិត; ពិនិត្យថាតំណ `/exec` ក្នុង `index.html` ត្រឹមត្រូវ និង Web App access = **Anyone** |
+| App បង្ហាញ «សូមចូលម្តងទៀត» | ពាក្យសម្ងាត់ត្រូវបានប្តូរ ឬអ្នកប្រើត្រូវបានលុប។ ចូលម្តងទៀត |
+| «ព្យាយាមខុសច្រើនដងពេក» | វាយខុស ៥ ដង ត្រូវរង់ចាំ ១០ នាទី |
+| ភ្លេចពាក្យសម្ងាត់ (ជំនួយការ) | ម្ចាស់ចូល **គ្រប់គ្រងអ្នកប្រើ → កែ** ហើយដាក់ពាក្យសម្ងាត់ថ្មី |
+| ភ្លេចពាក្យសម្ងាត់ (ម្ចាស់តែម្នាក់) | ក្នុងផ្ទាំង `Users` លុបតម្លៃក្នុងជួរ `hash` និង `salt` នៃម្ចាស់ ហើយកត់តម្លៃក្នុងជួរ `code`។ ចូល app ដោយទុក username ទទេ ហើយវាយតម្លៃ `code` នោះជាពាក្យសម្ងាត់ រួចកំណត់ពាក្យសម្ងាត់ថ្មីតាមជំហាន ៤.២ |
+| Bot មិនឆ្លើយក្នុង group | រង់ចាំ ១ នាទី; ពិនិត្យថា bot ជា admin; រត់ `testTelegram`; ពិនិត្យ trigger `pollTelegram` |
+| មិនទទួលសារ ១៨:០០ | ពិនិត្យ trigger `checkReminders` និង `CHAT_ID`; មើល **Executions** រក error |
+| ទូរសព្ទនៅបង្ហាញកំណែចាស់ | ភ្លេចដំឡើង `VERSION` ក្នុង `sw.js`; ឬបិទ app ហើយបើកម្តងទៀត |
+| ភ្ជាប់លិខិតអញ្ជើញមិនបាន | ឯកសារធំជាង ៥ MB ឬមិនមែនរូបថត/PDF; ឬមិនទាន់អនុញ្ញាត Google Drive (រត់ `installTrigger` ម្តងទៀត ហើយ Allow) |
+| ទិន្នន័យបាត់ | ស្តារពីធុងសំរាមក្នុង app (ម្ចាស់) ឬពីច្បាប់ចម្លងប្រចាំសប្តាហ៍ក្នុង Google Drive |

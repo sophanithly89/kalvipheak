@@ -70,6 +70,8 @@ Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូល
 
 ## ការដំឡើង
 
+> ការណែនាំលម្អិតគ្រប់ជំហាន (រួមទាំងដំឡើងលើទូរសព្ទ បញ្ជីពិនិត្យ និងដោះស្រាយបញ្ហា) មាននៅ **[INSTALL.md](INSTALL.md)**។ ខាងក្រោមជាសេចក្តីសង្ខេប។
+
 ### ១. Google Sheet និង Apps Script
 
 1. បង្កើត Google Sheet ថ្មី រួចចុច **Extensions → Apps Script** ហើយបិទភ្ជាប់កូដពី `Code.gs`
