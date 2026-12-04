@@ -99,8 +99,10 @@ Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូល
 ### ៣. Firebase Hosting
 
 ```bash
-firebase deploy --only hosting
+firebase deploy --only hosting --project kalvipheak-2026
 ```
+
+ការ deploy ស្វ័យប្រវត្តិពី GitHub Actions ត្រូវការ secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` (រត់ `firebase init hosting:github` ម្តង)។ បើមិនទាន់មាន ត្រូវ deploy ដោយដៃដូចខាងលើ
 
 ## ពេលកែកូដ
 
