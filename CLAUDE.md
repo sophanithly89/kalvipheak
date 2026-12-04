@@ -12,7 +12,7 @@
 - `index.html` ភ្ជាប់ API របស់ `Code.gs` រួចហើយ៖ ដាក់តំណ `/exec` ក្នុងអថេរ `API` (ខាងលើ `<script>`) POST ជា `text/plain`
 - ចូលដោយ username + password (action `login` ឆ្លើយ `code` ទុកក្នុង localStorage `schedule.code`), តួនាទីពិតមកពី server, cache បញ្ជីក្នុង `schedule.cache`
 - ផ្ទាំង Users: `code | name | role | username | hash | salt` (hash = SHA-256 + salt ៣០០ ជុំ); ប្តូរពាក្យសម្ងាត់ → `code` ថ្មី; ខុស ៥ ដង ចាក់សោ ១០ នាទី (CacheService)
-- អ្នកប្រើដែលមិនទាន់មានពាក្យសម្ងាត់ ចូលបានដោយទុក username ទទេ ហើយវាយ `code` ចាស់ជា password (គ្មានសេចក្តីណែនាំលើអេក្រង់ទៀតទេ មានតែក្នុង README)
+- អ្នកប្រើដែលមិនទាន់មានពាក្យសម្ងាត់ ចូលបានដោយទុក username ទទេ ហើយវាយ `code` ចាស់ជា password (គ្មានសេចក្តីណែនាំលើអេក្រង់ទៀតទេ មានតែក្នុង README និង INSTALL.md)
 - **ទំព័រចូល** (`#login`)៖ logo ប្រតិទិន (SVG `.logo` ៨៨px ដូច icon app) «កាលវិភាគ» និង «សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់» នៅកណ្តាល; ប្រអប់ username គ្មាន placeholder
 - ម្ចាស់គ្រប់គ្រងអ្នកប្រើក្នុង app (គណនី → «គ្រប់គ្រងអ្នកប្រើ»: បញ្ជី + ប៊ូតុង «＋ បន្ថែមអ្នកប្រើថ្មី» (`#uAdd`) ទម្រង់ `#uForm` លាក់រហូតចុចប៊ូតុងនោះ ឬ «កែ»; actions `users`/`userSave`/`userDelete`) មិនលុបខ្លួនឯង ហើយត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់
 - **ម៉ឺនុយខាងក្រោម** (`#nav`, ជួសផ្ទាំងខាងលើ)៖ កាលវិភាគ · ប្រវត្តិ · ＋ (បន្ថែមថ្មី) · ធុងសំរាម (តែម្ចាស់) · គណនី; ផ្ទាំងសកម្មប្រើ `aria-current="page"`។ ផ្ទាំង «កាលវិភាគ» (តែថ្ងៃនេះទៅមុខ; ប៊ូតុងរយៈពេល ទាំងអស់/ថ្ងៃនេះ/ថ្ងៃស្អែក/សប្តាហ៍នេះ/សប្តាហ៍ក្រោយ/ខែនេះ ដូច Telegram), «ប្រវត្តិ» (កម្មវិធីកន្លងផុត ថ្មី→ចាស់, ច្រោះ «✅ បានចូលរួម»), «ធុងសំរាម» (ម្ចាស់; ស្តារវិញបាន; លុបជាស្ថាពរក្រោយ ១ ឆ្នាំ); ប្រអប់ស្វែងរក; ចងចាំរយៈពេល/ប្រភេទក្នុង `schedule.range`/`schedule.kind`
@@ -33,8 +33,8 @@
 5. ~~ប្រអប់ជូនដំណឹង remind1d/remind30~~ ✅
 6. ~~PWA~~ ✅ (`manifest.json`, `sw.js`, `icons/`; firebase.json រួចហើយ) — **ពេលកែ index.html ត្រូវដំឡើង `VERSION` ក្នុង `sw.js`**
    ដើម PWA៖ `manifest.json`, service worker, រូបតំណាង
-7. ~~ដាក់ឡើង Firebase Hosting~~ ✅ project `kalvipheak-2026` → https://kalvipheak-2026.web.app (ដាក់ឡើងវិញ៖ `firebase deploy --only hosting`; **កុំ deploy ទៅ project `nis-meeting-system-2026`** ព្រោះមាន app ផ្សេង)
-8. ~~Deploy ស្វ័យប្រវត្តិ~~ ✅ GitHub Actions (`.github/workflows/firebase-hosting-merge.yml`) deploy ពេល push ចូល `main` (រំលង `*.md`, `Code.gs`); secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026`។ `Code.gs` នៅតែត្រូវដាក់ក្នុង Apps Script ដោយដៃ — **deploy Code.gs មុន merge** បើ index.html ពឹងលើ API ថ្មី
+7. ~~ដាក់ឡើង Firebase Hosting~~ ✅ project `kalvipheak-2026` → https://kalvipheak-2026.web.app (ដាក់ឡើងវិញ៖ `firebase deploy --only hosting --project kalvipheak-2026`; **កុំ deploy ទៅ project `nis-meeting-system-2026`** ព្រោះមាន app ផ្សេង)
+8. ~~Deploy ស្វ័យប្រវត្តិ~~ ✅ GitHub Actions (`.github/workflows/firebase-hosting-merge.yml`) deploy ពេល push ចូល `main` (រំលង `*.md`, `Code.gs`); secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` — **secret នេះមិនទាន់កំណត់ ដូច្នេះ workflow បរាជ័យ ត្រូវ deploy ដោយដៃ** (ឬរត់ `firebase init hosting:github` ម្តង)។ `Code.gs` នៅតែត្រូវដាក់ក្នុង Apps Script ដោយដៃ — **deploy Code.gs មុន merge** បើ index.html ពឹងលើ API ថ្មី
 9–28. ~~កិច្ចការរួមពីការពិភាក្សា ធ្នូ ២០២៦~~ ✅ (branch `claude/tasks-9-28`)៖ លាក់កម្មវិធីកន្លងផុត, ដកប៊ូតុង Telegram/ធីកបានចូលរួម, ស្ថានភាពចូលរួម, សារសរុប ១៨:០០ (ជំនួស មុន ១ ថ្ងៃ និង ៦ ព្រឹក), កត់ sent តែពេលផ្ញើបាន, `/week` `/month` តាម TZ, `/nextweek`, សារពេលប្តូរ/លុប, ប្រវត្តិ + ស្វែងរក, សម្អាតធុងសំរាម ១ ឆ្នាំ, ប៊ូតុងរយៈពេល, `badEnd`, ព្រមានម៉ោងជាន់, datalist, ចម្លង, លិខិតអញ្ជើញ, លេខទូរសព្ទច្រើន, backup ប្រចាំសប្តាហ៍, `protect_content`។ ក្រោយ deploy Code.gs ត្រូវរត់ `installTrigger` (អនុញ្ញាត Drive) និង `setupBot` ម្តងទៀត
 
 ## វាលទិន្នន័យ (លំដាប់បង្ហាញ)
@@ -51,7 +51,7 @@
 
 ## Telegram
 - Bot `@kalvipheak_bot` ផ្ញើទៅ group «កម្មវិធីប្រចាំថ្ងៃ» (CHAT_ID ក្នុង Script Properties)
-- **ប្រើ polling មិនមែន webhook**៖ `pollTelegram` រាល់ ១ នាទី (`getUpdates`, offset ក្នុង `TG_OFFSET`)។ Webhook មិនដើរ ព្រោះ Apps Script ឆ្លើយ 302 ហើយ Telegram ផ្ញើជាន់។ `installTrigger` បង្កើត trigger ទាំងពីរ និងលុប webhook
+- **ប្រើ polling មិនមែន webhook**៖ `pollTelegram` រាល់ ១ នាទី (`getUpdates`, offset ក្នុង `TG_OFFSET`)។ Webhook មិនដើរ ព្រោះ Apps Script ឆ្លើយ 302 ហើយ Telegram ផ្ញើជាន់។ `installTrigger` បង្កើត trigger ទាំងបី (`pollTelegram`, `checkReminders`, `backupSheet`) និងលុប webhook
 - ពាក្យបញ្ជា៖ `/today` `/tomorrow` `/week` (ថ្ងៃនេះ→អាទិត្យ) `/nextweek` (ច័ន្ទ→អាទិត្យបន្ទាប់) `/month` (ថ្ងៃនេះ→ចុងខែ) `/all` (និងពាក្យខ្មែរ ថ្ងៃនេះ ថ្ងៃស្អែក សប្តាហ៍នេះ សប្តាហ៍ក្រោយ ខែនេះ ទាំងអស់; គិតតាម TZ ដោយ `dow_`/`monthEnd_`) — ឆ្លើយតែពេលសារជាពាក្យនោះមួយគត់ (bot ជា admin អានគ្រប់សារ)
 - `setupBot()` កំណត់ម៉ឺនុយពាក្យបញ្ជា និងប៊ូតុងខ្មែរក្នុង group
 - ទម្រង់៖ បង្ហាញព័ត៌មានពេញទាំងអស់ គ្មានការសង្ខេប តម្រៀបតាមថ្ងៃ រួចម៉ោង (គ្មានម៉ោងដាក់ចុងថ្ងៃ)
