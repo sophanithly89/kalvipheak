@@ -1,0 +1,32 @@
+# Deploy ទៅ Firebase Hosting (project kalvipheak-2026) ដោយស្វ័យប្រវត្តិ
+# ពេល merge/push ចូល main ឬចុច «Run workflow» ក្នុងផ្ទាំង Actions
+# ត្រូវការ secret: FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026 (បង្កើតដោយ `firebase init hosting:github`)
+# ចំណាំ៖ Code.gs មិនត្រូវបាន deploy ទេ ត្រូវដាក់ក្នុង Apps Script ដោយដៃ (New version)
+name: Deploy ទៅ Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'Code.gs'
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026 }}
+          channelId: live
+          projectId: kalvipheak-2026
