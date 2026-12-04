@@ -313,7 +313,6 @@ function body_(o) {
   L.push(o.k === 'meet' ? '📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ' : '📢 សេចក្តីជូនដំណឹងកម្មវិធី');
   L.push('📝 ' + o.title, date);
   if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
-  L.push('📌 ស្ថានភាព៖ ' + ATT[att_(o.att)]);
   if (o.org) L.push('🎙 ក្រោមអធិបតីភាព៖ ' + o.org);
   if (o.place) L.push('📍 ' + o.place);
   if (o.map) L.push('🗺 ' + o.map);
@@ -324,6 +323,7 @@ function body_(o) {
   if (o.link) L.push('🔗 ' + o.link);
   if (o.note) L.push('💬 ' + o.note);
   files_(o).forEach(f => L.push('📎 ' + f.name + '៖ ' + f.url));
+  L.push('📌 ស្ថានភាព៖ ' + ATT[att_(o.att)]);            // ស្ថានភាពចូលរួម នៅបន្ទាត់ចុងក្រោយ
   return L.join('\n');
 }
 /* ឈ្មោះ ថ្ងៃ ម៉ោង (សម្ងាត់ = រវល់) សម្រាប់សារលុប */
