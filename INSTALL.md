@@ -73,7 +73,7 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
 3. កំណត់៖
    - Description៖ ឧ. `v1`
    - Execute as៖ **Me**
-   - Who has access៖ **Anyone**
+   - Who has access៖ **Anyone** (មិនមែន «Anyone with Google account»; បើគណនីស្ថាប័ន Google Workspace មិនមានជម្រើស «Anyone» ត្រូវប្រើគណនី Gmail ផ្ទាល់ខ្លួន)
 4. ចុច **Deploy** (បើសុំសិទ្ធិម្តងទៀត ចុច Allow)
 5. ចម្លង **Web app URL** ដែលបញ្ចប់ដោយ `/exec`
 
@@ -82,7 +82,7 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
 1. បើក `index.html` ក្នុងកម្មវិធីកែអត្ថបទ
 2. រកបន្ទាត់ `var API="..."` (ខាងក្រោម `<script>`)
 3. ជំនួសតំណក្នុងសញ្ញា `"..."` ដោយតំណ `/exec` ដែលទើបចម្លង
-4. រក្សាទុក
+4. រក្សាទុក ហើយ commit/push ចូល GitHub (ឬ deploy ដោយដៃតាមផ្នែក ៣)
 
 > តំណ `/exec` ដាក់ជាសាធារណៈបាន ព្រោះគ្រប់សំណើត្រូវការកូដចូលត្រឹមត្រូវ។
 
@@ -176,6 +176,8 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
    npm install -g firebase-tools
    ```
 
+   បើលើ Mac ចេញ `EACCES: permission denied` សូមរត់ `sudo npm install -g firebase-tools` ហើយវាយពាក្យសម្ងាត់ Mac
+
 3. ចូលគណនី Google (browser បើកឡើង ចុច Allow)៖
 
    ```bash
@@ -187,8 +189,10 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
 1. ក្នុង Terminal ចូល folder របស់ repo៖
 
    ```bash
-   cd "Meeting Schedule"
+   cd kalvipheak
    ```
+
+   (folder ដែល `git clone` បានបង្កើត។ បើមិនដឹងថានៅឯណា សូមវាយ `cd ` រួចអូស folder នោះពី Finder ចូល Terminal ហើយចុច Enter)
 
 2. ពិនិត្យថា `.firebaserc` ចង្អុលទៅ project ត្រឹមត្រូវ (`"default": "kalvipheak-2026"`)។ បើប្រើ project ឈ្មោះផ្សេង កែឈ្មោះក្នុងឯកសារនោះ
 3. Deploy៖
@@ -207,7 +211,14 @@ Google Sheet ជាកន្លែងរក្សាទិន្នន័យ ហ
 firebase init hosting:github
 ```
 
-ឆ្លើយសំណួរ៖ repo `sophanithly89/kalvipheak`, **កុំ** សរសេរជាន់ workflow ដែលមានស្រាប់។ បើមិនទាន់ធ្វើ ត្រូវ deploy ដោយដៃ (ជំហាន ៣.៣) រាល់ពេលកែ app។
+ឆ្លើយសំណួរ៖ repo `sophanithly89/kalvipheak`, **កុំ** សរសេរជាន់ workflow ដែលមានស្រាប់ (ឆ្លើយ **No** ពេលសួរ set up workflow ឬ overwrite)។ បើមិនទាន់ធ្វើ ត្រូវ deploy ដោយដៃ (ជំហាន ៣.៣) រាល់ពេលកែ app។
+
+ពិនិត្យថាដើរ៖
+1. ក្នុង GitHub repo → **Settings → Secrets and variables → Actions** ត្រូវឃើញ `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026`
+2. ផ្ទាំង **Actions** → **Deploy ទៅ Firebase Hosting** → **Run workflow** → រង់ចាំសញ្ញា ✅ ពណ៌បៃតង
+3. បើឃើញ ❌ ហើយ log មាន `Input required and not supplied: firebaseServiceAccount` មានន័យថា secret មិនទាន់មាន ឬឈ្មោះខុស
+
+> Workflow រំលងការកែតែ `*.md` និង `Code.gs`។ ការ deploy បរាជ័យ **មិនបង្ហាញលើ app ទេ** — app នៅតែជាកំណែចាស់ ដូច្នេះត្រូវពិនិត្យផ្ទាំង Actions ក្រោយ merge។
 
 ---
 
@@ -309,7 +320,8 @@ App ជា PWA ដំឡើងលើអេក្រង់ដើមបាន ដ�
 - [ ] App បើកបានលើ https://kalvipheak-2026.web.app
 - [ ] ម្ចាស់មាន username/password (កូដចូលចាស់លែងប្រើ)
 - [ ] ជំនួយការចូលបាន ហើយមិនឃើញកម្មវិធីសម្ងាត់
-- [ ] បន្ថែមកម្មវិធីសាកល្បងមួយ ថ្ងៃស្អែក ហើយម៉ោង ១៨:០០ group ទទួលសារ «🗓 កម្មវិធីថ្ងៃស្អែក»
+- [ ] បន្ថែមកម្មវិធីសាកល្បងមួយ ថ្ងៃស្អែក **មុនម៉ោង ១៨:០០** ហើយម៉ោង ១៨:០០–១៨:០៥ group ទទួលសារ «🗓 កម្មវិធីថ្ងៃស្អែក» (សារនេះផ្ញើម្តងក្នុងមួយថ្ងៃ; បើហួស ១៨:០០ ហើយ សូមវាយ `ថ្ងៃស្អែក` ក្នុង group ជំនួស)
+- [ ] (បើប្រើ deploy ស្វ័យប្រវត្តិ) ផ្ទាំង **Actions** ក្នុង GitHub បង្ហាញ ✅ ក្រោយ merge ចុងក្រោយ
 - [ ] App ដំឡើងលើទូរសព្ទរបស់អ្នកប្រើទាំងអស់
 
 ---
@@ -324,6 +336,9 @@ App ជា PWA ដំឡើងលើអេក្រង់ដើមបាន ដ�
 | ភ្លេចពាក្យសម្ងាត់ (ជំនួយការ) | ម្ចាស់ចូល **គ្រប់គ្រងអ្នកប្រើ → កែ** ហើយដាក់ពាក្យសម្ងាត់ថ្មី |
 | ភ្លេចពាក្យសម្ងាត់ (ម្ចាស់តែម្នាក់) | ក្នុងផ្ទាំង `Users` លុបតម្លៃក្នុងជួរ `hash` និង `salt` នៃម្ចាស់ ហើយកត់តម្លៃក្នុងជួរ `code`។ ចូល app ដោយទុក username ទទេ ហើយវាយតម្លៃ `code` នោះជាពាក្យសម្ងាត់ រួចកំណត់ពាក្យសម្ងាត់ថ្មីតាមជំហាន ៤.២ |
 | Bot មិនឆ្លើយក្នុង group | រង់ចាំ ១ នាទី; ពិនិត្យថា bot ជា admin; រត់ `testTelegram`; ពិនិត្យ trigger `pollTelegram` |
+| Bot ឈប់ឆ្លើយ ក្រោយប្តូរការកំណត់ group | Telegram អាចប្តូរ group ទៅជា supergroup ហើយ **CHAT_ID ប្រែ** (ឧ. ពេលបើក history ឬធ្វើជា public)។ ផ្ញើសារក្នុង group ហើយមើល log `pollTelegram` ក្នុង Executions៖ `មិនឆ្លើយ: សារមកពី chat …` បង្ហាញលេខថ្មី → ដាក់ក្នុង Script Properties `CHAT_ID` |
+| App មិនប្តូរ ក្រោយ merge ក្នុង GitHub | Deploy ស្វ័យប្រវត្តិបរាជ័យ (មើលផ្ទាំង **Actions**) ឬមិនទាន់មាន secret (ជំហាន ៣.៤)។ Deploy ដោយដៃតាមជំហាន ៣.៣ |
+| `firebase: command not found` | មិនទាន់ដំឡើង Firebase CLI (ជំហាន ៣.២) ឬត្រូវបិទ Terminal ហើយបើកថ្មី |
 | មិនទទួលសារ ១៨:០០ | ពិនិត្យ trigger `checkReminders` និង `CHAT_ID`; មើល **Executions** រក error |
 | ទូរសព្ទនៅបង្ហាញកំណែចាស់ | ភ្លេចដំឡើង `VERSION` ក្នុង `sw.js`; ឬបិទ app ហើយបើកម្តងទៀត |
 | ភ្ជាប់លិខិតអញ្ជើញមិនបាន | ឯកសារធំជាង ៥ MB ឬមិនមែនរូបថត/PDF; ឬមិនទាន់អនុញ្ញាត Google Drive (រត់ `installTrigger` ម្តងទៀត ហើយ Allow) |
