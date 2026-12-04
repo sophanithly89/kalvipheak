@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>កាលវិភាគរបស់ខ្ញុំ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f2f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1822" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="កាលវិភាគ">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14263a;--mute:#5d6f80;--line:#dbe3e9;--meet:#1f6fb2;--event:#d98a0b;--ok:#0f7a5c;--bad:#c0392b;--btn:#14263a;--btnink:#fff;--shadow:0 1px 2px rgba(20,38,58,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#93a5b5;--line:#26384a;--meet:#5aa7e6;--event:#f0b13c;--ok:#4cc9a0;--bad:#f07b6c;--btn:#e8eef3;--btnink:#0e1822;--shadow:none}}
+:root[data-theme="dark"]{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#93a5b5;--line:#26384a;--meet:#5aa7e6;--event:#f0b13c;--ok:#4cc9a0;--bad:#f07b6c;--btn:#e8eef3;--btnink:#0e1822;--shadow:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer","Khmer OS",system-ui,sans-serif;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:20px 16px 110px}
+h1{font-size:1.6rem;margin:0;font-weight:700}
+.date{color:var(--mute);margin:2px 0 14px}
+.sum{display:flex;gap:10px;margin-bottom:16px}
+.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sum b{display:block;font-size:1.5rem;line-height:1.2}
+.sum span{color:var(--mute);font-size:.85rem}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 16px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.day{margin:18px 0 6px;color:var(--mute);font-size:.9rem;font-weight:500}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:5px;border-radius:0 4px 4px 0;background:var(--c)}
+.item.meet{--c:var(--meet)}.item.event{--c:var(--event)}
+.item.done .t{text-decoration:line-through;color:var(--mute)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.t{font-weight:700;font-size:1.05rem;margin:0}
+.time{font-weight:500;white-space:nowrap;color:var(--c)}
+.meta{color:var(--mute);font-size:.9rem;margin:2px 0 0}
+.note{font-size:.9rem;margin:6px 0 0}
+.by{color:var(--mute);font-size:.8rem;margin:6px 0 0}
+.acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.acts button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:5px 12px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.acts button:disabled{opacity:.6;cursor:wait}
+.acts .ok{color:var(--ok);border-color:var(--ok)}
+.acts .del{color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.banner{background:var(--card);border:1px dashed var(--event);border-radius:12px;padding:12px;margin-bottom:12px;font-size:.92rem}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:14px 22px;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.scrim.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto}
+.sheet h2{margin:0 0 12px;font-size:1.2rem}
+label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 3px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:10px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"][data-k="meet"]{border-color:var(--meet);color:var(--meet);font-weight:700}
+.seg button[aria-pressed="true"][data-k="event"]{border-color:var(--event);color:var(--event);font-weight:700}
+.save{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;cursor:pointer}
+.save:disabled{opacity:.6;cursor:wait}
+.cancel{width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mute);font:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.inf{margin:4px 0 0;font-size:.9rem}.inf span{color:var(--mute);margin-right:6px}.inf a{color:var(--meet)}.inf.ag{white-space:pre-line}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:1rem}.chk input{width:20px;height:20px;flex:none}
+.grp{margin-top:16px;color:var(--mute);font-size:.88rem}
+.who{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:.85rem;color:var(--mute)}
+.who span{flex:1;min-width:0}
+.who button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:3px 12px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
+.login{padding-top:12vh}
+.login p.hint{color:var(--mute);margin:4px 0 18px}
+.login input{font-size:1.1rem;letter-spacing:.05em}
+.err{color:var(--bad);min-height:1.6em;margin:10px 0 0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--meet);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <section class="login" id="login" hidden>
+    <h1>កាលវិភាគ</h1>
+    <p class="hint">សូមបញ្ចូលកូដចូលដែលម្ចាស់បានផ្តល់ឱ្យ ដើម្បីមើល និងកត់ត្រាកម្មវិធី។</p>
+    <label for="lCode">កូដចូល</label>
+    <input id="lCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ឧ. a1b2c3d4">
+    <button class="save" id="lGo">ចូល</button>
+    <p class="err" id="lErr" role="alert"></p>
+  </section>
+
+  <section id="app" hidden>
+    <h1>កាលវិភាគរបស់ខ្ញុំ</h1>
+    <p class="date" id="today"></p>
+    <div class="who"><span id="who"></span><button id="reload">ធ្វើបច្ចុប្បន្នភាព</button><button id="logout">ចាកចេញ</button></div>
+    <div class="sum">
+      <div><b id="nMeet">០</b><span>ប្រជុំនឹងមកដល់</span></div>
+      <div><b id="nEvent">០</b><span>កម្មវិធីនឹងមកដល់</span></div>
+    </div>
+    <div class="tabs" role="group" aria-label="ត្រង">
+      <button data-f="all" aria-pressed="true">ទាំងអស់</button>
+      <button data-f="meet" aria-pressed="false">ប្រជុំ</button>
+      <button data-f="event" aria-pressed="false">កម្មវិធី</button>
+      <button data-f="trash" aria-pressed="false" id="trashTab" hidden>🗑 ធុងសំរាម</button>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+<button class="fab" id="add" hidden>+ បន្ថែមថ្មី</button>
+
+<div class="scrim" id="scrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">បន្ថែមកម្មវិធី</h2>
+    <div class="seg" id="seg">
+      <button type="button" data-k="meet" aria-pressed="true">ប្រជុំ</button>
+      <button type="button" data-k="event" aria-pressed="false">កម្មវិធី</button>
+    </div>
+    <label for="fTitle">ឈ្មោះ</label>
+    <input id="fTitle" placeholder="ឧ. ប្រជុំគណៈកម្មការ">
+    <div class="two">
+      <div><label for="fDate">ថ្ងៃ</label><input id="fDate" type="date"></div>
+      <div><label for="fTime">ម៉ោង</label><input id="fTime" type="time"></div>
+    </div>
+    <label for="fEnd">ដល់ថ្ងៃ (បើប្រជុំលើសពី ១ ថ្ងៃ)</label>
+    <input id="fEnd" type="date">
+    <label for="fOrg">ក្រោមអធិបតីភាព</label><input id="fOrg" placeholder="ឧ. ឯកឧត្តម ...">
+    <label for="fPlace">ទីកន្លែង</label>
+    <input id="fPlace" placeholder="ឧ. បន្ទប់ប្រជុំ ក">
+    <label for="fMap">តំណទីតាំង (Google Maps)</label>
+    <input id="fMap" type="url" placeholder="https://maps.app.goo.gl/...">
+    <label for="fDress">សម្លៀកបំពាក់</label>
+    <input id="fDress" placeholder="ឧ. ឯកសណ្ឋាន, អាវពណ៌ស">
+    <label for="fPeople">អ្នកចូលរួម</label>
+    <input id="fPeople" placeholder="ឧ. លោក ក, លោកស្រី ខ">
+    <label for="fAgenda">របៀបវារៈ</label>
+    <textarea id="fAgenda"></textarea>
+    <label for="fTeam">លេខទំនាក់ទំនងក្រុមការងារ</label>
+    <input id="fTeam" type="tel" inputmode="tel" placeholder="ឧ. 012 345 678">
+    <label for="fLink">តំណ (Zoom, Google Meet ។ល។)</label>
+    <input id="fLink" type="url" placeholder="https://">
+    <label for="fNote">កំណត់ចំណាំ</label>
+    <textarea id="fNote"></textarea>
+    <p class="grp">ជូនដំណឹងតាម Telegram</p>
+    <label class="chk"><input type="checkbox" id="fR1"> 🔔 មុន ១ ថ្ងៃ</label>
+    <label class="chk"><input type="checkbox" id="fR30"> 🔔 មុន ៣០ នាទី (ត្រូវមានម៉ោង)</label>
+    <label class="chk" id="secretBox"><input type="checkbox" id="fSecret"> 🔒 សម្ងាត់ (ឃើញតែម្ចាស់)</label>
+    <button class="save" id="save">រក្សាទុក</button>
+    <button class="cancel" id="cancel">បោះបង់</button>
+  </div>
+</div>
+<div class="scrim" id="tgScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tgTitle">
+    <h2 id="tgTitle">សារសម្រាប់ Telegram</h2>
+    <textarea id="tgText" aria-label="សារ" style="min-height:200px"></textarea>
+    <button class="save" id="tgOpen">បើក Telegram</button>
+    <button class="cancel" id="tgCopy" style="color:var(--ink)">ចម្លងសារ</button>
+    <button class="cancel" id="tgClose">បិទ</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+/* ← ដាក់តំណ Web App (/exec) របស់ Apps Script នៅទីនេះ */
+var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
+var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
+var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","done","remind1d","remind30"];
+var ERR={unauthorized:"កូដចូលមិនត្រឹមត្រូវ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលឈ្មោះ និងថ្ងៃ",
+  notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
+  noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)"};
+var code=lsGet(CODE_KEY)||"",me=null,items=[],trash=null,filter="all",kind="meet",editId=null;
+var $=function(s){return document.querySelector(s)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function kh(s){return String(s).replace(/\d/g,function(d){return "០១២៣៤៥៦៧៨៩"[d]})}
+function fmtDate(s){try{return new Date(s+"T00:00").toLocaleDateString("km-KH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return kh(s)}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},2600)}
+function errText(r){return ERR[r&&r.error]||("មានបញ្ហា៖ "+((r&&r.error)||"មិនស្គាល់"))}
+function isOwner(){return !!me&&me.role==="owner"}
+function pick(i){var o={};FIELDS.forEach(function(f){o[f]=i[f]==null?"":i[f]});return o}
+function busy(b,t){b.disabled=true;b.dataset.t=b.textContent;b.textContent=t}
+function unbusy(b){b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t}
+/* ចុចពីរដងដើម្បីបញ្ជាក់ */
+function sure(b,ask,fn){if(b.dataset.sure){b.dataset.sure="";fn();return}
+  var t=b.textContent;b.dataset.sure=1;b.textContent=ask;setTimeout(function(){if(b.dataset.sure){b.dataset.sure="";b.textContent=t}},3000)}
+
+/* ───────── API (text/plain ដើម្បីជៀស CORS preflight) ───────── */
+function call(body){
+  if(!API)return Promise.resolve({ok:false,error:"noapi"});
+  body.code=code;
+  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+    .then(function(r){return r.json()})
+    .catch(function(){return{ok:false,error:"network"}})
+    .then(function(r){r=r||{ok:false};if(r.error==="unauthorized"&&me)logout(ERR.unauthorized);return r})
+}
+function applyList(r){
+  me={name:r.name,role:r.role};items=r.items||[];
+  lsSet(CACHE_KEY,JSON.stringify({me:me,items:items}));
+  enter();render()
+}
+function refresh(){
+  return call({action:"list"}).then(function(r){
+    if(r.ok){applyList(r);if(filter==="trash")loadTrash()}
+    else if(r.error==="unauthorized"){if(!me)logout(ERR.unauthorized)}
+    else{if(me)toast(errText(r));else showLogin(errText(r))}
+    return r})
+}
+function loadTrash(){
+  if(!isOwner())return;
+  call({action:"trash"}).then(function(r){
+    if(r.ok)trash=r.items||[];else{trash=trash||[];toast(errText(r))}
+    if(filter==="trash")render()})
+}
+
+/* ───────── ចូល / ចេញ ───────── */
+function showLogin(msg){me=null;$("#app").hidden=true;$("#add").hidden=true;$("#login").hidden=false;
+  $("#lErr").textContent=msg||(API?"":ERR.noapi);if(!$("#lCode").value)$("#lCode").value=code;setTimeout(function(){$("#lCode").focus()},50)}
+function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#add").hidden=false;
+  if(!isOwner()&&filter==="trash")setFilter("all")}
+function logout(msg){code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];trash=null;setFilter("all");
+  closeSheet();$("#tgScrim").classList.remove("open");$("#lCode").value="";showLogin(msg)}
+function doLogin(){
+  var c=$("#lCode").value.trim(),b=$("#lGo");
+  if(!c){$("#lErr").textContent="សូមបញ្ចូលកូដចូល";$("#lCode").focus();return}
+  if(b.disabled)return;busy(b,"កំពុងពិនិត្យ...");$("#lErr").textContent="";code=c;
+  call({action:"list"}).then(function(r){unbusy(b);
+    if(r.ok){lsSet(CODE_KEY,c);applyList(r);toast("សួស្តី "+r.name)}
+    else{code="";$("#lErr").textContent=errText(r)}})
+}
+$("#lGo").onclick=doLogin;
+$("#lCode").onkeydown=function(e){if(e.key==="Enter")doLogin()};
+$("#logout").onclick=function(){sure(this,"ចុចម្តងទៀតដើម្បីចាកចេញ",function(){logout("")})};
+$("#reload").onclick=function(){var b=this;if(b.disabled)return;busy(b,"កំពុងផ្ទុក...");
+  refresh().then(function(r){unbusy(b);if(r.ok)toast("ទិន្នន័យថ្មីបំផុត")})};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&me)refresh()});
+
+/* ───────── បង្ហាញ ───────── */
+var now=new Date(),td=iso(now);
+function info(i){var s="";
+  if(i.end&&i.end>i.date){var n=Math.round((new Date(i.end+"T00:00")-new Date(i.date+"T00:00"))/864e5)+1;
+  s+='<p class="inf"><span>រយៈពេល</span>'+kh(n)+' ថ្ងៃ ដល់ '+esc(fmtDate(i.end))+(i.date<=td&&td<=i.end?' (កំពុងប្រព្រឹត្តិទៅ)':'')+'</p>'}
+  if(i.org)s+='<p class="inf"><span>ក្រោមអធិបតីភាព</span>'+esc(i.org)+'</p>';
+  if(i.map&&/^https?:\/\//i.test(i.map))s+='<p class="inf"><span>ទីតាំង</span><a href="'+esc(i.map)+'" target="_blank" rel="noopener">បើកផែនទី</a></p>';
+  if(i.dress)s+='<p class="inf"><span>សម្លៀកបំពាក់</span>'+esc(i.dress)+'</p>';
+  if(i.people)s+='<p class="inf"><span>អ្នកចូលរួម</span>'+esc(i.people)+'</p>';
+  if(i.agenda)s+='<p class="inf ag"><span>របៀបវារៈ</span>'+esc(i.agenda)+'</p>';
+  if(i.team)s+='<p class="inf"><span>ក្រុមការងារ</span><a href="tel:'+esc(String(i.team).replace(/[^\d+]/g,""))+'">'+esc(i.team)+'</a></p>';
+  if(i.link&&/^https?:\/\//i.test(i.link))s+='<p class="inf"><span>តំណ</span><a href="'+esc(i.link)+'" target="_blank" rel="noopener">បើកតំណ</a></p>';
+  return s}
+function byLine(i){var a=[];
+  if(i.createdBy)a.push("បង្កើតដោយ "+esc(i.createdBy));
+  if(i.updatedBy&&i.updatedBy!==i.createdBy)a.push("កែដោយ "+esc(i.updatedBy));
+  var r=[];if(i.remind1d)r.push("មុន ១ ថ្ងៃ");if(i.remind30&&i.time)r.push("មុន ៣០ នាទី");
+  if(r.length)a.push("🔔 "+r.join(", "));
+  return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
+function sortKey(i){return i.date+(i.time||"99:99")}
+function oldItems(){try{var a=JSON.parse(lsGet(OLD_KEY));return Array.isArray(a)?a:[]}catch(e){return[]}}
+function render(){
+  if(!me)return;
+  $("#today").textContent=fmtDate(td);
+  $("#who").textContent="👤 "+me.name+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");
+  $("#trashTab").hidden=!isOwner();
+  var up=items.filter(function(i){return (i.end||i.date)>=td&&!i.done});
+  $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
+  $("#nEvent").textContent=kh(up.filter(function(i){return i.k==="event"}).length);
+  if(filter==="trash"){renderTrash();return}
+  var v=items.filter(function(i){return filter==="all"||i.k===filter}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1});
+  var h="",last="";
+  v.forEach(function(i){
+    var id=esc(i.id);
+    if(i.date!==last){last=i.date;h+='<div class="day">'+esc(fmtDate(i.date))+(i.date===td?" (ថ្ងៃនេះ)":"")+'</div>'}
+    h+='<article class="item '+(i.k==="event"?"event":"meet")+(i.done?" done":"")+'"><div class="row"><div><p class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</p>'+
+    '<p class="meta">'+(i.k==="meet"?"ប្រជុំ":"កម្មវិធី")+(i.place?" · "+esc(i.place):"")+'</p></div><span class="time">'+kh(esc(i.time||""))+'</span></div>'+
+    info(i)+(i.note?'<p class="note">'+esc(i.note)+'</p>':"")+byLine(i)+
+    '<div class="acts"><button class="ok" data-a="done" data-id="'+id+'">'+(i.done?"បានចូលរួមរួចហើយ":"ធីកថាបានចូលរួម")+'</button>'+
+    '<button data-a="tg" data-id="'+id+'">ផ្ញើទៅ Telegram</button>'+
+    '<button data-a="edit" data-id="'+id+'">កែ</button>'+
+    '<button class="del" data-a="del" data-id="'+id+'">លុប</button></div></article>'
+  });
+  if(!h)h='<div class="empty">'+(filter==="all"?"មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"មិនមាន"+(filter==="meet"?"ប្រជុំ":"កម្មវិធី")+"ទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីបន្ថែម។")+'</div>';
+  var n=isOwner()?oldItems().length:0;
+  if(n)h='<div class="banner">មានកម្មវិធី '+kh(n)+' ដែលរក្សាទុកតែក្នុងទូរសព្ទនេះ (ពីកំណែមុន)។ ផ្ទុកឡើង server ដើម្បីឱ្យជំនួយការ និង Telegram ឃើញ។'+
+    '<div class="acts"><button class="ok" data-a="upload">ផ្ទុកឡើង server</button><button data-a="skipold">មិនយក</button></div></div>'+h;
+  $("#list").innerHTML=h;
+}
+function renderTrash(){
+  if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកធុងសំរាម...</div>';return}
+  var h=trash.slice().sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){
+    return '<article class="item '+(i.k==="event"?"event":"meet")+'"><div class="row"><div><p class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</p>'+
+    '<p class="meta">'+esc(fmtDate(i.date))+(i.time?" · "+kh(esc(i.time)):"")+'</p></div></div>'+
+    '<p class="by">'+(i.deletedBy?"លុបដោយ "+esc(i.deletedBy):"បានលុប")+(i.createdBy?" · បង្កើតដោយ "+esc(i.createdBy):"")+'</p>'+
+    '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}).join("");
+  $("#list").innerHTML=h||'<div class="empty">ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន។</div>';
+}
+function setFilter(f){filter=f;document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===f)})}
+document.querySelector(".tabs").onclick=function(e){var b=e.target.closest("button[data-f]");if(!b)return;
+  setFilter(b.dataset.f);if(filter==="trash"){trash=null;loadTrash()}render()};
+
+/* ───────── ទម្រង់បញ្ចូល ───────── */
+function setKind(k){kind=k;document.querySelectorAll("#seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k===k)})}
+function find(id){return items.filter(function(i){return String(i.id)===String(id)})[0]}
+function openSheet(i){
+  editId=i?i.id:null;$("#sheetTitle").textContent=i?"កែកម្មវិធី":"បន្ថែមកម្មវិធី";
+  setKind(i?i.k:"meet");
+  $("#fTitle").value=i?i.title:"";$("#fDate").value=i?i.date:td;$("#fTime").value=i&&i.time||"";$("#fEnd").value=i&&i.end||"";
+  $("#fPlace").value=i&&i.place||"";$("#fNote").value=i&&i.note||"";
+  $("#fOrg").value=i&&i.org||"";$("#fLink").value=i&&i.link||"";$("#fPeople").value=i&&i.people||"";$("#fAgenda").value=i&&i.agenda||"";
+  $("#fMap").value=i&&i.map||"";$("#fTeam").value=i&&i.team||"";$("#fDress").value=i&&i.dress||"";
+  $("#fR1").checked=i?!!i.remind1d:true;$("#fR30").checked=i?!!i.remind30:true;
+  $("#fSecret").checked=!!(i&&i.secret);$("#secretBox").hidden=!isOwner();
+  unbusy($("#save"));
+  $("#scrim").classList.add("open");setTimeout(function(){$("#fTitle").focus()},50)
+}
+function closeSheet(){$("#scrim").classList.remove("open")}
+$("#add").onclick=function(){openSheet()};
+$("#cancel").onclick=closeSheet;
+$("#scrim").onclick=function(e){if(e.target===this)closeSheet()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#tgScrim").classList.remove("open")}});
+$("#seg").onclick=function(e){if(e.target.dataset.k)setKind(e.target.dataset.k)};
+$("#save").onclick=function(){
+  var b=this;if(b.disabled)return;
+  var title=$("#fTitle").value.trim();
+  if(!title){toast("សូមបញ្ចូលឈ្មោះកម្មវិធី");$("#fTitle").focus();return}
+  if(!$("#fDate").value){toast("សូមជ្រើសរើសថ្ងៃ");return}
+  if($("#fEnd").value&&$("#fEnd").value<$("#fDate").value){toast("ថ្ងៃដល់ត្រូវនៅក្រោយថ្ងៃចាប់ផ្តើម");return}
+  var cur=editId?find(editId):null;
+  var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value,time:$("#fTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
+    done:cur?!!cur.done:false,remind1d:$("#fR1").checked,remind30:$("#fR30").checked,
+    secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
+  if(o.remind30&&!o.time)toast("«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
+  busy(b,"កំពុងរក្សាទុក...");
+  call({action:"save",item:o}).then(function(r){unbusy(b);
+    if(r.ok){closeSheet();toast("បានរក្សាទុក");refresh()}
+    else if(r.error!=="unauthorized")toast(errText(r))})
+};
+
+/* ───────── សកម្មភាពលើកាត ───────── */
+$("#list").onclick=function(e){
+  var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;
+  var a=b.dataset.a,id=b.dataset.id;
+  if(a==="upload"){upload(b);return}
+  if(a==="skipold"){sure(b,"ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)",function(){
+    lsSet(OLD_KEY+".backup",lsGet(OLD_KEY));lsSet(OLD_KEY,null);render()});return}
+  if(a==="restore"){busy(b,"កំពុងស្តារ...");
+    call({action:"restore",id:id}).then(function(r){
+      if(r.ok){toast("បានស្តារវិញ");trash=(trash||[]).filter(function(x){return String(x.id)!==id});refresh()}
+      else{unbusy(b);toast(errText(r))}});return}
+  var it=find(id);if(!it)return;
+  if(a==="done"){it.done=!it.done;render();
+    call({action:"save",item:pick(it)}).then(function(r){
+      if(r.ok)refresh();else{it.done=!it.done;render();toast(errText(r))}})}
+  else if(a==="edit"){openSheet(it)}
+  else if(a==="del"){sure(b,"ចុចម្តងទៀតដើម្បីលុប",function(){busy(b,"កំពុងលុប...");
+    call({action:"remove",id:id}).then(function(r){
+      if(r.ok){items=items.filter(function(i){return String(i.id)!==id});trash=null;render();
+        toast(isOwner()?"បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"បានលុប");refresh()}
+      else{unbusy(b);toast(errText(r))}})})}
+  else if(a==="tg"){openTg(it)}
+};
+/* ផ្ទុកទិន្នន័យចាស់ (localStorage schedule.v1) ឡើង server ម្តងមួយៗ */
+function upload(b){
+  var list=oldItems(),fail=[];busy(b,"កំពុងផ្ទុកឡើង...");
+  list.reduce(function(p,i){return p.then(function(){
+    var o=pick(i);o.id="";o.secret=!!i.secret;o.done=!!i.done;
+    return call({action:"save",item:o}).then(function(r){if(!r.ok)fail.push(i)})})},Promise.resolve())
+  .then(function(){
+    lsSet(OLD_KEY+".backup",JSON.stringify(list));
+    lsSet(OLD_KEY,fail.length?JSON.stringify(fail):null);
+    toast(fail.length?"ផ្ទុកឡើងមិនបាន "+kh(fail.length)+" សូមសាកម្តងទៀត":"បានផ្ទុកឡើង "+kh(list.length)+" កម្មវិធី");
+    refresh()})
+}
+
+/* ───────── Telegram (ចម្លង / share) ───────── */
+function msg(i){var L=[];
+  if(i.secret){
+    L.push("📅 "+fmtDate(i.date)+(i.end&&i.end>i.date?" ដល់ "+fmtDate(i.end):""));
+    if(i.time)L.push("⏰ ម៉ោង "+kh(i.time));
+    L.push("⛔ រវល់");
+    return L.join("\n")}
+  L.push(i.k==="meet"?"📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ":"📢 សេចក្តីជូនដំណឹងកម្មវិធី");
+  L.push("📝 "+i.title);
+  L.push("📅 "+fmtDate(i.date)+(i.end&&i.end>i.date?" ដល់ "+fmtDate(i.end):""));
+  if(i.time)L.push("⏰ ម៉ោង "+kh(i.time));
+  if(i.place)L.push("📍 "+i.place);
+  if(i.map)L.push("🗺 "+i.map);
+  if(i.org)L.push("🎙 ក្រោមអធិបតីភាព៖ "+i.org);
+  if(i.dress)L.push("👔 សម្លៀកបំពាក់៖ "+i.dress);
+  if(i.link)L.push("🔗 "+i.link);
+  if(i.team)L.push("☎️ ទំនាក់ទំនង៖ "+kh(i.team));
+  return L.join("\n")}
+function openTg(i){$("#tgText").value=msg(i);$("#tgScrim").classList.add("open")}
+$("#tgClose").onclick=function(){$("#tgScrim").classList.remove("open")};
+$("#tgScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+$("#tgCopy").onclick=function(){var t=$("#tgText");t.select();
+  var ok=function(){toast("បានចម្លង")},fb=function(){try{document.execCommand("copy");ok()}catch(e){toast("សូមចុចសារឱ្យយូរ ដើម្បីចម្លង")}};
+  try{navigator.clipboard.writeText(t.value).then(ok,fb)}catch(e){fb()}};
+$("#tgOpen").onclick=function(){window.open("https://t.me/share/url?url=%20&text="+encodeURIComponent($("#tgText").value),"_blank","noopener")};
+
+/* ───────── ចាប់ផ្តើម ───────── */
+if(code){
+  var c=null;try{c=JSON.parse(lsGet(CACHE_KEY))}catch(e){}
+  if(c&&c.me){me=c.me;items=c.items||[];enter();render()}   /* បង្ហាញពី cache ភ្លាម រួចទាញថ្មី */
+  else{enter();$("#list").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>'}
+  refresh();
+}else showLogin();
+
+/* PWA: ចុះឈ្មោះ service worker (ដើរតែលើ https ឬ localhost) */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+})();
+</script>
+</body>
+</html>
