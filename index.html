@@ -15,56 +15,66 @@
 <meta name="apple-mobile-web-app-title" content="កាលវិភាគ">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#f2f5f7;--card:#fff;--ink:#14263a;--mute:#5d6f80;--line:#dbe3e9;--meet:#1f6fb2;--event:#d98a0b;--ok:#0f7a5c;--bad:#c0392b;--btn:#14263a;--btnink:#fff;--shadow:0 1px 2px rgba(20,38,58,.08);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#93a5b5;--line:#26384a;--meet:#5aa7e6;--event:#f0b13c;--ok:#4cc9a0;--bad:#f07b6c;--btn:#e8eef3;--btnink:#0e1822;--shadow:none}}
-:root[data-theme="dark"]{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#93a5b5;--line:#26384a;--meet:#5aa7e6;--event:#f0b13c;--ok:#4cc9a0;--bad:#f07b6c;--btn:#e8eef3;--btnink:#0e1822;--shadow:none}
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14263a;--mute:#566778;--line:#d5dee6;--meet:#1f5f99;--meett:#e4eef7;--event:#d98a0b;--eventk:#8a5200;--eventt:#fbf0dc;--ok:#0f7a5c;--okk:#0b5e46;--okt:#e6f4ef;--bad:#c0392b;--badt:#fbe9e6;--soft:#eef1f4;--cardline:transparent;--btn:#14263a;--btnink:#fff;--shadow:0 1px 2px rgba(20,38,58,.06);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#9fb0bf;--line:#2a3c4e;--meet:#8cc4f2;--meett:#1c3347;--event:#f0b13c;--eventk:#f0b13c;--eventt:#3a2c12;--ok:#4cc9a0;--okk:#4cc9a0;--okt:#123a2e;--bad:#f07b6c;--badt:#3d1d19;--soft:#22323f;--cardline:#23364a;--btn:#e8eef3;--btnink:#0e1822;--shadow:none}}
+:root[data-theme="dark"]{--bg:#0e1822;--card:#16232f;--ink:#e8eef3;--mute:#9fb0bf;--line:#2a3c4e;--meet:#8cc4f2;--meett:#1c3347;--event:#f0b13c;--eventk:#f0b13c;--eventt:#3a2c12;--ok:#4cc9a0;--okk:#4cc9a0;--okt:#123a2e;--bad:#f07b6c;--badt:#3d1d19;--soft:#22323f;--cardline:#23364a;--btn:#e8eef3;--btnink:#0e1822;--shadow:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer","Khmer OS",system-ui,sans-serif;line-height:1.6}
-main{max-width:560px;margin:0 auto;padding:20px 16px 110px}
-h1{font-size:1.6rem;margin:0;font-weight:700}
-.date{color:var(--mute);margin:2px 0 14px}
-.sum{display:flex;gap:10px;margin-bottom:16px}
-.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.sum b{display:block;font-size:1.5rem;line-height:1.2}
+main{max-width:560px;margin:0 auto;padding:22px 18px calc(110px + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.date{color:var(--mute);margin:2px 0 14px;font-size:.9rem}
+.avatar{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;flex:none}
+.sum{display:flex;gap:10px;margin-bottom:14px}
+.sum div{flex:1;background:var(--card);border:1px solid var(--cardline);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.sum b{display:block;font-size:1.6rem;line-height:1.2;color:var(--meet)}
+.sum div+div b{color:var(--eventk)}
 .sum span{color:var(--mute);font-size:.85rem}
-.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
-.tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 16px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:36px;padding:0 15px;border-radius:999px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
-.day{margin:18px 0 6px;color:var(--mute);font-size:.9rem;font-weight:500}
-.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
-.item::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:5px;border-radius:0 4px 4px 0;background:var(--c)}
-.item.meet{--c:var(--meet)}.item.event{--c:var(--event)}
-.tabs.sub{margin-top:-6px}
-.tabs.sub button{padding:5px 13px;font-size:.88rem}
-.search{margin:0 0 12px}
-.att{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-top:6px}
-.att.yes{color:var(--ok);border-color:var(--ok)}.att.no{color:var(--bad);border-color:var(--bad)}
-.attbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.attbar button{flex:1 1 auto;min-width:0;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 6px;border-radius:8px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
-.attbar button[aria-pressed="true"][data-v="yes"]{border-color:var(--ok);color:var(--ok);font-weight:700}
-.attbar button[aria-pressed="true"][data-v="no"]{border-color:var(--bad);color:var(--bad);font-weight:700}
-.attbar button[aria-pressed="true"][data-v=""]{border-color:var(--ink);font-weight:700}
+.day{margin:18px 0 8px;color:var(--mute);font-size:.85rem;font-weight:600}
+.item{background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item.meet{--c:var(--meet);--ct:var(--meett)}.item.event{--c:var(--eventk);--ct:var(--eventt)}
+.kind{font-size:.75rem;font-weight:600;color:var(--c);background:var(--ct);border-radius:6px;padding:2px 8px}
+.search{margin:0 0 4px;background:var(--card)}
+.att{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--ink);margin-top:8px}
+.att.yes{color:var(--okk);background:var(--okt)}.att.no{color:var(--bad);background:var(--badt)}
+.attbar{display:flex;gap:6px;margin-top:10px}
+.attbar button{flex:1 1 0;min-width:0;min-height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 4px;border-radius:10px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.attbar button[aria-pressed="true"][data-v="yes"]{border:1.5px solid var(--ok);background:var(--okt);color:var(--okk);font-weight:700}
+.attbar button[aria-pressed="true"][data-v="no"]{border:1.5px solid var(--bad);background:var(--badt);color:var(--bad);font-weight:700}
+.attbar button[aria-pressed="true"][data-v=""]{border:1.5px solid var(--ink);background:var(--soft);font-weight:700}
 .warn{color:var(--bad);font-size:.9rem;margin:12px 0 0}
 .files{list-style:none;padding:0;margin:6px 0 0}.files li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem}
 .files li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--meet)}
 .files li button{border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:8px;padding:2px 10px;font:inherit;cursor:pointer}
 .filebtn{display:inline-block;margin-top:4px;border:1px dashed var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.t{font-weight:700;font-size:1.05rem;margin:0}
-.time{font-weight:500;white-space:nowrap;color:var(--c)}
-.meta{color:var(--mute);font-size:.9rem;margin:2px 0 0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.t{font-weight:700;font-size:1.06rem;line-height:1.45;margin:8px 0 0}
+.time{font-weight:700;white-space:nowrap;color:var(--c)}
+.meta{color:var(--mute);font-size:.85rem;margin:2px 0 0}
 .note{font-size:.9rem;margin:6px 0 0}
 .by{color:var(--mute);font-size:.8rem;margin:6px 0 0}
 .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.acts button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:5px 12px;border-radius:8px;font:inherit;font-size:.85rem;cursor:pointer}
+.acts button{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;border-radius:10px;font:inherit;font-size:.85rem;cursor:pointer}
 .acts button:disabled{opacity:.6;cursor:wait}
 .acts .ok{color:var(--ok);border-color:var(--ok)}
 .acts .del{color:var(--bad)}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 .banner{background:var(--card);border:1px dashed var(--event);border-radius:12px;padding:12px;margin-bottom:12px;font-size:.92rem}
-.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:14px 22px;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+/* ម៉ឺនុយខាងក្រោម */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav>div{max-width:560px;margin:0 auto;display:flex;align-items:flex-end}
+.nav button{flex:1;min-width:0;min-height:62px;border:0;background:none;color:var(--mute);font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px 2px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current="page"]{color:var(--ink);font-weight:700}
+.nav .add{flex:0 0 auto;width:58px;height:58px;min-height:0;border-radius:29px;background:var(--btn);color:var(--btnink);margin:0 4px 12px;box-shadow:0 6px 16px rgba(20,38,58,.25);padding:0}
+.nav .add svg{width:28px;height:28px}
+.menu button{display:block;width:100%;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0 4px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .scrim.open{display:flex}
 .sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto}
@@ -82,14 +92,12 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .save{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;cursor:pointer}
 .save:disabled{opacity:.6;cursor:wait}
 .cancel{width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mute);font:inherit;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .inf{margin:4px 0 0;font-size:.9rem}.inf span{color:var(--mute);margin-right:6px}.inf a{color:var(--meet)}.inf.ag{white-space:pre-line}
 .chk{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink);font-size:1rem}.chk input{width:20px;height:20px;flex:none}
 .grp{margin-top:16px;color:var(--mute);font-size:.88rem}
-.who{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:.85rem;color:var(--mute)}
-.who span{flex:1;min-width:0}
-.who button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:3px 12px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
+.who{color:var(--mute);font-size:.9rem;margin:-6px 0 8px}
 .login{padding-top:12vh}
 .login p.hint{color:var(--mute);margin:4px 0 18px}
 .login input{font-size:1.1rem;letter-spacing:.05em}
@@ -116,19 +124,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   </section>
 
   <section id="app" hidden>
-    <h1>កាលវិភាគ</h1>
-    <p class="date" id="today"></p>
-    <div class="who"><span id="who"></span><button id="usersBtn" hidden>អ្នកប្រើ</button><button id="reload">ធ្វើបច្ចុប្បន្នភាព</button><button id="logout">ចាកចេញ</button></div>
+    <div class="head">
+      <div><h1>កាលវិភាគ</h1><p class="date" id="today"></p></div>
+      <button class="avatar" id="meBtn" aria-label="គណនី"></button>
+    </div>
     <div class="sum">
       <div><b id="nMeet">០</b><span>ប្រជុំនឹងមកដល់</span></div>
       <div><b id="nEvent">០</b><span>កម្មវិធីនឹងមកដល់</span></div>
     </div>
-    <div class="tabs" id="views" role="group" aria-label="ផ្ទាំង">
-      <button data-v="list">📅 កាលវិភាគ</button>
-      <button data-v="history">📜 ប្រវត្តិ</button>
-      <button data-v="trash" id="trashTab" hidden>🗑 ធុងសំរាម</button>
-    </div>
-    <div class="tabs sub" id="ranges" role="group" aria-label="រយៈពេល">
+    <div class="tabs" id="ranges" role="group" aria-label="រយៈពេល">
       <button data-r="all">ទាំងអស់</button>
       <button data-r="today">ថ្ងៃនេះ</button>
       <button data-r="tomorrow">ថ្ងៃស្អែក</button>
@@ -136,7 +140,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-r="nextweek">សប្តាហ៍ក្រោយ</button>
       <button data-r="month">ខែនេះ</button>
     </div>
-    <div class="tabs sub" id="kinds" role="group" aria-label="ប្រភេទ">
+    <div class="tabs" id="kinds" role="group" aria-label="ប្រភេទ">
       <button data-k="all">ប្រជុំ និងកម្មវិធី</button>
       <button data-k="meet">ប្រជុំ</button>
       <button data-k="event">កម្មវិធី</button>
@@ -146,7 +150,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div id="list"></div>
   </section>
 </main>
-<button class="fab" id="add" hidden>+ បន្ថែមថ្មី</button>
+<nav class="nav" id="nav" aria-label="ម៉ឺនុយ" hidden><div>
+  <button data-v="list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>កាលវិភាគ</span></button>
+  <button data-v="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg><span>ប្រវត្តិ</span></button>
+  <button class="add" id="add" aria-label="បន្ថែមថ្មី"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+  <button data-v="trash" id="trashTab" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>ធុងសំរាម</span></button>
+  <button id="acct"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span>គណនី</span></button>
+</div></nav>
+<div class="scrim" id="mScrim">
+  <div class="sheet menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">គណនី</h2>
+    <p class="who" id="who"></p>
+    <button id="usersBtn" hidden>គ្រប់គ្រងអ្នកប្រើ</button>
+    <button id="reload">ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ</button>
+    <button id="logout" style="color:var(--bad)">ចាកចេញ</button>
+    <button class="cancel" id="mClose" style="border:0;text-align:center">បិទ</button>
+  </div>
+</div>
 
 <div class="scrim" id="scrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -219,7 +239,7 @@ var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIx
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
 var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind";
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","files"];
-var ATT={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ មិនទាន់សម្រេចចិត្ត"},ATTB={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ មិនទាន់សម្រេច"};
+var ATT={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ មិនទាន់សម្រេចចិត្ត"},ATTB={yes:"ចូលរួម",no:"មិនចូលរួម","":"មិនទាន់សម្រេច"};
 var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
@@ -276,12 +296,12 @@ function loadTrash(){
 }
 
 /* ───────── ចូល / ចេញ ───────── */
-function showLogin(msg){me=null;$("#app").hidden=true;$("#add").hidden=true;$("#login").hidden=false;
+function showLogin(msg){me=null;$("#app").hidden=true;$("#nav").hidden=true;$("#login").hidden=false;
   $("#lErr").textContent=msg||(API?"":ERR.noapi);setTimeout(function(){$("#lUser").focus()},50)}
-function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#add").hidden=false;$("#usersBtn").hidden=!isOwner();
+function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#nav").hidden=false;$("#usersBtn").hidden=!isOwner();
   if(!isOwner()&&view==="trash")view="list"}
 function logout(msg){code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];busyL=[];trash=null;view="list";
-  closeSheet();$("#uScrim").classList.remove("open");$("#lPass").value="";showLogin(msg)}
+  closeSheet();$("#mScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#lPass").value="";showLogin(msg)}
 function doLogin(){
   var u=$("#lUser").value.trim(),p=$("#lPass").value,b=$("#lGo");
   if(!p){$("#lErr").textContent="សូមបញ្ចូលពាក្យសម្ងាត់";$("#lPass").focus();return}
@@ -319,7 +339,12 @@ function loadUsers(){
       L.appendChild(d)});
   })
 }
-$("#usersBtn").onclick=function(){uReset();$("#uList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#uScrim").classList.add("open");loadUsers()};
+/* ម៉ឺនុយគណនី */
+function openMenu(){$("#mScrim").classList.add("open")}
+$("#acct").onclick=openMenu;$("#meBtn").onclick=openMenu;
+$("#mClose").onclick=function(){$("#mScrim").classList.remove("open")};
+$("#mScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+$("#usersBtn").onclick=function(){$("#mScrim").classList.remove("open");uReset();$("#uList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#uScrim").classList.add("open");loadUsers()};
 $("#uClose").onclick=function(){$("#uScrim").classList.remove("open")};
 $("#uScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#uReset").onclick=uReset;
@@ -370,12 +395,14 @@ function byLine(i){var a=[];
   return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
 /* ស្ថានភាពចូលរួម៖ ម្ចាស់ចុចកំណត់បាន, ជំនួយការឃើញតែស្លាក */
 function attHtml(i){var v=i.att||"";
-  if(!isOwner())return '<span class="att '+(v||"none")+'">'+ATT[v]+'</span>';
+  if(!isOwner())return '<span class="att '+(v||"none")+'">'+(v?ATTB[v]:"មិនទាន់សម្រេចចិត្ត")+'</span>';
   return '<div class="attbar">'+["yes","no",""].map(function(x){
     return '<button data-a="att" data-v="'+x+'" data-id="'+esc(i.id)+'" aria-pressed="'+(v===x)+'">'+ATTB[x]+'</button>'}).join("")+'</div>'}
 function card(i){var id=esc(i.id);
-  return '<article class="item '+(i.k==="event"?"event":"meet")+'"><div class="row"><div><p class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</p>'+
-    '<p class="meta">'+(i.k==="meet"?"ប្រជុំ":"កម្មវិធី")+(i.place?" · "+esc(i.place):"")+'</p></div><span class="time">'+kh(esc(i.time||""))+'</span></div>'+
+  var ev=i.k==="event",n=i.end&&i.end>i.date?Math.round((new Date(i.end+"T00:00")-new Date(i.date+"T00:00"))/864e5)+1:0;
+  return '<article class="item '+(ev?"event":"meet")+'"><div class="row"><span class="kind">'+(ev?"កម្មវិធី":"ប្រជុំ")+(n?" · "+kh(n)+" ថ្ងៃ":"")+'</span>'+
+    '<span class="time">'+kh(esc(i.time||""))+'</span></div><h3 class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</h3>'+
+    (i.place?'<p class="meta">'+esc(i.place)+'</p>':"")+
     info(i)+(i.note?'<p class="note">'+esc(i.note)+'</p>':"")+attHtml(i)+byLine(i)+
     '<div class="acts"><button data-a="copy" data-id="'+id+'">ចម្លង</button>'+
     '<button data-a="edit" data-id="'+id+'">កែ</button>'+
@@ -388,13 +415,13 @@ function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(
 function render(){
   if(!me)return;
   $("#today").textContent=fmtDate(td);
-  $("#who").textContent="👤 "+me.name+(me.username?" (@"+me.username+")":"")+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");
+  $("#who").textContent=me.name+(me.username?" (@"+me.username+")":"")+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");$("#meBtn").textContent=Array.from(me.name||"?")[0];
   $("#trashTab").hidden=!isOwner();
   var up=items.filter(function(i){return (i.end||i.date)>=td});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
   $("#nEvent").textContent=kh(up.filter(function(i){return i.k==="event"}).length);
   var kf=(kindF==="yes"&&view!=="history")?"all":kindF;
-  pressed("#views","v",view);pressed("#ranges","r",range);pressed("#kinds","k",kf);
+  document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===view?"page":"false")});pressed("#ranges","r",range);pressed("#kinds","k",kf);
   $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=view!=="history";
   if(view==="trash"){renderTrash();return}
   var v,h="",last="";
@@ -405,7 +432,7 @@ function render(){
     var r=rangeOf(range);
     v=items.filter(function(i){return (i.end||i.date)>=r[0]&&i.date<=r[1]&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1})}
   v.forEach(function(i){
-    if(i.date!==last){last=i.date;h+='<div class="day">'+esc(fmtDate(i.date))+(i.date===td?" (ថ្ងៃនេះ)":"")+'</div>'}
+    if(i.date!==last){last=i.date;h+='<div class="day">'+(i.date===td?"ថ្ងៃនេះ · ":i.date===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(i.date))+'</div>'}
     h+=card(i)});
   if(!h)h='<div class="empty">'+(q?"រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «"+esc(q)+"» ទេ។":
     view==="history"?"មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":
@@ -424,7 +451,7 @@ function renderTrash(){
     '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}).join("");
   $("#list").innerHTML=h||'<div class="empty">ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ១ ឆ្នាំ)។</div>';
 }
-$("#views").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;
+$("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;
   view=b.dataset.v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)};
 $("#ranges").onclick=function(e){var b=e.target.closest("button[data-r]");if(!b)return;range=b.dataset.r;lsSet(RANGE_KEY,range);render()};
 $("#kinds").onclick=function(e){var b=e.target.closest("button[data-k]");if(!b)return;kindF=b.dataset.k;lsSet(KIND_KEY,kindF);render()};
@@ -460,7 +487,7 @@ function closeSheet(){$("#scrim").classList.remove("open")}
 $("#add").onclick=function(){openSheet()};
 $("#cancel").onclick=closeSheet;
 $("#scrim").onclick=function(e){if(e.target===this)closeSheet()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#mScrim").classList.remove("open")}});
 $("#fDate").onchange=function(){$("#fEnd").min=this.value;if($("#fEnd").value&&$("#fEnd").value<this.value){$("#fEnd").value="";toast("បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម")}};
 $("#fFiles").onclick=function(e){var b=e.target.closest("button[data-n]");if(!b)return;formFiles.splice(+b.dataset.n,1);renderFiles()};
 /* លិខិតអញ្ជើញ៖ រូបថតបង្រួម (≤ ១៦០០px JPEG) រួចផ្ទុកឡើង Drive តាម Apps Script */
