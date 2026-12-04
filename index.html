@@ -36,6 +36,7 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 @keyframes spin{to{transform:rotate(360deg)}}
 .seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
 .seg3 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.seg3.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg3 button[aria-pressed="true"]{border:1.5px solid var(--ink);background:var(--soft);font-weight:700}
 .sum{display:flex;gap:10px;margin-bottom:14px}
 .sum div{flex:1;background:var(--card);border:1px solid var(--cardline);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
@@ -181,6 +182,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-t="light">ស្រាល</button>
       <button data-t="dark">ងងឹត</button>
     </div>
+    <p class="grp" style="margin:4px 0 0">ភាសា</p>
+    <div class="seg3 seg2" id="langSeg" role="group" aria-label="ភាសា">
+      <button data-l="km" lang="km">ខ្មែរ</button>
+      <button data-l="en" lang="en">English</button>
+    </div>
     <button id="logout" style="color:var(--bad)">ចាកចេញ</button>
     <button class="cancel" id="mClose" style="border:0;text-align:center">បិទ</button>
   </div>
@@ -235,6 +241,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="uTitle">
     <h2 id="uTitle">អ្នកប្រើ</h2>
     <div id="uList"><div class="empty">កំពុងផ្ទុក...</div></div>
+    <button class="save" id="uAdd">＋ បន្ថែមអ្នកប្រើថ្មី</button>
+    <div id="uForm" hidden>
     <p class="grp" id="uFormTitle">បន្ថែមអ្នកប្រើថ្មី</p>
     <label for="uName">ឈ្មោះបង្ហាញ</label>
     <input id="uName" placeholder="ឧ. សុខា">
@@ -244,7 +252,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <input id="uPass" type="password" autocomplete="new-password" placeholder="យ៉ាងតិច ៦ តួ">
     <label class="chk"><input type="checkbox" id="uOwner"> 👑 ម្ចាស់ (គ្រប់គ្រងអ្នកប្រើ និងឃើញកម្មវិធីសម្ងាត់)</label>
     <button class="save" id="uSave">បន្ថែមអ្នកប្រើ</button>
-    <button class="cancel" id="uReset" hidden>បោះបង់ការកែ</button>
+    <button class="cancel" id="uReset">បោះបង់</button>
+    </div>
     <button class="cancel" id="uClose">បិទ</button>
   </div>
 </div>
@@ -255,7 +264,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* ← ដាក់តំណ Web App (/exec) របស់ Apps Script នៅទីនេះ */
 var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
-var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind";
+var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
+var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","files"];
 var ATT={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ មិនទាន់សម្រេចចិត្ត"},ATTB={yes:"ចូលរួម",no:"មិនចូលរួម","":"មិនទាន់សម្រេច"};
 var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
@@ -272,8 +282,8 @@ var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
-function kh(s){return String(s).replace(/\d/g,function(d){return "០១២៣៤៥៦៧៨៩"[d]})}
-function fmtDate(s){try{return new Date(s+"T00:00").toLocaleDateString("km-KH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return kh(s)}}
+function kh(s){if(LANG==="en")return String(s);return String(s).replace(/\d/g,function(d){return "០១២៣៤៥៦៧៨៩"[d]})}
+function fmtDate(s){try{return new Date(s+"T00:00").toLocaleDateString(LANG==="en"?"en-GB":"km-KH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return kh(s)}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},2600)}
 function errText(r){return ERR[r&&r.error]||("មានបញ្ហា៖ "+((r&&r.error)||"មិនស្គាល់"))}
@@ -284,6 +294,89 @@ function unbusy(b){b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t}
 /* ចុចពីរដងដើម្បីបញ្ជាក់ */
 function sure(b,ask,fn){if(b.dataset.sure){b.dataset.sure="";fn();return}
   var t=b.textContent;b.dataset.sure=1;b.textContent=ask;setTimeout(function(){if(b.dataset.sure){b.dataset.sure="";b.textContent=t}},3000)}
+
+/* ───────── ភាសា (ខ្មែរ / English) ─────────
+ * អត្ថបទក្នុង app សរសេរជាខ្មែរ; ពេលជ្រើស English បកប្រែតាមវចនានុក្រម EN ពេលបង្ហាញ (MutationObserver)
+ * ទិន្នន័យអ្នកប្រើ (ឈ្មោះកម្មវិធី ទីកន្លែង ...) មិនបកប្រែទេ; សារ Telegram នៅតែខ្មែរ */
+var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់ ដែលម្ចាស់បានផ្តល់ឱ្យ។":"Enter the username and password the owner gave you.",
+  "ឈ្មោះអ្នកប្រើ (username)":"Username","ពាក្យសម្ងាត់ (password)":"Password","ចូល":"Sign in","ឧ. sokha":"e.g. sokha",
+  "ចូលលើកដំបូង (មិនទាន់មានឈ្មោះអ្នកប្រើ)៖ ទុកឈ្មោះអ្នកប្រើទទេ ហើយវាយកូដចូលចាស់ក្នុងប្រអប់ពាក្យសម្ងាត់។":"First sign-in (no username yet): leave the username empty and type your old access code as the password.",
+  "ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ":"Refresh data","ប្រជុំនឹងមកដល់":"Upcoming meetings","កម្មវិធីនឹងមកដល់":"Upcoming events",
+  "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
+  "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended",
+  "🔍 ស្វែងរក ឈ្មោះ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search title, place, chair, participants...","ស្វែងរក":"Search",
+  "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","ធុងសំរាម":"Trash","គណនី":"Account",
+  "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
+  "ចាកចេញ":"Sign out","បិទ":"Close","ម្ចាស់":"Owner","ជំនួយការ":"Assistant","អ្នក":"you",
+  "បន្ថែមកម្មវិធី":"Add item","កែកម្មវិធី":"Edit item","ចម្លងកម្មវិធី (ជ្រើសថ្ងៃថ្មី)":"Copy item (choose a new date)",
+  "ឈ្មោះ":"Title","ឧ. ប្រជុំគណៈកម្មការ":"e.g. Committee meeting","ថ្ងៃ":"Date","ដល់ថ្ងៃ (បើប្រជុំលើសពី ១ ថ្ងៃ)":"End date (if more than 1 day)",
+  "ម៉ោង":"Time","ក្រោមអធិបតីភាព":"Chaired by","ឧ. ឯកឧត្តម ...":"e.g. H.E. ...","ទីកន្លែង":"Place","ឧ. បន្ទប់ប្រជុំ ក":"e.g. Meeting room A",
+  "តំណទីតាំង (Google Maps)":"Location link (Google Maps)","សម្លៀកបំពាក់":"Dress code","ឧ. ឯកសណ្ឋាន, អាវពណ៌ស":"e.g. Uniform, white shirt",
+  "អ្នកចូលរួម":"Participants","ឧ. លោក ក, លោកស្រី ខ":"e.g. Mr. A, Mrs. B","របៀបវារៈ":"Agenda","លេខទំនាក់ទំនងក្រុមការងារ":"Team contact numbers",
+  "ឧ. 012 345 678 / 098 765 432":"e.g. 012 345 678 / 098 765 432","តំណ (Zoom, Google Meet ។ល។)":"Link (Zoom, Google Meet, etc.)","កំណត់ចំណាំ":"Notes",
+  "📎 លិខិតអញ្ជើញ (រូបថត ឬ PDF មិនលើស ៥ MB)":"📎 Invitation letter (photo or PDF, max 5 MB)","+ ថតរូប ឬភ្ជាប់ឯកសារ":"+ Take a photo or attach a file",
+  "ជូនដំណឹងតាម Telegram (សារសរុបកម្មវិធីថ្ងៃស្អែក ផ្ញើម៉ោង ១៨:០០ ដោយស្វ័យប្រវត្តិ)":"Telegram reminders (tomorrow's summary is sent automatically at 18:00)",
+  "🔔 មុន ៣០ នាទី (ត្រូវមានម៉ោង)":"🔔 30 minutes before (needs a time)","🔒 សម្ងាត់ (ឃើញតែម្ចាស់)":"🔒 Secret (owner only)",
+  "រក្សាទុក":"Save","បោះបង់":"Cancel","អ្នកប្រើ":"Users","កំពុងផ្ទុក...":"Loading...","＋ បន្ថែមអ្នកប្រើថ្មី":"＋ Add new user",
+  "បន្ថែមអ្នកប្រើថ្មី":"Add new user","ឈ្មោះបង្ហាញ":"Display name","ឧ. សុខា":"e.g. Sokha","ឧ. sokha (a-z, 0-9, . _ -)":"e.g. sokha (a-z, 0-9, . _ -)",
+  "យ៉ាងតិច ៦ តួ":"At least 6 characters","ទុកទទេ បើមិនប្តូរ":"Leave empty to keep","👑 ម្ចាស់ (គ្រប់គ្រងអ្នកប្រើ និងឃើញកម្មវិធីសម្ងាត់)":"👑 Owner (manages users and sees secret items)",
+  "បន្ថែមអ្នកប្រើ":"Add user","កែ":"Edit","លុប":"Delete","ចម្លង":"Copy","ដក":"Remove","ស្តារវិញ":"Restore",
+  "មិនទាន់មានឈ្មោះអ្នកប្រើ":"no username yet","⚠️ គ្មានពាក្យសម្ងាត់":"⚠️ no password",
+  "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ មិនទាន់សម្រេចចិត្ត":"⏳ Undecided","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
+  "មិនទាន់សម្រេច":"Undecided","មិនទាន់សម្រេចចិត្ត":"Undecided","🔔 មុន ៣០ នាទី":"🔔 30 min before",
+  "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
+  "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
+  "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
+  "មិនមានកម្មវិធីក្នុងរយៈពេលនេះទេ។ ជ្រើស «ទាំងអស់» ឬចុច «បន្ថែមថ្មី»។":"Nothing in this period. Choose “All” or tap “Add new”.",
+  "ផ្ទុកឡើង server":"Upload to server","មិនយក":"Discard","កំពុងផ្ទុកធុងសំរាម...":"Loading trash...",
+  "ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ១ ឆ្នាំ)។":"Trash is empty. Deleted items come here and can be restored (removed permanently after 1 year).",
+  "បានលុប":"Deleted","បានរក្សាទុក":"Saved","បានស្តារវិញ":"Restored","ទិន្នន័យថ្មីបំផុត":"Data is up to date",
+  "បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"Moved to trash (can be restored)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
+  "សូមបញ្ចូលឈ្មោះកម្មវិធី":"Please enter a title","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
+  "«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន":"“30 minutes before” needs a time to remind",
+  "រក្សាទុក ទោះម៉ោងជាន់គ្នា":"Save despite the time clash","⚠️ ម៉ោងជាន់គ្នាជាមួយ៖":"⚠️ Time clash with:","⛔ រវល់":"⛔ Busy",
+  "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
+  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...",
+  "ចុចម្តងទៀត":"Tap again","ចុចម្តងទៀតដើម្បីលុប":"Tap again to delete","ចុចម្តងទៀតដើម្បីចាកចេញ":"Tap again to sign out",
+  "ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)":"Tap again (a copy stays on this phone)","សូមបញ្ចូលពាក្យសម្ងាត់":"Please enter your password",
+  "សូមចូលម្តងទៀត":"Please sign in again","ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ":"Wrong username or password",
+  "ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី":"Too many wrong attempts. Please wait 10 minutes","សូមបញ្ចូលឈ្មោះបង្ហាញ":"Please enter a display name",
+  "ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា":"Username must be 3–30 characters (a-z, 0-9, . _ -) with no spaces",
+  "ឈ្មោះអ្នកប្រើនេះមានរួចហើយ":"This username is already taken","សូមដាក់ពាក្យសម្ងាត់":"Please set a password",
+  "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ":"Password must be at least 6 characters","ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់":"There must be at least one owner",
+  "មិនអាចលុបគណនីខ្លួនឯងបានទេ":"You can't delete your own account","អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ":"You don't have permission to do this",
+  "សូមបញ្ចូលឈ្មោះ និងថ្ងៃ":"Please enter a title and date","រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)":"Item not found (it may have been deleted)",
+  "មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត":"Can't reach the server. Please check your internet","មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)":"API link not set (API variable in index.html)",
+  "ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ":"End date can't be before the start date","ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)":"Wrong file type (photos or PDF only)",
+  "ឯកសារធំពេក (មិនលើស ៥ MB)":"File too large (max 5 MB)","មិនស្គាល់":"unknown"};
+/* អត្ថបទផ្សំ (មានឈ្មោះ ឬលេខ) */
+var ENP=[[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
+  [/^បង្កើតដោយ (.+)$/,"Created by $1"],[/^កែដោយ (.+)$/,"Edited by $1"],[/^លុបដោយ (.+)$/,"Deleted by $1"],[/^(\d+) ថ្ងៃ$/,function(m,n){return n+(n>1?" days":" day")}],
+  [/^ស្ថានភាព៖ (.+)$/,function(m,a){return "Status: "+tr(a)}],[/^មានបញ្ហា៖ (.+)$/,function(m,a){return "Error: "+tr(a)}],
+  [/^មិនអាចអានឯកសារ (.+)$/,"Can't read file $1"],[/^ផ្ទុកឡើងមិនបាន (\d+) សូមសាកម្តងទៀត$/,"$1 failed to upload. Please try again"],
+  [/^បានផ្ទុកឡើង (\d+) កម្មវិធី$/,"Uploaded $1 items"],[/^កំពុងផ្ទុកឡើង\.\.\. \((\d+)\)$/,"Uploading... ($1)"],
+  [/^រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «(.+)» ទេ។$/,"No items match “$1”."],[/^(.+)៖ (.+)$/,function(m,a,b){return a+": "+tr(b)}],
+  [/^មានកម្មវិធី (\d+) ដែលរក្សាទុកតែក្នុងទូរសព្ទនេះ.*$/,"$1 items are stored only on this phone (from the old version). Upload them so assistants and Telegram can see them."]];
+function tr(s){var t=s.trim();if(!t||!/[\u1780-\u17ff]/.test(t))return s;
+  var e=EN[t];
+  if(e==null&&t.indexOf(" · ")>0)e=t.split(" · ").map(function(x){return tr(x)}).join(" · ");
+  for(var k=0;e==null&&k<ENP.length;k++)if(ENP[k][0].test(t))e=t.replace(ENP[k][0],ENP[k][1]);
+  return e==null?s:s.replace(t,e)}
+function T(s){return LANG==="en"?tr(s):s}
+/* ទិន្នន័យអ្នកប្រើ៖ មិនបកប្រែ */
+var NOTR="#who,.t,.meta,.note,.inf,.urow b,.meName,option,textarea";
+function trNode(n){
+  if(n.nodeType===3){var p=n.parentNode;if(p&&p.matches&&p.matches(NOTR))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
+  ["placeholder","aria-label","title"].forEach(function(a){var v=n.getAttribute(a);if(v){var t=tr(v);if(t!==v)n.setAttribute(a,t)}});
+  for(var c=n.firstChild;c;c=c.nextSibling)trNode(c)}
+if(LANG==="en"){document.documentElement.lang="en";document.title=EN["កាលវិភាគ"];trNode(document.body);
+  new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.type==="childList")m.addedNodes.forEach(trNode);else trNode(m.target)})})
+  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]})}
+document.querySelectorAll("#langSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===LANG)});
+$("#langSeg").onclick=function(e){var b=e.target.closest("button[data-l]");if(!b||b.dataset.l===LANG)return;
+  lsSet(LANG_KEY,b.dataset.l==="en"?"en":null);location.reload()};
 
 /* ───────── API (text/plain ដើម្បីជៀស CORS preflight) ───────── */
 function call(body){
@@ -337,19 +430,21 @@ $("#lPass").onkeydown=function(e){if(e.key==="Enter")doLogin()};
 /* ───────── គ្រប់គ្រងអ្នកប្រើ (សម្រាប់តែម្ចាស់) ───────── */
 var uEdit=null;
 function uReset(){uEdit=null;["#uName","#uUser","#uPass"].forEach(function(k){$(k).value=""});$("#uOwner").checked=false;
-  $("#uFormTitle").textContent="បន្ថែមអ្នកប្រើថ្មី";$("#uSave").textContent="បន្ថែមអ្នកប្រើ";$("#uPass").placeholder="យ៉ាងតិច ៦ តួ";$("#uReset").hidden=true}
+  $("#uFormTitle").textContent="បន្ថែមអ្នកប្រើថ្មី";$("#uSave").textContent="បន្ថែមអ្នកប្រើ";$("#uPass").placeholder="យ៉ាងតិច ៦ តួ";uShow(false)}
+/* ទម្រង់អ្នកប្រើលាក់ រហូតចុច «បន្ថែមអ្នកប្រើថ្មី» ឬ «កែ» */
+function uShow(on){$("#uForm").hidden=!on;$("#uAdd").hidden=on;if(on)setTimeout(function(){$("#uName").focus();$("#uForm").scrollIntoView({block:"nearest"})},30)}
 function loadUsers(){
   call({action:"users"}).then(function(r){
     if(!r.ok){$("#uList").innerHTML='<div class="empty">'+esc(errText(r))+'</div>';return}
     var L=$("#uList");L.innerHTML="";
     r.users.forEach(function(x){
       var d=document.createElement("div");d.className="urow";
-      d.innerHTML='<div><b>'+esc(x.name)+(x.me?' (អ្នក)':'')+'</b><small>'+(x.username?'@'+esc(x.username):'មិនទាន់មានឈ្មោះអ្នកប្រើ')+
+      d.innerHTML='<div><b>'+esc(x.name)+(x.me?' ('+T("អ្នក")+')':'')+'</b><small>'+(x.username?'@'+esc(x.username):'មិនទាន់មានឈ្មោះអ្នកប្រើ')+
         ' · '+(x.role==="owner"?"ម្ចាស់":"ជំនួយការ")+(x.hasPw?'':' · ⚠️ គ្មានពាក្យសម្ងាត់')+'</small></div>';
       var e=document.createElement("button");e.textContent="កែ";d.appendChild(e);
       e.onclick=function(){uEdit=x;$("#uName").value=x.name;$("#uUser").value=x.username;$("#uPass").value="";$("#uOwner").checked=x.role==="owner";
         $("#uFormTitle").textContent="កែអ្នកប្រើ៖ "+x.name;$("#uSave").textContent="រក្សាទុក";
-        $("#uPass").placeholder=x.hasPw?"ទុកទទេ បើមិនប្តូរ":"យ៉ាងតិច ៦ តួ";$("#uReset").hidden=false;$("#uName").focus()};
+        $("#uPass").placeholder=x.hasPw?"ទុកទទេ បើមិនប្តូរ":"យ៉ាងតិច ៦ តួ";uShow(true)};
       if(!x.me){var del=document.createElement("button");del.textContent="លុប";d.appendChild(del);
         del.onclick=function(){sure(del,"ចុចម្តងទៀត",function(){
           call({action:"userDelete",row:x.row,orig:x.username}).then(function(r){
@@ -373,6 +468,7 @@ $("#usersBtn").onclick=function(){$("#mScrim").classList.remove("open");uReset()
 $("#uClose").onclick=function(){$("#uScrim").classList.remove("open")};
 $("#uScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#uReset").onclick=uReset;
+$("#uAdd").onclick=function(){uReset();uShow(true)};
 $("#uSave").onclick=function(){var b=this;if(b.disabled)return;
   var x={name:$("#uName").value.trim(),username:$("#uUser").value.trim(),password:$("#uPass").value,role:$("#uOwner").checked?"owner":"assistant"};
   if(uEdit){x.row=uEdit.row;x.orig=uEdit.username}
@@ -403,7 +499,7 @@ function phones(t){return String(t).split(/\s*(?:[\/,;|\n]|និង)\s*/).filte
   return n.length>=6?'<a href="tel:'+esc(n)+'">'+esc(p)+'</a>':esc(p)}).join(", ")}
 function info(i){var s="";
   if(i.end&&i.end>i.date){var n=Math.round((new Date(i.end+"T00:00")-new Date(i.date+"T00:00"))/864e5)+1;
-  s+='<p class="inf"><span>រយៈពេល</span>'+kh(n)+' ថ្ងៃ ដល់ '+esc(fmtDate(i.end))+(i.date<=td&&td<=i.end?' (កំពុងប្រព្រឹត្តិទៅ)':'')+'</p>'}
+  s+='<p class="inf"><span>រយៈពេល</span>'+(LANG==="en"?n+(n>1?" days, until ":" day, until "):kh(n)+' ថ្ងៃ ដល់ ')+esc(fmtDate(i.end))+(i.date<=td&&td<=i.end?' ('+T("កំពុងប្រព្រឹត្តិទៅ")+')':'')+'</p>'}
   if(i.org)s+='<p class="inf"><span>ក្រោមអធិបតីភាព</span>'+esc(i.org)+'</p>';
   if(i.map&&/^https?:\/\//i.test(i.map))s+='<p class="inf"><span>ទីតាំង</span><a href="'+esc(i.map)+'" target="_blank" rel="noopener">បើកផែនទី</a></p>';
   if(i.dress)s+='<p class="inf"><span>សម្លៀកបំពាក់</span>'+esc(i.dress)+'</p>';
@@ -440,7 +536,7 @@ function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(
 function render(){
   if(!me)return;
   $("#today").textContent=fmtDate(td);
-  $("#who").textContent=me.name+(me.username?" (@"+me.username+")":"")+" · "+(isOwner()?"ម្ចាស់":"ជំនួយការ");$("#meName").innerHTML=esc(me.name)+'<small>'+(isOwner()?"ម្ចាស់":"ជំនួយការ")+'</small>';
+  $("#who").textContent=me.name+(me.username?" (@"+me.username+")":"")+" · "+T(isOwner()?"ម្ចាស់":"ជំនួយការ");$("#meName").innerHTML=esc(me.name)+'<small>'+(isOwner()?"ម្ចាស់":"ជំនួយការ")+'</small>';
   $("#trashTab").hidden=!isOwner();
   var up=items.filter(function(i){return (i.end||i.date)>=td});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
@@ -550,8 +646,8 @@ $("#save").onclick=function(){
     secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
   var c=clash(o),key=o.date+"|"+o.end+"|"+o.time;
   if(c.length&&warned!==key){warned=key;
-    $("#fWarn").textContent="⚠️ ម៉ោងជាន់គ្នាជាមួយ៖ "+c.slice(0,3).map(function(i){return (i.busy?"⛔ រវល់":"«"+i.title+"»")+" "+fmtDate(i.date)+" ម៉ោង "+kh(i.time)}).join("; ")+
-      "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។";
+    $("#fWarn").textContent=T("⚠️ ម៉ោងជាន់គ្នាជាមួយ៖")+" "+c.slice(0,3).map(function(i){return (i.busy?T("⛔ រវល់"):"«"+i.title+"»")+" "+fmtDate(i.date)+" "+T("ម៉ោង")+" "+kh(i.time)}).join("; ")+
+      T("។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។");
     $("#fWarn").hidden=false;b.textContent="រក្សាទុក ទោះម៉ោងជាន់គ្នា";return}
   if(o.remind30&&!o.time)toast("«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
   busy(b,"កំពុងរក្សាទុក...");
