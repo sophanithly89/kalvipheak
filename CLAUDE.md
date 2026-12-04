@@ -5,6 +5,7 @@
 ## រចនាសម្ព័ន្ធឯកសារ
 - `index.html` — ផ្នែកមុខ (PWA ឯកសារតែមួយ HTML/CSS/JS, ភាសាខ្មែរ ប្តូរជា English បាន) ដាក់លើ Firebase Hosting
 - `Code.gs` — backend Google Apps Script (Web App) ភ្ជាប់ Google Sheets
+- `INSTALL.md` — សៀវភៅជំនួយស្មារតីដំឡើងលម្អិតគ្រប់ជំហាន (Sheet, Apps Script, Telegram, Firebase, ទូរសព្ទ, ដោះស្រាយបញ្ហា); ពេលប្តូរជំហានដំឡើង ត្រូវកែទីនេះផង
 - `telegram/` — រូប profile Telegram (`group.png` group «កម្មវិធីប្រចាំថ្ងៃ», `bot.png` @kalvipheak_bot; ៦៤០×៦៤០ ក្នុងរង្វង់កាត់) និង `.svg` ដើម (render ដោយ Chrome headless)
 
 ## ស្ថានភាពបច្ចុប្បន្ន
