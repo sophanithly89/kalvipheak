@@ -8,6 +8,8 @@ App កត់ត្រាកិច្ចប្រជុំ និងកម្ម
 
 📖 **សៀវភៅណែនាំប្រើប្រាស់** (មុខងារទាំងអស់ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការ)៖ **[USER_GUIDE.md](USER_GUIDE.md)** · **[PDF](docs/USER_GUIDE.pdf)** (មានច្បាប់ដើមជា [Claude Docs](https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN) ផងដែរ)
 
+🎤 **បទបង្ហាញ** (១៦ ស្លាយ៖ មុខងារ app និង Telegram bot ជាមួយរូបអេក្រង់)៖ **[បទបង្ហាញ «កាលវិភាគ»](https://claude.ai/artifact/DJmJSQfy38wFja9a58txCX)** (Claude Slides; ទាញយកជា .pptx ឬ PDF បានពី Share › Export)
+
 ## មុខងារ
 
 - **កត់ត្រាកម្មវិធី** ពីរប្រភេទ៖ ប្រជុំ (ពណ៌ខៀវ) និងកម្មវិធី (ពណ៌លឿង) មានព័ត៌មានពេញលេញ៖ កម្មវត្ថុ (សរសេរបានច្រើនបន្ទាត់) ថ្ងៃ ម៉ោង ទីកន្លែងប្រារព្ធពិធី តំណផែនទី អធិបតី សម្លៀកបំពាក់ អ្នកចូលរួម របៀបវារៈ លេខទំនាក់ទំនង តំណ Zoom/Meet កំណត់ចំណាំ
@@ -74,6 +76,7 @@ GitHub (main) ──Actions──▶ Firebase Hosting (index.html …)
 | `USER_GUIDE.md` | សៀវភៅណែនាំប្រើប្រាស់ (មុខងារ និងរបៀបប្រើ) |
 | `docs/img/` | រូបអេក្រង់ក្នុង USER_GUIDE.md (ទិន្នន័យគំរូ; មិន deploy ទៅ Firebase) |
 | `docs/USER_GUIDE.pdf` | សៀវភៅណែនាំជា PDF (A4) បង្កើតដោយ `./scripts/guide-pdf.sh` |
+| `scripts/guide-pdf.sh`, `scripts/guide-pdf/` | បង្កើត PDF ពី USER_GUIDE.md ដោយ Chrome headless |
 | `INSTALL.md` | សៀវភៅដំឡើងលម្អិតគ្រប់ជំហាន |
 | `CLAUDE.md` | កំណត់ត្រាលម្អិតសម្រាប់អ្នកអភិវឌ្ឍ |
 
@@ -119,7 +122,7 @@ firebase deploy --only hosting --project kalvipheak-2026
 
 - **`index.html`**៖ ប្តូរ `VERSION` ក្នុង `sw.js` (ឧ. `v1` → `v2`) រួច merge ចូល `main` ⇒ GitHub Actions deploy ទៅ Firebase ដោយខ្លួនឯង (ដោយដៃ៖ `firebase deploy --only hosting --project kalvipheak-2026`)
 - **`Code.gs`**៖ merge ចូល `main` ⇒ GitHub Actions deploy ដោយ clasp ជា New version (តំណ `/exec` នៅដដែល; secret `CLASPRC_JSON`)។ ពីកុំព្យូទ័រ៖ `./scripts/deploy-gs.sh`។ ដោយដៃ៖ បិទភ្ជាប់ក្នុង Apps Script → **Deploy → Manage deployments → ✏️ → New version** (មើល INSTALL.md ផ្នែក ៦)
-- **មុខងារ ឬអត្ថបទ UI ប្តូរ**៖ កែ [USER_GUIDE.md](USER_GUIDE.md) ផង (និងច្បាប់ដើម Claude Docs) ដើម្បីឱ្យសៀវភៅណែនាំត្រូវនឹង app; បើរូបរាងអេក្រង់ប្តូរ ថតរូបក្នុង `docs/img/` ឡើងវិញ (ទិន្នន័យគំរូតែប៉ុណ្ណោះ) ហើយរត់ `./scripts/guide-pdf.sh` ដើម្បីបង្កើត PDF ថ្មី
+- **មុខងារ ឬអត្ថបទ UI ប្តូរ**៖ កែ [USER_GUIDE.md](USER_GUIDE.md) ផង (និងច្បាប់ដើម Claude Docs) ដើម្បីឱ្យសៀវភៅណែនាំត្រូវនឹង app; បើរូបរាងអេក្រង់ប្តូរ ថតរូបក្នុង `docs/img/` ឡើងវិញ (ទិន្នន័យគំរូតែប៉ុណ្ណោះ) ហើយរត់ `./scripts/guide-pdf.sh` ដើម្បីបង្កើត PDF ថ្មី; កែស្លាយពាក់ព័ន្ធក្នុង [បទបង្ហាញ](https://claude.ai/artifact/DJmJSQfy38wFja9a58txCX) ផង
 
 ## សុវត្ថិភាព
 
