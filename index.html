@@ -231,7 +231,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <label class="filebtn" for="fFile" id="fFileBtn">+ ថតរូប ឬភ្ជាប់ឯកសារ</label>
     <input id="fFile" type="file" accept="image/*,application/pdf" multiple hidden>
     <p class="grp">ជូនដំណឹងតាម Telegram (សារសរុបកម្មវិធីថ្ងៃស្អែក ផ្ញើម៉ោង ១៨:០០ ដោយស្វ័យប្រវត្តិ)</p>
-    <label class="chk"><input type="checkbox" id="fR30"> 🔔 មុន ៣០ នាទី (ត្រូវមានម៉ោង)</label>
+    <label class="chk"><input type="checkbox" id="fR30"> 🔔 មុន ១ ម៉ោង (ត្រូវមានម៉ោង)</label>
     <label class="chk" id="secretBox"><input type="checkbox" id="fSecret"> 🔒 សម្ងាត់ (ឃើញតែម្ចាស់)</label>
     <p class="warn" id="fWarn" role="alert" hidden></p>
     <button class="save" id="save">រក្សាទុក</button>
@@ -316,14 +316,14 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ឧ. 012 345 678 / 098 765 432":"e.g. 012 345 678 / 098 765 432","តំណ (Zoom, Google Meet ។ល។)":"Link (Zoom, Google Meet, etc.)","កំណត់ចំណាំ":"Notes",
   "📎 លិខិតអញ្ជើញ (រូបថត ឬ PDF មិនលើស ៥ MB)":"📎 Invitation letter (photo or PDF, max 5 MB)","+ ថតរូប ឬភ្ជាប់ឯកសារ":"+ Take a photo or attach a file",
   "ជូនដំណឹងតាម Telegram (សារសរុបកម្មវិធីថ្ងៃស្អែក ផ្ញើម៉ោង ១៨:០០ ដោយស្វ័យប្រវត្តិ)":"Telegram reminders (tomorrow's summary is sent automatically at 18:00)",
-  "🔔 មុន ៣០ នាទី (ត្រូវមានម៉ោង)":"🔔 30 minutes before (needs a time)","🔒 សម្ងាត់ (ឃើញតែម្ចាស់)":"🔒 Secret (owner only)",
+  "🔔 មុន ១ ម៉ោង (ត្រូវមានម៉ោង)":"🔔 1 hour before (needs a time)","🔒 សម្ងាត់ (ឃើញតែម្ចាស់)":"🔒 Secret (owner only)",
   "រក្សាទុក":"Save","បោះបង់":"Cancel","អ្នកប្រើ":"Users","កំពុងផ្ទុក...":"Loading...","＋ បន្ថែមអ្នកប្រើថ្មី":"＋ Add new user",
   "បន្ថែមអ្នកប្រើថ្មី":"Add new user","ឈ្មោះបង្ហាញ":"Display name","ឧ. សុខា":"e.g. Sokha","ឧ. sokha (a-z, 0-9, . _ -)":"e.g. sokha (a-z, 0-9, . _ -)",
   "យ៉ាងតិច ៦ តួ":"At least 6 characters","ទុកទទេ បើមិនប្តូរ":"Leave empty to keep","👑 ម្ចាស់ (គ្រប់គ្រងអ្នកប្រើ និងឃើញកម្មវិធីសម្ងាត់)":"👑 Owner (manages users and sees secret items)",
   "បន្ថែមអ្នកប្រើ":"Add user","កែ":"Edit","លុប":"Delete","ចម្លង":"Copy","ដក":"Remove","ស្តារវិញ":"Restore",
   "មិនទាន់មានឈ្មោះអ្នកប្រើ":"no username yet","⚠️ គ្មានពាក្យសម្ងាត់":"⚠️ no password",
   "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ រង់ចាំការសម្រេច":"⏳ Pending","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
-  "រង់ចាំការសម្រេច":"Pending","🔔 មុន ៣០ នាទី":"🔔 30 min before",
+  "រង់ចាំការសម្រេច":"Pending","🔔 មុន ១ ម៉ោង":"🔔 1 hour before",
   "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
@@ -333,7 +333,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "បានលុប":"Deleted","បានរក្សាទុក":"Saved","បានស្តារវិញ":"Restored","ទិន្នន័យថ្មីបំផុត":"Data is up to date",
   "បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"Moved to trash (can be restored)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
   "សូមបញ្ចូលកម្មវត្ថុ":"Please enter a subject","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
-  "«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន":"“30 minutes before” needs a time to remind",
+  "«មុន ១ ម៉ោង» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន":"“1 hour before” needs a time to remind",
   "រក្សាទុក ទោះម៉ោងជាន់គ្នា":"Save despite the time clash","⚠️ ម៉ោងជាន់គ្នាជាមួយ៖":"⚠️ Time clash with:","⛔ រវល់":"⛔ Busy",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
   "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...",
@@ -512,7 +512,7 @@ function info(i){var s="";
 function byLine(i){var a=[];
   if(i.createdBy)a.push("បង្កើតដោយ "+esc(i.createdBy));
   if(i.updatedBy&&i.updatedBy!==i.createdBy)a.push("កែដោយ "+esc(i.updatedBy));
-  if(i.remind30&&i.time)a.push("🔔 មុន ៣០ នាទី");
+  if(i.remind30&&i.time)a.push("🔔 មុន ១ ម៉ោង");
   return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
 /* ស្ថានភាពចូលរួម៖ ម្ចាស់ចុចកំណត់បាន, ជំនួយការឃើញតែស្លាក */
 function attHtml(i){var v=i.att||"";
@@ -649,7 +649,7 @@ $("#save").onclick=function(){
     $("#fWarn").textContent=T("⚠️ ម៉ោងជាន់គ្នាជាមួយ៖")+" "+c.slice(0,3).map(function(i){return (i.busy?T("⛔ រវល់"):"«"+i.title+"»")+" "+fmtDate(i.date)+" "+T("ម៉ោង")+" "+kh(i.time)}).join("; ")+
       T("។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។");
     $("#fWarn").hidden=false;b.textContent="រក្សាទុក ទោះម៉ោងជាន់គ្នា";return}
-  if(o.remind30&&!o.time)toast("«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
+  if(o.remind30&&!o.time)toast("«មុន ១ ម៉ោង» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
   busy(b,"កំពុងរក្សាទុក...");
   call({action:"save",item:o}).then(function(r){unbusy(b);
     if(r.ok){closeSheet();toast("បានរក្សាទុក");refresh()}

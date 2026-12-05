@@ -2,7 +2,7 @@
  * កាលវិភាគ — Backend (Google Apps Script, ភ្ជាប់ជាមួយ Google Sheets)
  * មុខងារ: ទិន្នន័យចែករំលែក, តួនាទី (owner/assistant), សម្ងាត់, ធុងសំរាម,
  *         Telegram bot (/today /tomorrow /week /nextweek /month /all) តាម polling,
- *         សារសរុបថ្ងៃស្អែក ១៨:០០, ជូនដំណឹងមុន ៣០ នាទី, ស្ថានភាពចូលរួម, លិខិតអញ្ជើញ (Drive), ចម្លងទុកប្រចាំសប្តាហ៍
+ *         សារសរុបថ្ងៃស្អែក ១៨:០០, ជូនដំណឹងមុន ១ ម៉ោង, ស្ថានភាពចូលរួម, លិខិតអញ្ជើញ (Drive), ចម្លងទុកប្រចាំសប្តាហ៍
  */
 const TZ = 'Asia/Phnom_Penh';
 const P = PropertiesService.getScriptProperties();
@@ -463,14 +463,14 @@ function checkReminders() {
   if (hour >= 18 && P.getProperty('SENT_TOMORROW') !== tmr) {
     if (sendBlocks_(blocks_(tmr, tmr, '🗓 កម្មវិធីថ្ងៃស្អែក', '🗓 ថ្ងៃស្អែកគ្មានកម្មវិធី'))) P.setProperty('SENT_TOMORROW', tmr);
   }
-  // មុន ៣០ នាទី (ត្រូវមានម៉ោង); កត់ sent30 តែពេលផ្ញើបាន បើបរាជ័យ សាកម្តងទៀតក្នុង ៥ នាទីបន្ទាប់
+  // មុន ១ ម៉ោង (ត្រូវមានម៉ោង); កត់ sent30 តែពេលផ្ញើបាន បើបរាជ័យ សាកម្តងទៀតក្នុង ៥ នាទីបន្ទាប់
   const s = sheet_('Events');
   rows_().forEach(o => {
     if (o.deleted === 'Y' || !o.date || o.remind30 !== 'Y' || o.sent30 === 'Y') return;
     if (!/^\d{1,2}:\d{2}$/.test(o.time)) return;
     const start = kht_(o.date, o.time);
-    if (start < now || now < new Date(start.getTime() - 18e5)) return;
-    if (send_('⏰ ជូនដំណឹងមុន ៣០ នាទី\n\n' + body_(o)).ok) s.getRange(o._row, COLS.indexOf('sent30') + 1).setValue('Y');
+    if (start < now || now < new Date(start.getTime() - 36e5)) return;
+    if (send_('⏰ ជូនដំណឹងមុន ១ ម៉ោង\n\n' + body_(o)).ok) s.getRange(o._row, COLS.indexOf('sent30') + 1).setValue('Y');
   });
   // សម្អាតធុងសំរាម ម្តងក្នុងមួយថ្ងៃ
   if (P.getProperty('PURGED') !== today) { purgeTrash_(); P.setProperty('PURGED', today); }
