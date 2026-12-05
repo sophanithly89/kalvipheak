@@ -61,8 +61,9 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .attbar button[aria-pressed="true"][data-v=""]{border:1.5px solid var(--ink);background:var(--soft);font-weight:700}
 .warn{color:var(--bad);font-size:.9rem;margin:12px 0 0}
 .dayinfo{font-size:.88rem;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 0}
-.dayinfo ul{margin:4px 0 0;padding:0;list-style:none}.dayinfo li{padding:2px 0;color:var(--ink)}.dayinfo li.x{color:var(--bad);font-weight:600}
+.dayinfo ul{margin:4px 0 0;padding:0;list-style:none}.dayinfo li{padding:2px 0;color:var(--ink)}.dayinfo li.x{color:var(--bad);font-weight:600}.dayinfo li.y{color:var(--eventk);font-weight:600}.dayinfo li.g{color:var(--mute);font-size:.8rem;font-weight:600;padding-top:6px}.dayinfo .hint{margin:6px 0 0;color:var(--eventk)}
 .clashb{font-size:.75rem;font-weight:600;color:var(--bad);background:var(--badt);border-radius:6px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.clashb.soft{color:var(--eventk);background:var(--eventt)}
 .files{list-style:none;padding:0;margin:6px 0 0}.files li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem}
 .files li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--meet)}
 .files li button{border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:8px;padding:2px 10px;font:inherit;cursor:pointer}
@@ -338,7 +339,11 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"Moved to trash (can be restored)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
   "សូមបញ្ចូលកម្មវត្ថុ":"Please enter a subject","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
   "«មុន ១ ម៉ោង» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន":"“1 hour before” needs a time to remind",
-  "រក្សាទុក ទោះម៉ោងជាន់គ្នា":"Save despite the time clash","⚠️ ម៉ោងជាន់គ្នាជាមួយ៖":"⚠️ Time clash with:","⛔ រវល់":"⛔ Busy","⚠️ ជាន់ម៉ោង":"⚠️ Time clash","គ្មានម៉ោង":"No time","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
+  "រក្សាទុក ទោះម៉ោងជាន់គ្នា":"Save despite the time clash","⚠️ ម៉ោងជាន់គ្នាជាមួយ៖":"⚠️ Time clash with:","⛔ រវល់":"⛔ Busy","⚠️ ជាន់ម៉ោង":"⚠️ Time clash","គ្មានម៉ោង":"No time","ពេលព្រឹក":"Morning","ពេលរសៀល":"Afternoon","ពេលល្ងាច":"Evening",
+  "ℹ️ ពេលព្រឹកដដែល":"ℹ️ Same morning","ℹ️ ពេលរសៀលដដែល":"ℹ️ Same afternoon","ℹ️ ពេលល្ងាចដដែល":"ℹ️ Same evening",
+  "ℹ️ មានកម្មវិធីក្នុងពេលព្រឹកដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same morning — check you can make both",
+  "ℹ️ មានកម្មវិធីក្នុងពេលរសៀលដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same afternoon — check you can make both",
+  "ℹ️ មានកម្មវិធីក្នុងពេលល្ងាចដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same evening — check you can make both","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
   "✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on this day","✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on these days",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
   "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...",
@@ -369,7 +374,7 @@ function tr(s){var t=s.trim();if(!t||!/[\u1780-\u17ff]/.test(t))return s;
   return e==null?s:s.replace(t,e)}
 function T(s){return LANG==="en"?tr(s):s}
 /* ទិន្នន័យអ្នកប្រើ៖ មិនបកប្រែ */
-var NOTR="#who,.t,.meta,.note,.inf,.urow b,.meName,option,textarea,#fDay li";
+var NOTR="#who,.t,.meta,.note,.inf,.urow b,.meName,option,textarea,#fDay li:not(.g)";
 function trNode(n){
   if(n.nodeType===3){var p=n.parentNode;if(p&&p.matches&&p.matches(NOTR))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
   if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
@@ -526,9 +531,9 @@ function attHtml(i){var v=i.att||"";
     return '<button data-a="att" data-v="'+x+'" data-id="'+esc(i.id)+'" aria-pressed="'+(v===x)+'">'+ATTB[x]+'</button>'}).join("")+'</div>'}
 function card(i){var id=esc(i.id);
   var ev=i.k==="event",n=i.end&&i.end>i.date?Math.round((new Date(i.end+"T00:00")-new Date(i.date+"T00:00"))/864e5)+1:0;
-  var cl=(i.end||i.date)>=td&&clash(i).length;
+  var up=(i.end||i.date)>=td,cl=up&&clash(i).length,nr=up&&!cl&&near(i).length;
   return '<article class="item '+(ev?"event":"meet")+'"><div class="row"><span><span class="kind">'+(ev?"កម្មវិធី":"ប្រជុំ")+(n?" · "+kh(n)+" ថ្ងៃ":"")+'</span>'+
-    (cl?'<span class="clashb">⚠️ ជាន់ម៉ោង</span>':"")+'</span>'+
+    (cl?'<span class="clashb">⚠️ ជាន់ម៉ោង</span>':nr?'<span class="clashb soft">ℹ️ '+per(i.time)+'ដដែល</span>':"")+'</span>'+
     '<span class="time">'+kh(esc(i.time||""))+'</span></div><h3 class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</h3>'+
     (i.place?'<p class="meta">'+esc(i.place)+'</p>':"")+
     info(i)+(i.note?'<p class="note">'+esc(i.note)+'</p>':"")+attHtml(i)+byLine(i)+
@@ -634,22 +639,30 @@ function uploadOne(f){
   }).then(function(r){if(r.ok)formFiles.push(r.file);else toast(f.name+"៖ "+errText(r))},function(){toast("មិនអាចអានឯកសារ "+f.name)})}
 $("#fFile").onchange=function(){var fs=[].slice.call(this.files);this.value="";uploading+=fs.length;renderFiles();
   fs.reduce(function(p,f){return p.then(function(){return uploadOne(f)}).then(function(){uploading--;renderFiles()})},Promise.resolve())};
-/* ម៉ោងជាន់គ្នា៖ ថ្ងៃគ្របដណ្តប់គ្នា ហើយម៉ោងចាប់ផ្តើមឃ្លាតតិចជាង ៦០ នាទី */
+/* ម៉ោងជាន់គ្នា (កម្រិត ២)៖ ⚠️ ជាន់ម៉ោង = ថ្ងៃគ្របដណ្តប់គ្នា ហើយម៉ោងចាប់ផ្តើមឃ្លាតតិចជាង ៦០ នាទី;
+   ℹ️ ពេលដដែល = ថ្ងៃគ្របគ្នា ពេលដដែល (ព្រឹក < ១២:០០ ≤ រសៀល < ១៧:០០ ≤ ល្ងាច) តែមិនជាន់ម៉ោង (រំលឹកប៉ុណ្ណោះ មិនរារាំង) */
 function mins(t){var a=String(t).split(":");return +a[0]*60+ +a[1]}
-function clash(o){if(!o.time)return[];var oe=o.end||o.date;
-  return items.filter(function(i){return String(i.id)!==String(o.id)}).concat(busyL.map(function(b){return{date:b.date,end:b.end,time:b.time,busy:1}}))
-    .filter(function(i){return i.time&&i.date<=oe&&o.date<=(i.end||i.date)&&Math.abs(mins(i.time)-mins(o.time))<60})}
-/* បង្ហាញកម្មវិធីដែលមានរួចលើថ្ងៃដែលជ្រើស (ពេលបំពេញទម្រង់) */
+function per(t){if(!t)return "គ្មានម៉ោង";var m=mins(t);return m<720?"ពេលព្រឹក":m<1020?"ពេលរសៀល":"ពេលល្ងាច"}
+function others(o){var oe=o.end||o.date;
+  return items.filter(function(i){return String(i.id)!==String(o.id||"")}).concat(busyL.map(function(b){return{date:b.date,end:b.end,time:b.time,busy:1}}))
+    .filter(function(i){return i.date<=oe&&o.date<=(i.end||i.date)})}
+function clash(o){if(!o.time)return[];return others(o).filter(function(i){return i.time&&Math.abs(mins(i.time)-mins(o.time))<60})}
+function near(o){if(!o.time)return[];return others(o).filter(function(i){return i.time&&per(i.time)===per(o.time)&&Math.abs(mins(i.time)-mins(o.time))>=60})}
+function okey(i){return i.busy?"b|"+i.date+"|"+i.time:String(i.id)}
+/* បង្ហាញកម្មវិធីដែលមានរួចលើថ្ងៃដែលជ្រើស ដាក់ជាក្រុម ព្រឹក/រសៀល/ល្ងាច (ពេលបំពេញទម្រង់) */
 function dayInfo(){var d=$("#fDate").value,box=$("#fDay");if(!d){box.hidden=true;return}
   var e=$("#fEnd").value&&$("#fEnd").value>d?$("#fEnd").value:d,o={id:editId||"",date:d,end:e===d?"":e,time:$("#fTime").value};
-  var x={};clash(o).forEach(function(i){x[i.busy?"b|"+i.date+"|"+i.time:String(i.id)]=1});
-  var L=items.filter(function(i){return String(i.id)!==String(editId||"")}).concat(busyL.map(function(b){return{date:b.date,end:b.end,time:b.time,busy:1}}))
-    .filter(function(i){return i.date<=e&&d<=(i.end||i.date)})
-    .sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))});
+  var x={},y={};clash(o).forEach(function(i){x[okey(i)]=1});near(o).forEach(function(i){y[okey(i)]=1});
+  var L=others(o).sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))});
   if(!L.length){box.innerHTML=esc(T(e===d?"✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី"));box.hidden=false;return}
-  box.innerHTML=esc(T("📅 មានកម្មវិធីរួចហើយ៖"))+'<ul>'+L.map(function(i){var hit=x[i.busy?"b|"+i.date+"|"+i.time:String(i.id)];
-    return '<li'+(hit?' class="x"':'')+'>'+(hit?"⚠️ ":"")+(e!==d||i.date<d?esc(kh(i.date.slice(8)+"/"+i.date.slice(5,7)))+" · ":"")+
-      esc(i.time?kh(i.time):T("គ្មានម៉ោង"))+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+'</li>'}).join("")+'</ul>';
+  var G=[],last=null;
+  L.forEach(function(i){var dd=e!==d?(i.date<d?d:i.date):"",g=(dd?kh(dd.slice(8)+"/"+dd.slice(5,7))+" · ":"")+T(per(i.time));
+    if(g!==last){G.push('<li class="g">'+esc(g)+'</li>');last=g}
+    var k=okey(i),c=x[k]?"x":y[k]?"y":"";
+    G.push('<li'+(c?' class="'+c+'"':'')+'>'+(x[k]?"⚠️ ":y[k]?"ℹ️ ":"")+(e===d&&i.date<d?esc(kh(i.date.slice(8)+"/"+i.date.slice(5,7)))+" · ":"")+
+      esc(i.time?kh(i.time):"—")+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+'</li>')});
+  box.innerHTML=esc(T("📅 មានកម្មវិធីរួចហើយ៖"))+'<ul>'+G.join("")+'</ul>'+
+    (Object.keys(y).length&&!Object.keys(x).length?'<p class="hint">'+esc(T("ℹ️ មានកម្មវិធីក្នុង"+per(o.time)+"ដដែល — សូមពិនិត្យថាទាន់ពេល"))+'</p>':"");
   box.hidden=false}
 $("#fTime").oninput=$("#fEnd").oninput=dayInfo;
 $("#seg").onclick=function(e){if(e.target.dataset.k)setKind(e.target.dataset.k)};
