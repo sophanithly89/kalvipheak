@@ -6,6 +6,7 @@
 - `index.html` — ផ្នែកមុខ (PWA ឯកសារតែមួយ HTML/CSS/JS, ភាសាខ្មែរ ប្តូរជា English បាន) ដាក់លើ Firebase Hosting
 - `Code.gs` — backend Google Apps Script (Web App) ភ្ជាប់ Google Sheets
 - `INSTALL.md` — សៀវភៅជំនួយស្មារតីដំឡើងលម្អិតគ្រប់ជំហាន (Sheet, Apps Script, Telegram, Firebase, ទូរសព្ទ, ដោះស្រាយបញ្ហា); ពេលប្តូរជំហានដំឡើង ត្រូវកែទីនេះផង
+- `.clasp.json`, `.claspignore`, `appsscript.json`, `scripts/deploy-gs.sh` — deploy `Code.gs` ដោយ clasp (push តែ `Code.gs`+`appsscript.json`, `clasp deploy -i <ID ពីតំណ /exec>` = New version)
 - `telegram/` — រូប profile Telegram (`group.png` group «កម្មវិធីប្រចាំថ្ងៃ», `bot.png` @kalvipheak_bot; ៦៤០×៦៤០ ក្នុងរង្វង់កាត់) និង `.svg` ដើម (render ដោយ Chrome headless)
 
 ## ស្ថានភាពបច្ចុប្បន្ន
@@ -34,10 +35,10 @@
 6. ~~PWA~~ ✅ (`manifest.json`, `sw.js`, `icons/`; firebase.json រួចហើយ) — **ពេលកែ index.html ត្រូវដំឡើង `VERSION` ក្នុង `sw.js`**
    ដើម PWA៖ `manifest.json`, service worker, រូបតំណាង
 7. ~~ដាក់ឡើង Firebase Hosting~~ ✅ project `kalvipheak-2026` → https://kalvipheak-2026.web.app (ដាក់ឡើងវិញ៖ `firebase deploy --only hosting --project kalvipheak-2026`; **កុំ deploy ទៅ project `nis-meeting-system-2026`** ព្រោះមាន app ផ្សេង)
-8. ~~Deploy ស្វ័យប្រវត្តិ~~ ✅ GitHub Actions (`.github/workflows/firebase-hosting-merge.yml`) deploy ពេល push ចូល `main` (រំលង `*.md`, `Code.gs`); secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` (កំណត់រួច ៥ ធ្នូ ២០២៦ ដោយ `firebase init hosting:github`)។ PR នីមួយៗមានតំណ preview (`.github/workflows/firebase-hosting-pull-request.yml`, ផុតកំណត់ ៧ ថ្ងៃ)។ Firebase agent skills (`.agents/`, `.claude/skills/`, `skills-lock.json`) ទុកក្នុងកុំព្យូទ័រប៉ុណ្ណោះ (gitignore + firebase ignore)។ `Code.gs` នៅតែត្រូវដាក់ក្នុង Apps Script ដោយដៃ — **deploy Code.gs មុន merge** បើ index.html ពឹងលើ API ថ្មី
+8. ~~Deploy ស្វ័យប្រវត្តិ~~ ✅ GitHub Actions (`.github/workflows/firebase-hosting-merge.yml`) deploy ពេល push ចូល `main` (រំលង `*.md`, `Code.gs`); secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` (កំណត់រួច ៥ ធ្នូ ២០២៦ ដោយ `firebase init hosting:github`)។ PR នីមួយៗមានតំណ preview (`.github/workflows/firebase-hosting-pull-request.yml`, ផុតកំណត់ ៧ ថ្ងៃ)។ Firebase agent skills (`.agents/`, `.claude/skills/`, `skills-lock.json`) ទុកក្នុងកុំព្យូទ័រប៉ុណ្ណោះ (gitignore + firebase ignore)។ `Code.gs` deploy ដោយ clasp៖ workflow `.github/workflows/apps-script-deploy.yml` ពេល push ចូល `main` ប្តូរ `Code.gs`/`appsscript.json` (secret `CLASPRC_JSON` = `~/.clasprc.json`) ឬ `./scripts/deploy-gs.sh` ពីកុំព្យូទ័រ (clasp login រួច ៥ ធ្នូ ២០២៦; deploy @24 សាករួច) — បើ index.html ពឹងលើ API ថ្មី ត្រូវ deploy Code.gs មុន (រត់ `./scripts/deploy-gs.sh` មុន merge)
 9–28. ~~កិច្ចការរួមពីការពិភាក្សា ធ្នូ ២០២៦~~ ✅ (branch `claude/tasks-9-28`)៖ លាក់កម្មវិធីកន្លងផុត, ដកប៊ូតុង Telegram/ធីកបានចូលរួម, ស្ថានភាពចូលរួម, សារសរុប ១៨:០០ (ជំនួស មុន ១ ថ្ងៃ និង ៦ ព្រឹក), កត់ sent តែពេលផ្ញើបាន, `/week` `/month` តាម TZ, `/nextweek`, សារពេលប្តូរ/លុប, ប្រវត្តិ + ស្វែងរក, សម្អាតធុងសំរាម ១ ឆ្នាំ, ប៊ូតុងរយៈពេល, `badEnd`, ព្រមានម៉ោងជាន់, datalist, ចម្លង, លិខិតអញ្ជើញ, លេខទូរសព្ទច្រើន, backup ប្រចាំសប្តាហ៍, `protect_content`។ ក្រោយ deploy Code.gs ត្រូវរត់ `installTrigger` (អនុញ្ញាត Drive) និង `setupBot` ម្តងទៀត
 
-29. Telegram៖ «📌 ស្ថានភាព» មិនទាន់នៅបន្ទាត់ក្រោមគេ — **រកឃើញមូលហេតុ** (រូបថតអេក្រង់ ៥ ធ្នូ ២០២៦)៖ សារ bot ដាក់ស្ថានភាពបន្ទាប់ពីម៉ោង = លំដាប់កូដចាស់ (មុន commit `c054279`) ⇒ Apps Script កំពុងរត់ `Code.gs` ចាស់។ កូដក្នុង repo ត្រឹមត្រូវ; អ្នកប្រើត្រូវ paste `Code.gs` ជំនួសក្នុងឯកសារ `Code.gs` តែមួយ (លុបឯកសារ .gs ស្ទួន) → Save → New version ហើយបញ្ជាក់ដោយរូបថតអេក្រង់
+29. Telegram៖ «📌 ស្ថានភាព» មិនទាន់នៅបន្ទាត់ក្រោមគេ — **រកឃើញមូលហេតុ** (រូបថតអេក្រង់ ៥ ធ្នូ ២០២៦)៖ សារ bot ដាក់ស្ថានភាពបន្ទាប់ពីម៉ោង = លំដាប់កូដចាស់ (មុន commit `c054279`) ⇒ Apps Script កំពុងរត់ `Code.gs` ចាស់។ កូដក្នុង repo ត្រឹមត្រូវ; អ្នកប្រើត្រូវ paste `Code.gs` ជំនួសក្នុងឯកសារ `Code.gs` តែមួយ (លុបឯកសារ .gs ស្ទួន) → Save → New version ហើយបញ្ជាក់ដោយរូបថតអេក្រង់។ **៥ ធ្នូ ២០២៦ deploy កូដចុងក្រោយដោយ clasp (@24)** — រង់ចាំរូបថតអេក្រង់បញ្ជាក់
 30. ~~Telegram៖ លេខរៀង «ទី១/២» នៅចុងបន្ទាត់ «📢 …»~~ ✅
 31. ~~«ទីកន្លែងប្រារព្ធពិធី» (Telegram «📍 ទីកន្លែងប្រារព្ធពិធី៖ …» និងស្លាកក្នុង app)~~ ✅
 32. ~~App៖ «ឈ្មោះ» → «កម្មវត្ថុ» ជា `<textarea>` ពង្រីកបាន (កាតបង្ហាញច្រើនបន្ទាត់)~~ ✅
@@ -73,7 +74,7 @@
 - **កុំដាក់ `BOT_TOKEN`, `CHAT_ID`, កូដចូល ក្នុងឯកសារ ឬ git** ទុកក្នុង Script Properties របស់ Apps Script ប៉ុណ្ណោះ
 - តំណ `/exec` អាចដាក់ក្នុង `index.html` បាន
 - កុំចែករំលែក Google Sheet ដល់ជំនួយការ (ពួកគេប្រើតាម app ដើម្បីឱ្យតួនាទីនិងសម្ងាត់មានប្រសិទ្ធភាព)
-- ពេលកែ `Code.gs` ត្រូវ Deploy ជា **New version**
+- ពេលកែ `Code.gs` ត្រូវ Deploy ជា **New version** (`./scripts/deploy-gs.sh` ឬ workflow ធ្វើស្វ័យប្រវត្តិ); **កុំ commit `~/.clasprc.json`**
 
 ## ការរចនា UI
 - ភាសាខ្មែរជាគោល (English តាមវចនានុក្រម `EN`) ពុម្ពអក្សរ Kantumruy Pro (fallback Noto Sans Khmer)

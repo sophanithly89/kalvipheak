@@ -314,12 +314,33 @@ App ជា PWA ដំឡើងលើអេក្រង់ដើមបាន ដ�
 
 ### កែ `Code.gs` (server)
 
+**ស្វ័យប្រវត្តិ (clasp):** ពេល merge ចូល `main` ហើយ `Code.gs` ប្តូរ GitHub Actions (`.github/workflows/apps-script-deploy.yml`) នឹង push ហើយ deploy ជា New version លើ deployment ដដែលដោយខ្លួនឯង។ ចង់ deploy ពីកុំព្យូទ័រ៖ `./scripts/deploy-gs.sh` (រៀបចំម្តង៖ ផ្នែក ៦.១ ខាងក្រោម)។ ជំហាន ៤–៥ នៅតែអនុវត្ត។
+
+**ដោយដៃ (បើមិនប្រើ clasp):**
+
 1. បើក Apps Script → លុបកូដចាស់ក្នុង `Code.gs` → បិទភ្ជាប់កូដថ្មី → **Save**
 2. **Deploy → Manage deployments** → ចុច ✏️ (កែ) លើ deployment ដែលមានស្រាប់
 3. **Version** → ជ្រើស **New version** → **Deploy**
    - **កុំ** ចុច «New deployment» ព្រោះវាបង្កើតតំណ `/exec` ថ្មី ហើយ app នឹងភ្ជាប់មិនបាន
 4. បើកំណែថ្មីមាន trigger ឬម៉ឺនុយ bot ថ្មី រត់ `installTrigger` និង `setupBot` ម្តងទៀត
 5. បើ `index.html` ពឹងលើ API ថ្មីក្នុង `Code.gs` ត្រូវ deploy `Code.gs` **មុន** deploy `index.html`
+
+### ៦.១ រៀបចំ clasp (deploy `Code.gs` ស្វ័យប្រវត្តិ, ម្តងគត់)
+
+1. ដំឡើង clasp (ត្រូវការ Node.js)៖ `npm install -g @google/clasp`
+2. បើក https://script.google.com/home/usersettings → **Google Apps Script API** = **On**
+3. `clasp login` → browser បើក → ជ្រើស account ម្ចាស់ Apps Script → **Allow** (បង្កើត `~/.clasprc.json`)
+4. ពិនិត្យ `scriptId` ក្នុង `.clasp.json` (Apps Script → ⚙️ Project Settings → IDs → Script ID) បើប្រើ project ផ្សេង ត្រូវប្តូរ
+5. សាក៖ `clasp status` ត្រូវឃើញតែ `Code.gs` និង `appsscript.json` (`.claspignore` រារាំងឯកសារផ្សេង) រួច `./scripts/deploy-gs.sh`
+   - script យក Deployment ID ពីតំណ `/exec` ក្នុង `index.html` ហើយ `clasp deploy -i` ⇒ តំណ `/exec` មិនប្តូរ
+   - ⚠️ `clasp push` **ជំនួសឯកសារទាំងអស់** ក្នុង project (ឯកសារ .gs ផ្សេងក្នុង Apps Script នឹងត្រូវលុប)
+   - Script Properties និង trigger មិនប៉ះពាល់
+6. GitHub Actions៖ ដាក់ login ជា secret (ម្ចាស់ repo ធ្វើខ្លួនឯង)៖
+   ```bash
+   gh secret set CLASPRC_JSON < ~/.clasprc.json
+   ```
+   - `~/.clasprc.json` មាន token ចូល Google account (Apps Script, Drive) — **កុំ commit កុំចែករំលែក**; ដក៖ `gh secret delete CLASPRC_JSON` និង https://myaccount.google.com/permissions
+   - សាក៖ GitHub → Actions → «Deploy Code.gs ទៅ Apps Script» → **Run workflow**
 
 ---
 
