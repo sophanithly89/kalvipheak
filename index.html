@@ -268,7 +268,7 @@ var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
 var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","files"];
-var ATT={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ មិនទាន់សម្រេចចិត្ត"},ATTB={yes:"ចូលរួម",no:"មិនចូលរួម","":"មិនទាន់សម្រេច"};
+var ATT={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
 var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
@@ -322,8 +322,8 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "យ៉ាងតិច ៦ តួ":"At least 6 characters","ទុកទទេ បើមិនប្តូរ":"Leave empty to keep","👑 ម្ចាស់ (គ្រប់គ្រងអ្នកប្រើ និងឃើញកម្មវិធីសម្ងាត់)":"👑 Owner (manages users and sees secret items)",
   "បន្ថែមអ្នកប្រើ":"Add user","កែ":"Edit","លុប":"Delete","ចម្លង":"Copy","ដក":"Remove","ស្តារវិញ":"Restore",
   "មិនទាន់មានឈ្មោះអ្នកប្រើ":"no username yet","⚠️ គ្មានពាក្យសម្ងាត់":"⚠️ no password",
-  "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ មិនទាន់សម្រេចចិត្ត":"⏳ Undecided","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
-  "មិនទាន់សម្រេច":"Undecided","មិនទាន់សម្រេចចិត្ត":"Undecided","🔔 មុន ៣០ នាទី":"🔔 30 min before",
+  "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ រង់ចាំការសម្រេច":"⏳ Pending","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
+  "រង់ចាំការសម្រេច":"Pending","🔔 មុន ៣០ នាទី":"🔔 30 min before",
   "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
@@ -516,7 +516,7 @@ function byLine(i){var a=[];
   return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
 /* ស្ថានភាពចូលរួម៖ ម្ចាស់ចុចកំណត់បាន, ជំនួយការឃើញតែស្លាក */
 function attHtml(i){var v=i.att||"";
-  if(!isOwner())return '<span class="att '+(v||"none")+'">'+(v?ATTB[v]:"មិនទាន់សម្រេចចិត្ត")+'</span>';
+  if(!isOwner())return '<span class="att '+(v||"none")+'">'+(v?ATTB[v]:"រង់ចាំការសម្រេច")+'</span>';
   return '<div class="attbar">'+["yes","no",""].map(function(x){
     return '<button data-a="att" data-v="'+x+'" data-id="'+esc(i.id)+'" aria-pressed="'+(v===x)+'">'+ATTB[x]+'</button>'}).join("")+'</div>'}
 function card(i){var id=esc(i.id);
