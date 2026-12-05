@@ -64,6 +64,7 @@ Firebase Hosting                        │                     (Events, Users)
 | `manifest.json`, `icons/` | ព័ត៌មាន PWA និងរូបតំណាង |
 | `telegram/` | រូប profile Telegram៖ `group.png` (group) និង `bot.png` (bot) ទំហំ ៦៤០px មាន `.svg` សម្រាប់កែ |
 | `firebase.json`, `.firebaserc` | ការកំណត់ Firebase Hosting |
+| `.clasp.json`, `.claspignore`, `appsscript.json`, `scripts/deploy-gs.sh` | Deploy `Code.gs` ទៅ Apps Script ដោយ clasp |
 | `CLAUDE.md` | កំណត់ត្រាលម្អិតសម្រាប់អ្នកអភិវឌ្ឍ |
 
 Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូលហេតុគឺ Apps Script ឆ្លើយ webhook ដោយ `302` ហើយ Telegram ចាត់ទុកវាជាកំហុស រួចផ្ញើសារដដែលម្តងហើយម្តងទៀត។ ដូច្នេះ bot ឆ្លើយក្នុងរយៈពេលរហូតដល់ ១ នាទី។
@@ -107,7 +108,7 @@ firebase deploy --only hosting --project kalvipheak-2026
 ## ពេលកែកូដ
 
 - **`index.html`**៖ ប្តូរ `VERSION` ក្នុង `sw.js` (ឧ. `v1` → `v2`) រួច `firebase deploy --only hosting`
-- **`Code.gs`**៖ បិទភ្ជាប់ក្នុង Apps Script រួចចុច **Deploy → Manage deployments → ✏️ → New version** ដើម្បីឱ្យតំណ `/exec` នៅដដែល
+- **`Code.gs`**៖ merge ចូល `main` ⇒ GitHub Actions deploy ដោយ clasp ជា New version (តំណ `/exec` នៅដដែល; secret `CLASPRC_JSON`)។ ពីកុំព្យូទ័រ៖ `./scripts/deploy-gs.sh`។ ដោយដៃ៖ បិទភ្ជាប់ក្នុង Apps Script → **Deploy → Manage deployments → ✏️ → New version** (មើល INSTALL.md ផ្នែក ៦)
 
 ## សុវត្ថិភាព
 

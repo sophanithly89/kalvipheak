@@ -10,6 +10,10 @@ on:
     paths-ignore:
       - '**.md'
       - 'Code.gs'
+      - 'appsscript.json'
+      - '.clasp*'
+      - 'scripts/**'
+      - '.github/workflows/apps-script-deploy.yml'
   workflow_dispatch:
 
 concurrency:
