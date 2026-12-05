@@ -117,6 +117,7 @@ firebase deploy --only hosting --project kalvipheak-2026
 
 - **`index.html`**៖ ប្តូរ `VERSION` ក្នុង `sw.js` (ឧ. `v1` → `v2`) រួច merge ចូល `main` ⇒ GitHub Actions deploy ទៅ Firebase ដោយខ្លួនឯង (ដោយដៃ៖ `firebase deploy --only hosting --project kalvipheak-2026`)
 - **`Code.gs`**៖ merge ចូល `main` ⇒ GitHub Actions deploy ដោយ clasp ជា New version (តំណ `/exec` នៅដដែល; secret `CLASPRC_JSON`)។ ពីកុំព្យូទ័រ៖ `./scripts/deploy-gs.sh`។ ដោយដៃ៖ បិទភ្ជាប់ក្នុង Apps Script → **Deploy → Manage deployments → ✏️ → New version** (មើល INSTALL.md ផ្នែក ៦)
+- **មុខងារ ឬអត្ថបទ UI ប្តូរ**៖ កែ [USER_GUIDE.md](USER_GUIDE.md) ផង (និងច្បាប់ដើម Claude Docs) ដើម្បីឱ្យសៀវភៅណែនាំត្រូវនឹង app
 
 ## សុវត្ថិភាព
 
