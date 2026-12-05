@@ -6,7 +6,7 @@ App កត់ត្រាកិច្ចប្រជុំ និងកម្ម
 
 🌐 **App៖** https://kalvipheak-2026.web.app
 
-📖 **សៀវភៅណែនាំប្រើប្រាស់** (មុខងារទាំងអស់ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការ)៖ [https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN](https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN) — ឯកសារ Claude Docs ត្រូវចែករំលែកពីម្ចាស់ទើបអ្នកផ្សេងបើកបាន
+📖 **សៀវភៅណែនាំប្រើប្រាស់** (មុខងារទាំងអស់ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការ)៖ **[USER_GUIDE.md](USER_GUIDE.md)** (មានច្បាប់ដើមជា [Claude Docs](https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN) ផងដែរ)
 
 ## មុខងារ
 
@@ -71,6 +71,8 @@ GitHub (main) ──Actions──▶ Firebase Hosting (index.html …)
 | `telegram/` | រូប profile Telegram៖ `group.png` (group) និង `bot.png` (bot) ទំហំ ៦៤០px មាន `.svg` សម្រាប់កែ |
 | `firebase.json`, `.firebaserc` | ការកំណត់ Firebase Hosting |
 | `.clasp.json`, `.claspignore`, `appsscript.json`, `scripts/deploy-gs.sh` | Deploy `Code.gs` ទៅ Apps Script ដោយ clasp |
+| `USER_GUIDE.md` | សៀវភៅណែនាំប្រើប្រាស់ (មុខងារ និងរបៀបប្រើ) |
+| `INSTALL.md` | សៀវភៅដំឡើងលម្អិតគ្រប់ជំហាន |
 | `CLAUDE.md` | កំណត់ត្រាលម្អិតសម្រាប់អ្នកអភិវឌ្ឍ |
 
 Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូលហេតុគឺ Apps Script ឆ្លើយ webhook ដោយ `302` ហើយ Telegram ចាត់ទុកវាជាកំហុស រួចផ្ញើសារដដែលម្តងហើយម្តងទៀត។ ដូច្នេះ bot ឆ្លើយក្នុងរយៈពេលរហូតដល់ ១ នាទី។
