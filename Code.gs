@@ -10,7 +10,7 @@ const COLS = ['id','k','title','date','end','time','place','map','org','dress','
   'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files'];
 // remind1d/sent1d/remind6/sent6/done លែងប្រើហើយ (ជំនួសដោយសារសរុប ១៨:០០ និង att) តែទុកជួរ កុំឱ្យខូចលំដាប់
 const FMT = 'A:AD';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
-const ATT = { yes: '✅ ចូលរួម', no: '❌ មិនចូលរួម', '': '⏳ មិនទាន់សម្រេចចិត្ត' };
+const ATT = { yes: '✅ ចូលរួម', no: '❌ មិនចូលរួម', '': '⏳ រង់ចាំការសម្រេច' };
 const att_ = v => (v === 'yes' || v === 'no') ? v : '';
 const MAX_FILE = 5 * 1024 * 1024;
 const TEXT_FIELDS = ['k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note'];
