@@ -5,7 +5,7 @@
 ## រចនាសម្ព័ន្ធឯកសារ
 - `index.html` — ផ្នែកមុខ (PWA ឯកសារតែមួយ HTML/CSS/JS, ភាសាខ្មែរ ប្តូរជា English បាន) ដាក់លើ Firebase Hosting
 - `Code.gs` — backend Google Apps Script (Web App) ភ្ជាប់ Google Sheets
-- `USER_GUIDE.md` — សៀវភៅណែនាំប្រើប្រាស់ (មុខងារ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការក្នុងឯកសារតែមួយ ផ្នែកតែម្ចាស់សម្គាល់ «(ម្ចាស់)»); ច្បាប់ដើមជា Claude Docs៖ https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN — **ពេលប្តូរមុខងារ ឬអត្ថបទ UI ត្រូវកែ `USER_GUIDE.md` (និង Claude Docs) ផង**
+- `USER_GUIDE.md` — សៀវភៅណែនាំប្រើប្រាស់ (មុខងារ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការក្នុងឯកសារតែមួយ ផ្នែកតែម្ចាស់សម្គាល់ «(ម្ចាស់)»); ច្បាប់ដើមជា Claude Docs៖ https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN — **ពេលប្តូរមុខងារ ឬអត្ថបទ UI ត្រូវកែ `USER_GUIDE.md` (និង Claude Docs) ផង**; រូបអេក្រង់ក្នុង `docs/img/` (ទូរសព្ទ ៣៩០px ×2 បង្រួម ៦០០px, ទិន្នន័យគំរូប្រឌិតតែប៉ុណ្ណោះ, ថតដោយ Chrome headless; `docs/**` មិន deploy ទៅ Firebase); PDF `docs/USER_GUIDE.pdf` បង្កើតដោយ `./scripts/guide-pdf.sh` — **ពេលកែ USER_GUIDE.md ត្រូវរត់វាម្តងទៀត**
 - `INSTALL.md` — សៀវភៅជំនួយស្មារតីដំឡើងលម្អិតគ្រប់ជំហាន (Sheet, Apps Script, Telegram, Firebase, ទូរសព្ទ, ដោះស្រាយបញ្ហា); ពេលប្តូរជំហានដំឡើង ត្រូវកែទីនេះផង
 - `.clasp.json`, `.claspignore`, `appsscript.json`, `scripts/deploy-gs.sh` — deploy `Code.gs` ដោយ clasp (push តែ `Code.gs`+`appsscript.json`, `clasp deploy -i <ID ពីតំណ /exec>` = New version)
 - `telegram/` — រូប profile Telegram (`group.png` group «កម្មវិធីប្រចាំថ្ងៃ», `bot.png` @kalvipheak_bot; ៦៤០×៦៤០ ក្នុងរង្វង់កាត់) និង `.svg` ដើម (render ដោយ Chrome headless)
@@ -49,6 +49,7 @@
 36. ~~ជូនដំណឹង «មុន ៣០ នាទី» → «មុន ១ ម៉ោង» (ឈ្មោះជួរ `remind30`/`sent30` នៅដដែល)~~ ✅
 37. ~~ម៉ោងជាន់គ្នា៖ (ក) បញ្ជីកម្មវិធីលើថ្ងៃដែលជ្រើសក្នុងទម្រង់ ដាក់ក្រុមតាមពេល (គ) ស្លាកលើកាត; កម្រិត ២៖ ⚠️ ជាន់ម៉ោង (< ៦០ នាទី) និង ℹ️ ពេលដដែល (ព្រឹក/រសៀល/ល្ងាច)~~ ✅ — ជម្រើសបន្ទាប់ (មិនទាន់ធ្វើ)៖ (ខ) វាល «ដល់ម៉ោង» ដើម្បីពិនិត្យតាមចន្លោះម៉ោងពិត
 38. ~~សៀវភៅណែនាំប្រើប្រាស់ (`USER_GUIDE.md` + Claude Docs)~~ ✅ (៥ ធ្នូ ២០២៦; ម្ចាស់ និងជំនួយការរួមគ្នា)
+39. ~~រូបអេក្រង់ណែនាំក្នុង `USER_GUIDE.md` (`docs/img/`, ១១ រូប)~~ ✅ (Claude Docs គ្មានរូប) + PDF `docs/USER_GUIDE.pdf`
 
 ## វាលទិន្នន័យ (លំដាប់បង្ហាញ)
 កម្មវត្ថុ (`title`, ប្រអប់ពង្រីកបាន ច្រើនបន្ទាត់), ប្រភេទ (`k`: `meet` ប្រជុំ / `event` កម្មវិធី), ថ្ងៃ (`date`), ម៉ោង (`time`), ដល់ថ្ងៃ (`end`, សម្រាប់ច្រើនថ្ងៃ), ក្រោមអធិបតីភាព (`org`), ទីកន្លែងប្រារព្ធពិធី (`place`), តំណផែនទី (`map`), សម្លៀកបំពាក់ (`dress`), អ្នកចូលរួម (`people`), របៀបវារៈ (`agenda`), លេខទំនាក់ទំនងក្រុមការងារ (`team`), តំណ Zoom/Meet (`link`), កំណត់ចំណាំ (`note`), សម្ងាត់ (`secret`), ស្ថានភាពចូលរួម (`att`), លិខិតអញ្ជើញ (`files`, JSON `[{id,name,url}]`), ជូនដំណឹងមុន ១ ម៉ោង (`remind30`)។ ជួរបន្ថែម៖ `deletedAt` (ថ្ងៃលុប សម្រាប់សម្អាត ១ ឆ្នាំ)
