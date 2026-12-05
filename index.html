@@ -65,7 +65,7 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .files li button{border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:8px;padding:2px 10px;font:inherit;cursor:pointer}
 .filebtn{display:inline-block;margin-top:4px;border:1px dashed var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.t{font-weight:700;font-size:1.06rem;line-height:1.45;margin:8px 0 0}
+.t{font-weight:700;font-size:1.06rem;line-height:1.45;margin:8px 0 0;white-space:pre-line}
 .time{font-weight:700;white-space:nowrap;color:var(--c)}
 .meta{color:var(--mute);font-size:.85rem;margin:2px 0 0}
 .note{font-size:.9rem;margin:6px 0 0}
@@ -161,7 +161,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-k="event">កម្មវិធី</button>
       <button data-k="yes" id="attOnly" hidden>✅ បានចូលរួម</button>
     </div>
-    <input class="search" id="q" type="search" placeholder="🔍 ស្វែងរក ឈ្មោះ ទីកន្លែង អធិបតី អ្នកចូលរួម..." aria-label="ស្វែងរក">
+    <input class="search" id="q" type="search" placeholder="🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម..." aria-label="ស្វែងរក">
     <div id="list"></div>
   </section>
 </main>
@@ -200,8 +200,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button type="button" data-k="meet" aria-pressed="true">ប្រជុំ</button>
       <button type="button" data-k="event" aria-pressed="false">កម្មវិធី</button>
     </div>
-    <label for="fTitle">ឈ្មោះ</label>
-    <input id="fTitle" placeholder="ឧ. ប្រជុំគណៈកម្មការ">
+    <label for="fTitle">កម្មវត្ថុ</label>
+    <textarea id="fTitle" rows="2" placeholder="ឧ. ប្រជុំគណៈកម្មការ"></textarea>
     <label for="fDate">ថ្ងៃ</label>
     <input id="fDate" type="date">
     <label for="fEnd">ដល់ថ្ងៃ (បើប្រជុំលើសពី ១ ថ្ងៃ)</label>
@@ -209,7 +209,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <label for="fTime">ម៉ោង</label>
     <input id="fTime" type="time">
     <label for="fOrg">ក្រោមអធិបតីភាព</label><input id="fOrg" list="dlOrg" placeholder="ឧ. ឯកឧត្តម ...">
-    <label for="fPlace">ទីកន្លែង</label>
+    <label for="fPlace">ទីកន្លែងប្រារព្ធពិធី</label>
     <input id="fPlace" list="dlPlace" placeholder="ឧ. បន្ទប់ប្រជុំ ក">
     <label for="fMap">តំណទីតាំង (Google Maps)</label>
     <input id="fMap" type="url" placeholder="https://maps.app.goo.gl/...">
@@ -273,7 +273,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
   nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
-  self:"មិនអាចលុបគណនីខ្លួនឯងបានទេ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលឈ្មោះ និងថ្ងៃ",
+  self:"មិនអាចលុបគណនីខ្លួនឯងបានទេ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលកម្មវត្ថុ និងថ្ងៃ",
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
@@ -304,7 +304,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ":"Refresh data","ប្រជុំនឹងមកដល់":"Upcoming meetings","កម្មវិធីនឹងមកដល់":"Upcoming events",
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
   "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended",
-  "🔍 ស្វែងរក ឈ្មោះ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search title, place, chair, participants...","ស្វែងរក":"Search",
+  "🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search subject, venue, chair, participants...","កម្មវត្ថុ":"Subject","ទីកន្លែងប្រារព្ធពិធី":"Venue","ស្វែងរក":"Search",
   "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","ធុងសំរាម":"Trash","គណនី":"Account",
   "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
   "ចាកចេញ":"Sign out","បិទ":"Close","ម្ចាស់":"Owner","ជំនួយការ":"Assistant","អ្នក":"you",
@@ -332,7 +332,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ១ ឆ្នាំ)។":"Trash is empty. Deleted items come here and can be restored (removed permanently after 1 year).",
   "បានលុប":"Deleted","បានរក្សាទុក":"Saved","បានស្តារវិញ":"Restored","ទិន្នន័យថ្មីបំផុត":"Data is up to date",
   "បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"Moved to trash (can be restored)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
-  "សូមបញ្ចូលឈ្មោះកម្មវិធី":"Please enter a title","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
+  "សូមបញ្ចូលកម្មវត្ថុ":"Please enter a subject","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
   "«មុន ៣០ នាទី» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន":"“30 minutes before” needs a time to remind",
   "រក្សាទុក ទោះម៉ោងជាន់គ្នា":"Save despite the time clash","⚠️ ម៉ោងជាន់គ្នាជាមួយ៖":"⚠️ Time clash with:","⛔ រវល់":"⛔ Busy",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
@@ -345,7 +345,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ឈ្មោះអ្នកប្រើនេះមានរួចហើយ":"This username is already taken","សូមដាក់ពាក្យសម្ងាត់":"Please set a password",
   "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ":"Password must be at least 6 characters","ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់":"There must be at least one owner",
   "មិនអាចលុបគណនីខ្លួនឯងបានទេ":"You can't delete your own account","អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ":"You don't have permission to do this",
-  "សូមបញ្ចូលឈ្មោះ និងថ្ងៃ":"Please enter a title and date","រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)":"Item not found (it may have been deleted)",
+  "សូមបញ្ចូលកម្មវត្ថុ និងថ្ងៃ":"Please enter a subject and date","រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)":"Item not found (it may have been deleted)",
   "មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត":"Can't reach the server. Please check your internet","មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)":"API link not set (API variable in index.html)",
   "ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ":"End date can't be before the start date","ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)":"Wrong file type (photos or PDF only)",
   "ឯកសារធំពេក (មិនលើស ៥ MB)":"File too large (max 5 MB)","មិនស្គាល់":"unknown"};
@@ -636,7 +636,7 @@ $("#seg").onclick=function(e){if(e.target.dataset.k)setKind(e.target.dataset.k)}
 $("#save").onclick=function(){
   var b=this;if(b.disabled)return;
   var title=$("#fTitle").value.trim();
-  if(!title){toast("សូមបញ្ចូលឈ្មោះកម្មវិធី");$("#fTitle").focus();return}
+  if(!title){toast("សូមបញ្ចូលកម្មវត្ថុ");$("#fTitle").focus();return}
   if(!$("#fDate").value){toast("សូមជ្រើសរើសថ្ងៃ");return}
   if($("#fEnd").value&&$("#fEnd").value<$("#fDate").value){toast(ERR.badEnd);$("#fEnd").focus();return}
   if(uploading){toast("សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន");return}

@@ -301,24 +301,24 @@ function doPost(e) {
 }
 
 /* ───────── សារ Telegram ───────── */
-function body_(o) {
+function body_(o, seq) {                                // seq = លេខរៀង «ទី១/២» (ដាក់ចុងបន្ទាត់ទីមួយ)
+  const tail = seq ? ' ' + seq : '';
   const L = [];
   const date = '📅 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '');
   if (o.secret === 'Y') {                               // សម្ងាត់: បង្ហាញតែថ្ងៃ ម៉ោង រវល់
-    L.push(date);
+    L.push(date + tail);
     if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
     L.push('⛔ រវល់');
     return L.join('\n');
   }
-  L.push(o.k === 'meet' ? '📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ' : '📢 សេចក្តីជូនដំណឹងកម្មវិធី');
+  L.push((o.k === 'meet' ? '📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ' : '📢 សេចក្តីជូនដំណឹងកម្មវិធី') + tail);
   L.push('📝 ' + o.title, date);
   if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
   if (o.org) L.push('🎙 ក្រោមអធិបតីភាព៖ ' + o.org);
-  if (o.place) L.push('📍 ' + o.place);
+  if (o.place) L.push('📍 ទីកន្លែងប្រារព្ធពិធី៖ ' + o.place);
   if (o.map) L.push('🗺 ' + o.map);
   if (o.dress) L.push('👔 សម្លៀកបំពាក់៖ ' + o.dress);
   if (o.people) L.push('👥 អ្នកចូលរួម៖ ' + o.people);
-  if (o.agenda) L.push('📋 របៀបវារៈ៖\n' + o.agenda);
   if (o.team) L.push('☎️ ទំនាក់ទំនង៖ ' + kh_(o.team));
   if (o.link) L.push('🔗 ' + o.link);
   if (o.note) L.push('💬 ' + o.note);
@@ -342,7 +342,7 @@ function changeMsg_(a, b) {
   const L = [];
   if (dt(a) !== dt(b)) L.push('📅 ' + dt(a) + ' → ' + dt(b));
   if (a.time !== b.time) L.push('⏰ ' + tm(a.time) + ' → ' + tm(b.time));
-  if (b.secret !== 'Y' && a.secret !== 'Y' && a.place !== b.place) L.push('📍 ' + (a.place || 'គ្មាន') + ' → ' + (b.place || 'គ្មាន'));
+  if (b.secret !== 'Y' && a.secret !== 'Y' && a.place !== b.place) L.push('📍 ទីកន្លែងប្រារព្ធពិធី៖ ' + (a.place || 'គ្មាន') + ' → ' + (b.place || 'គ្មាន'));
   if (!L.length) return '';
   if (b.secret === 'Y') return '✏️ ប្តូរកាលវិភាគ (⛔ រវល់)\n' + L.join('\n');
   return '✏️ ប្តូរកាលវិភាគ\n📝 ' + b.title + (b.time && a.time === b.time ? '\n⏰ ម៉ោង ' + kh_(b.time) : '') + '\n' + L.join('\n');
@@ -358,7 +358,7 @@ function blocks_(from, to, head, empty) {
   Object.keys(byDay).sort().forEach(d => {
     const a = byDay[d], n = a.length;
     out.push('━━━━━━━━━━━━━━\n📆 ' + fd_(d) + ' (' + kh_(n) + ' កម្មវិធី)\n━━━━━━━━━━━━━━');
-    a.forEach((o, i) => out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + kh_(i + 1) + '/' + kh_(n) + ' ' + body_(o)));
+    a.forEach((o, i) => out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + body_(o, 'ទី' + kh_(i + 1) + '/' + kh_(n))));
   });
   return out;
 }
