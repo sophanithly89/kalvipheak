@@ -284,4 +284,33 @@ t('bot health: triggers, stale runs, send failures, owner DM, reset on success',
   assert.equal(own({ action: 'list' }).health, undefined);
   delete props.OWNER_CHAT_ID;
 }, 'function health_');
+t('holidays: owner save/validate, list for all, parse paste + OCR scan, telegram header & 18:00 note', () => {
+  const H = add(today, 20), H2 = add(H, 2);
+  assert.equal(ast({ action: 'holSave', items: [] }).error, 'forbidden');
+  assert.equal(own({ action: 'holSave', items: [{ date: H, name: '' }] }).error, 'badHol');
+  assert.equal(own({ action: 'holSave', items: [{ date: H, end: add(H, -1), name: 'X' }] }).error, 'badHol');
+  const r = own({ action: 'holSave', items: [{ date: H, end: H2, name: 'ពិធីបុណ្យគំរូ' }, { date: add(today, 300), end: add(today, 300), name: 'ទិវាគំរូ' }, { date: H, end: H2, name: 'ពិធីបុណ្យគំរូ' }] });
+  assert.ok(r.ok); assert.equal(r.holidays.length, 2, 'dedupe'); assert.equal(r.holidays[1].end, '', 'end==date cleared');
+  assert.deepEqual(ast({ action: 'list' }).holidays, r.holidays);
+  assert.ok(own({ action: 'log' }).items.some(x => x.act === 'ថ្ងៃឈប់សម្រាក'));
+  // ស្រង់ពីអត្ថបទ (ប្រកាសប្រឌិត)
+  const P = own({ action: 'holParse', text: 'ប្រកាសលេខ ១២៣ ស្តីពីថ្ងៃឈប់សម្រាក ឆ្នាំ២០២៧\n១. ថ្ងៃសុក្រ ទី១ ខែមករា ៖ ទិវាចូលឆ្នាំសកល\n២. ថ្ងៃទី១៤ ១៥ និង ១៦ ខែមេសា ពិធីបុណ្យចូលឆ្នាំខ្មែរ\nព្រះរាជពិធីច្រត់ព្រះនង្គ័ល\nថ្ងៃទី២៥ ខែឧសភា\n14/10/2027-16/10/2027 ពិធីបុណ្យភ្ជុំបិណ្ឌ\nពីថ្ងៃទី២ ដល់ថ្ងៃទី៤ ខែវិច្ឆិកា ពិធីបុណ្យអុំទូក\nរាជធានីភ្នំពេញ ថ្ងៃទី១០ ខែធ្នូ ឆ្នាំ២០២៦' }).items;
+  assert.deepEqual(P, [
+    { date: '2027-01-01', end: '', name: 'ទិវាចូលឆ្នាំសកល' },
+    { date: '2027-04-14', end: '2027-04-16', name: 'ពិធីបុណ្យចូលឆ្នាំខ្មែរ' },
+    { date: '2027-05-25', end: '', name: 'ព្រះរាជពិធីច្រត់ព្រះនង្គ័ល' },
+    { date: '2027-10-14', end: '2027-10-16', name: 'ពិធីបុណ្យភ្ជុំបិណ្ឌ' },
+    { date: '2027-11-02', end: '2027-11-04', name: 'ពិធីបុណ្យអុំទូក' }]);
+  E.ctx._ocrText = 'ថ្ងៃទី៧ ខែមករា ឆ្នាំ២០២៧ ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍'; E.ctx._ocrTrashed = false;
+  const s = own({ action: 'holScan', name: 'p.jpg', mime: 'image/jpeg', data: Buffer.from('jpg').toString('base64') });
+  assert.ok(s.ok); assert.deepEqual(s.items, [{ date: '2027-01-07', end: '', name: 'ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍' }]);
+  assert.ok(!Object.values(gs.rows_()).some(o => /p\.jpg/.test(o.files || '')));
+  assert.equal(ast({ action: 'holScan', name: 'p.jpg', mime: 'image/jpeg', data: 'AA==' }).error, 'forbidden');
+  // Telegram៖ ក្បាលថ្ងៃ និងសារគ្មានកម្មវិធី
+  own({ action: 'save', item: { title: 'HOLEV', date: add(H, 1), time: '09:00' } });
+  const bl = gs.blocks_(H, H2, 'h').join('\n'); assert.match(bl, /📆 [^\n]+\n🎉 ពិធីបុណ្យគំរូ \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)/);
+  assert.match(gs.blocks_(H, H, 'h', '🗓 ថ្ងៃស្អែកគ្មានកម្មវិធី')[0], /^🗓 ថ្ងៃស្អែកគ្មានកម្មវិធី · 🎉 ពិធីបុណ្យគំរូ \(ថ្ងៃទី១ នៃ ៣ ថ្ងៃ\)$/);
+  assert.match(gs.blocks_(add(today, 299), add(today, 301), 'h')[0], /🎉 .+៖ ទិវាគំរូ/);
+  own({ action: 'holSave', items: [] }); assert.deepEqual(own({ action: 'list' }).holidays, []);
+}, 'function parseHolidays_');
 console.log('ALL', ok, 'passed');
