@@ -104,7 +104,8 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .menu>button{display:block;width:100%;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0 4px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .scrim.open{display:flex}
-.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto}
+body.lock{position:fixed;left:0;right:0;overflow:hidden}   /* ទម្រង់/សន្លឹកបើក៖ ចាក់សោផ្ទៃខាងក្រោយ កុំឱ្យរំកិលតាម (iOS) */
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet h2{margin:0 0 12px;font-size:1.2rem}
 label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 3px}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
@@ -486,6 +487,12 @@ function loadUsers(){
 }
 /* ម៉ឺនុយគណនី */
 function openMenu(){$("#mScrim").classList.add("open")}
+/* ពេលមានសន្លឹក (.scrim.open) បើក ចាក់សោ body (position:fixed រក្សាទីតាំងរំកិល) ហើយដោះវិញពេលបិទអស់ */
+(function(){var y=0,on=false,b=document.body;
+  function sync(){var open=!!document.querySelector(".scrim.open");if(open===on)return;on=open;
+    if(open){y=window.scrollY;b.style.top=-y+"px";b.classList.add("lock")}
+    else{b.classList.remove("lock");b.style.top="";window.scrollTo(0,y)}}
+  var mo=new MutationObserver(sync);[].forEach.call(document.querySelectorAll(".scrim"),function(s){mo.observe(s,{attributes:true,attributeFilter:["class"]})})})();
 $("#acct").onclick=openMenu;
 /* រូបរាង៖ តាមប្រព័ន្ធ / ស្រាល / ងងឹត (ចងចាំក្នុង schedule.theme) */
 function setTheme(t){var r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else{delete r.dataset.theme;t="auto"}
