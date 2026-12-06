@@ -15,9 +15,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await send('Page.navigate', { url: 'file://' + inp }); await sleep(2500);
   const f = await send('Runtime.evaluate', { expression: 'document.fonts.ready.then(()=>[...document.fonts].filter(x=>x.status=="loaded").map(x=>x.family+" "+x.weight).join(","))', awaitPromise: true, returnByValue: true });
   console.log('fonts:', f.result.result.value);
-  const r = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true,
+  // ReturnAsStream៖ អាន PDF ជាដុំៗ (សារ CDP ធំពេក អាចគាំង)
+  const r = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, transferMode: 'ReturnAsStream',
     headerTemplate: '<span></span>',
     footerTemplate: '<div style="width:100%;font-size:8px;color:#8a97a8;text-align:center;font-family:sans-serif"><span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
-  fs.writeFileSync(out, Buffer.from(r.result.data, 'base64')); console.log('saved', out);
+  const parts = [];
+  for (;;) {
+    const c = (await send('IO.read', { handle: r.result.stream, size: 1 << 20 })).result;
+    parts.push(Buffer.from(c.data, c.base64Encoded ? 'base64' : 'binary'));
+    if (c.eof) break;
+  }
+  await send('IO.close', { handle: r.result.stream });
+  fs.writeFileSync(out, Buffer.concat(parts)); console.log('saved', out);
   ws.close(); chrome.kill(); process.exit(0);
 })().catch(e => { console.error(e); chrome.kill(); process.exit(1); });
