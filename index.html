@@ -580,13 +580,13 @@ function render(){
   var v,h="",last="";
   var kOk=function(i){return kf==="all"||(kf==="yes"||kf==="rep"?i.att===kf:i.k===kf)};
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
-    v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1})}
+    v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){return{i:i,k:i.date}})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
     /* កម្មវិធីច្រើនថ្ងៃដែលចាប់ផ្តើមមុនរយៈពេល → ដាក់នៅថ្ងៃដំបូងនៃរយៈពេល (ឧ. «ថ្ងៃនេះ» ជាមួយស្លាក «ថ្ងៃទី ២/២») */
     var r=rangeOf(range),k0=function(i){return i.date<r[0]?r[0]:i.date};
     v=items.filter(function(i){return (i.end||i.date)>=r[0]&&i.date<=r[1]&&kOk(i)&&match(i)}).map(function(i){return{i:i,k:k0(i)}})
       .sort(function(a,b){var x=a.k+(a.i.time||"99:99"),y=b.k+(b.i.time||"99:99");return x<y?-1:x>y?1:0})}
-  v.forEach(function(x){var i=x.i||x,k=x.k||i.date;
+  v.forEach(function(x){var i=x.i,k=x.k;
     if(k!==last){last=k;h+='<div class="day">'+(k===td?"ថ្ងៃនេះ · ":k===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(k))+'</div>'}
     h+=card(i,x.k)});
   if(!h)h='<div class="empty">'+(q?"រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «"+esc(q)+"» ទេ។":
