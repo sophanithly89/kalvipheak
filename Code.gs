@@ -210,6 +210,7 @@ function api_(b) {
     const r = { ok: true, role: u.role, name: u.name, username: u.username,
                 items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
     // ជំនួយការ៖ ឃើញតែ ថ្ងៃ/ម៉ោង របស់កម្មវិធីសម្ងាត់ (សម្រាប់ព្រមានម៉ោងជាន់គ្នា) គ្មានឈ្មោះ ឬព័ត៌មានផ្សេង
+    if (owner) { const h = health_(); if (h.length) r.health = h; }
     if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y' && !free_(o)).map(o => ({ date: o.date, end: o.end, time: o.time, endTime: o.endTime }));
     return r;
   }
@@ -590,8 +591,30 @@ function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោ
 function send_(text) {
   const r = tgApi_('sendMessage', { chat_id: String(P.getProperty('CHAT_ID')).trim(), text: text,
                                      disable_web_page_preview: true, protect_content: true });   // បិទ forward/ចម្លង
-  if (!r.ok) Logger.log('sendMessage បរាជ័យ: ' + JSON.stringify(r));
+  if (!r.ok) {
+    Logger.log('sendMessage បរាជ័យ: ' + JSON.stringify(r));
+    const n = Number(P.getProperty('TG_FAILS') || 0) + 1;
+    P.setProperties({ TG_FAILS: String(n), TG_ERR: String(r.description || r.error_code || 'error').slice(0, 200) });
+    const owner = String(P.getProperty('OWNER_CHAT_ID') || '').trim();   // មិនបង្ខំ៖ សារឯកជនទៅម្ចាស់ ពេលបរាជ័យ ៣ ដងជាប់គ្នា
+    if (n === 3 && owner) tgApi_('sendMessage', { chat_id: owner, text: '⚠️ កាលវិភាគ៖ ផ្ញើសារទៅ group មិនបាន ៣ ដងជាប់គ្នា\n' + P.getProperty('TG_ERR') +
+      '\nពិនិត្យថា bot នៅក្នុង group ហើយរត់ testTelegram ក្នុង Apps Script' });
+  } else if (P.getProperty('TG_FAILS') && P.getProperty('TG_FAILS') !== '0') P.setProperty('TG_FAILS', '0');
   return r;
+}
+/* សុខភាព bot (បង្ហាញជាផ្ទាំងព្រមានដល់ម្ចាស់ក្នុង app)៖ trigger បាត់, ការរំលឹក/ការអានសារឈប់រត់, ផ្ញើសារបរាជ័យជាប់គ្នា */
+function health_() {
+  const w = [], now = Date.now(), at = k => Number(P.getProperty(k) || 0),
+        hm = ms => kh_(Utilities.formatDate(new Date(ms), TZ, 'yyyy-MM-dd HH:mm').slice(5).replace('-', '/'));
+  try {
+    const c = CacheService.getScriptCache();                 // ពិនិត្យ trigger ម្តងក្នុង ១០ នាទី (កុំឱ្យ list យឺត)
+    let h = c.get('TRIGGERS');
+    if (h === null) { h = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()).join(','); c.put('TRIGGERS', h, 600); }
+    ['checkReminders', 'pollTelegram'].forEach(f => { if (h.split(',').indexOf(f) < 0) w.push('trigger «' + f + '» បាត់ — បើក Apps Script ហើយរត់ installTrigger ម្តងទៀត'); });
+  } catch (x) { Logger.log('health: ' + x); }
+  if (at('LAST_CHECK') && now - at('LAST_CHECK') > 30 * 6e4) w.push('ការរំលឹក (checkReminders) មិនបានរត់តាំងពី ' + hm(at('LAST_CHECK')));
+  if (at('LAST_POLL') && now - at('LAST_POLL') > 15 * 6e4) w.push('bot មិនបានអានសារ Telegram តាំងពី ' + hm(at('LAST_POLL')) + ' (ពិនិត្យ BOT_TOKEN)');
+  if (at('TG_FAILS') >= 3) w.push('ផ្ញើសារទៅ group មិនបាន ' + kh_(at('TG_FAILS')) + ' ដងជាប់គ្នា (' + (P.getProperty('TG_ERR') || '') + ') — ពិនិត្យថា bot នៅក្នុង group ហើយរត់ testTelegram');
+  return w;
 }
 /* រត់ដោយដៃ ដើម្បីពិនិត្យការភ្ជាប់ Telegram (មើលលទ្ធផលក្នុង Execution log) */
 function testTelegram() {
@@ -619,6 +642,7 @@ function pollTelegram() {
     const r = tgApi_('getUpdates', { offset: Number(P.getProperty('TG_OFFSET') || 0), timeout: 0,
                                      allowed_updates: ['message', 'edited_message'] });
     if (!r.ok) { Logger.log('getUpdates បរាជ័យ: ' + JSON.stringify(r)); if (r.error_code === 409) tgApi_('deleteWebhook', {}); return; }   // 409 = webhook នៅសល់
+    P.setProperty('LAST_POLL', String(Date.now()));
     r.result.forEach(u => {
       const m = u.message || u.edited_message;
       Logger.log('សារ: chat ' + (m && m.chat.id) + ' «' + (m && m.text) + '»');
@@ -682,6 +706,7 @@ function kht_(date, time) {
   return new Date(date + 'T' + ('0' + h).slice(-2) + ':' + m + ':00+07:00');
 }
 function checkReminders() {
+  P.setProperty('LAST_CHECK', String(Date.now()));
   const now = new Date(), today = iso_(now), hour = Number(Utilities.formatDate(now, TZ, 'H'));
   // សារសរុបកម្មវិធីថ្ងៃស្អែក (០០:០០-២៤:០០) ម្តងក្នុងមួយថ្ងៃ ចាប់ពីម៉ោង ១៨:០០; កត់តែពេលផ្ញើបាន
   const tmr = add_(today, 1);
