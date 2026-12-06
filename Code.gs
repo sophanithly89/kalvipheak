@@ -7,9 +7,9 @@
 const TZ = 'Asia/Phnom_Penh';
 const P = PropertiesService.getScriptProperties();
 const COLS = ['id','k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note',
-  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files','rep'];
+  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files','rep','endTime'];
 // remind1d/sent1d/remind6/sent6/done លែងប្រើហើយ (ជំនួសដោយសារសរុប ១៨:០០ និង att) តែទុកជួរ កុំឱ្យខូចលំដាប់
-const FMT = 'A:AE';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
+const FMT = 'A:AF';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
 const ATT = { yes: '✅ ចូលរួម', rep: '👤 ចាត់តំណាង', no: '❌ មិនចូលរួម', '': '⏳ រង់ចាំការសម្រេច' };
 const att_ = v => (v === 'yes' || v === 'rep' || v === 'no') ? v : '';
 const status_ = o => att_(o.att) === 'rep' ? ATT.rep + (o.rep ? '៖ ' + o.rep : '') : ATT[att_(o.att)];   // «ចាត់តំណាង៖ ឈ្មោះ»
@@ -49,6 +49,9 @@ const today_ = () => iso_(new Date());
 function add_(ds, n) { const [y, m, d] = ds.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
 const dow_ = ds => new Date(ds + 'T00:00:00Z').getUTCDay();          // ថ្ងៃក្នុងសប្តាហ៍ពី yyyy-MM-dd (មិនពឹងលើ timezone)
 function monthEnd_(ds) { const [y, m] = ds.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
+const HM = /^\d{1,2}:\d{2}$/;
+const hm_ = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+const tm_ = o => kh_(o.time) + (o.endTime ? ' – ' + kh_(o.endTime) : '');   // «០៨:០០ – ១១:០០»
 const last_ = o => (o.end && o.end > o.date) ? o.end : o.date;     // ថ្ងៃចុងក្រោយនៃកម្មវិធី
 const nth_ = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5) + 1;   // ថ្ងៃទី N ពី a ដល់ b
 /* sent30៖ «Y» (ចាស់ = បានផ្ញើថ្ងៃចាប់ផ្តើម) ឬ «Y yyyy-MM-dd» = ថ្ងៃដែលបានផ្ញើចុងក្រោយ (មិនមែនទម្រង់ថ្ងៃសុទ្ធ កុំឱ្យ Sheets បំប្លែង) */
@@ -173,7 +176,7 @@ function api_(b) {
     const r = { ok: true, role: u.role, name: u.name, username: u.username,
                 items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
     // ជំនួយការ៖ ឃើញតែ ថ្ងៃ/ម៉ោង របស់កម្មវិធីសម្ងាត់ (សម្រាប់ព្រមានម៉ោងជាន់គ្នា) គ្មានឈ្មោះ ឬព័ត៌មានផ្សេង
-    if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y' && !free_(o)).map(o => ({ date: o.date, end: o.end, time: o.time }));
+    if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y' && !free_(o)).map(o => ({ date: o.date, end: o.end, time: o.time, endTime: o.endTime }));
     return r;
   }
 
@@ -197,6 +200,11 @@ function api_(b) {
     const o = cur || { id: String(Date.now()), createdBy: u.name };
     TEXT_FIELDS.forEach(f => o[f] = String(e[f] || '').trim());
     o.end = end;
+    // ដល់ម៉ោង (មិនបង្ខំ)៖ ត្រូវមានម៉ោងចាប់ផ្តើម ហើយក្រោយម៉ោងចាប់ផ្តើម
+    let et = String(e.endTime || '').trim();
+    if (!HM.test(o.time) || !HM.test(et)) et = '';
+    if (et && hm_(et) <= hm_(o.time)) return { ok: false, error: 'badEndTime' };
+    o.endTime = et;
     o.remind30 = e.remind30 ? 'Y' : '';
     o.secret = owner ? (e.secret ? 'Y' : '') : (cur ? cur.secret : '');
     o.att = owner ? att_(e.att) : (cur ? att_(cur.att) : '');
@@ -323,7 +331,7 @@ function body_(o, seq, dn) {                            // seq = លេខរៀ
   const date = '📅 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '');
   if (o.secret === 'Y') {                               // សម្ងាត់: បង្ហាញតែថ្ងៃ ម៉ោង រវល់
     L.push(date + tail);
-    if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
+    if (o.time) L.push('⏰ ម៉ោង ' + tm_(o));
     L.push('⛔ រវល់' + dayN_(dn));                       // គ្មានកម្មវត្ថុ → ដាក់ចុងបន្ទាត់ «រវល់»
     return L.join('\n');
   }
@@ -331,7 +339,7 @@ function body_(o, seq, dn) {                            // seq = លេខរៀ
   const t = String(o.title).split('\n');               // «(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ)» នៅចុងបន្ទាត់ទីមួយនៃកម្មវត្ថុ
   t[0] += dayN_(dn);
   L.push('📝 ' + t.join('\n'), date);
-  if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
+  if (o.time) L.push('⏰ ម៉ោង ' + tm_(o));
   if (o.org) L.push('🎙 ក្រោមអធិបតីភាព៖ ' + o.org);
   if (o.place) L.push('📍 ទីកន្លែងប្រារព្ធពិធី៖ ' + o.place);
   if (o.map) L.push('🗺 ' + o.map);
@@ -349,26 +357,26 @@ function head_(o) {
   const L = [];
   if (o.secret !== 'Y') L.push('📝 ' + o.title);
   L.push('📅 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : ''));
-  if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
+  if (o.time) L.push('⏰ ម៉ោង ' + tm_(o));
   if (o.secret === 'Y') L.push('⛔ រវល់');
   return L.join('\n');
 }
 /* សារពេលប្តូរ ថ្ងៃ/ម៉ោង/ទីកន្លែង (a = ចាស់, b = ថ្មី); ទទេ បើគ្មានអ្វីប្តូរ */
 function changeMsg_(a, b) {
   const dt = o => fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '');
-  const tm = t => t ? kh_(t) : 'គ្មានម៉ោង';
+  const tm = o => o.time ? tm_(o) : 'គ្មានម៉ោង';
   const L = [];
   if (dt(a) !== dt(b)) L.push('📅 ' + dt(a) + ' → ' + dt(b));
-  if (a.time !== b.time) L.push('⏰ ' + tm(a.time) + ' → ' + tm(b.time));
+  if (tm(a) !== tm(b)) L.push('⏰ ' + tm(a) + ' → ' + tm(b));
   if (b.secret !== 'Y' && a.secret !== 'Y' && a.place !== b.place) L.push('📍 ទីកន្លែងប្រារព្ធពិធី៖ ' + (a.place || 'គ្មាន') + ' → ' + (b.place || 'គ្មាន'));
   if (!L.length) return '';
   if (b.secret === 'Y') return '✏️ ប្តូរកាលវិភាគ (⛔ រវល់)\n' + L.join('\n');
-  return '✏️ ប្តូរកាលវិភាគ\n📝 ' + b.title + (b.time && a.time === b.time ? '\n⏰ ម៉ោង ' + kh_(b.time) : '') + '\n' + L.join('\n');
+  return '✏️ ប្តូរកាលវិភាគ\n📝 ' + b.title + (b.time && tm(a) === tm(b) ? '\n⏰ ម៉ោង ' + tm_(b) : '') + '\n' + L.join('\n');
 }
 /* កម្មវិធីច្រើនថ្ងៃ៖ ដាក់ក្រោមក្បាលគ្រប់ថ្ងៃដែលវាប្រព្រឹត្តទៅក្នុងរយៈពេល; ព័ត៌មានពេញនៅថ្ងៃទីមួយក្នុងរយៈពេល
    (ឬគ្រប់ថ្ងៃ បើសួរតែមួយថ្ងៃ) ហើយថ្ងៃបន្ទាប់ៗមួយបន្ទាត់ «🔁 បន្ត៖ …» */
 function short_(o, seq, dn) {
-  const tm = o.time ? '\n⏰ ម៉ោង ' + kh_(o.time) : '';
+  const tm = o.time ? '\n⏰ ម៉ោង ' + tm_(o) : '';
   const d = dayN_(dn);
   if (o.secret === 'Y') return '🔁 ⛔ រវល់' + d + ' ' + seq + tm;
   return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
@@ -497,7 +505,7 @@ function checkReminders() {
   const s = sheet_('Events');
   rows_().forEach(o => {
     if (o.deleted === 'Y' || !o.date || o.remind30 !== 'Y') return;
-    if (!/^\d{1,2}:\d{2}$/.test(o.time)) return;
+    if (!HM.test(o.time)) return;
     const done = sentDay_(o), N = nth_(o.date, last_(o));
     [today, tmr].forEach(d => {
       if (d < o.date || d > last_(o) || (done && done >= d)) return;

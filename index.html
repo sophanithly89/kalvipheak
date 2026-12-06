@@ -107,6 +107,7 @@ textarea{min-height:64px;resize:vertical}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}.tpair>span{padding-bottom:12px;color:var(--mute)}.tpair input{width:100%}
 .seg button{padding:10px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .seg button[aria-pressed="true"][data-k="meet"]{border-color:var(--meet);color:var(--meet);font-weight:700}
 .seg button[aria-pressed="true"][data-k="event"]{border-color:var(--event);color:var(--event);font-weight:700}
@@ -217,8 +218,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <input id="fDate" type="date">
     <label for="fEnd">ដល់ថ្ងៃ (បើប្រជុំលើសពី ១ ថ្ងៃ)</label>
     <input id="fEnd" type="date">
-    <label for="fTime">ម៉ោង</label>
-    <input id="fTime" type="time">
+    <div class="tpair">
+      <div><label for="fTime">ម៉ោង</label><input id="fTime" type="time"></div>
+      <span aria-hidden="true">–</span>
+      <div><label for="fEndTime">ដល់ម៉ោង</label><input id="fEndTime" type="time"></div>
+    </div>
     <div class="dayinfo" id="fDay" aria-live="polite" hidden></div>
     <label for="fOrg">ក្រោមអធិបតីភាព</label><input id="fOrg" list="dlOrg" placeholder="ឧ. ឯកឧត្តម ...">
     <label for="fPlace">ទីកន្លែងប្រារព្ធពិធី</label>
@@ -279,7 +283,7 @@ var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIx
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
 var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
-var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","rep","files"];
+var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
 var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
@@ -287,7 +291,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្
   nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
   self:"មិនអាចលុបគណនីខ្លួនឯងបានទេ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលកម្មវត្ថុ និងថ្ងៃ",
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
-  noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",
+  noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
 var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],trash=null,view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0;
@@ -336,7 +340,8 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "មិនទាន់មានឈ្មោះអ្នកប្រើ":"no username yet","⚠️ គ្មានពាក្យសម្ងាត់":"⚠️ no password",
   "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ រង់ចាំការសម្រេច":"⏳ Pending","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
   "រង់ចាំការសម្រេច":"Pending","ចាត់តំណាង":"Delegated","👤 ចាត់តំណាង":"👤 Delegated","👤 តំណាង៖":"👤 Representative:",
-  "ឈ្មោះអ្នកតំណាង":"Representative's name","សូមបញ្ចូលឈ្មោះអ្នកតំណាង":"Please enter the representative's name","ចាត់តំណាងឱ្យអ្នកណា?":"Who will represent?","🔔 មុន ១ ម៉ោង":"🔔 1 hour before",
+  "ឈ្មោះអ្នកតំណាង":"Representative's name","ដល់ម៉ោង":"Until","ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម":"End time must be after the start time",
+  "សូមបញ្ចូលម៉ោងចាប់ផ្តើមសិន":"Please enter the start time first","សូមបញ្ចូលឈ្មោះអ្នកតំណាង":"Please enter the representative's name","ចាត់តំណាងឱ្យអ្នកណា?":"Who will represent?","🔔 មុន ១ ម៉ោង":"🔔 1 hour before",
   "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
@@ -549,7 +554,7 @@ function card(i,key){var id=esc(i.id);
   return '<article class="item '+(ev?"event":"meet")+'"><div class="row"><span><span class="kind">'+(ev?"កម្មវិធី":"ប្រជុំ")+(n?" · "+kh(n)+" ថ្ងៃ":"")+'</span>'+
     (dn?'<span class="dayn">'+"ថ្ងៃទី "+kh(dn)+"/"+kh(n)+'</span>':"")+
     (cl?'<span class="clashb">⚠️ ជាន់ម៉ោង</span>':nr?'<span class="clashb soft">ℹ️ '+per(i.time)+'ដដែល</span>':"")+'</span>'+
-    '<span class="time">'+kh(esc(i.time||""))+'</span></div><h3 class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</h3>'+
+    '<span class="time">'+esc(tspan(i))+'</span></div><h3 class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</h3>'+
     (i.place?'<p class="meta">'+esc(i.place)+'</p>':"")+
     info(i)+(i.note?'<p class="note">'+esc(i.note)+'</p>':"")+attHtml(i)+byLine(i)+
     '<div class="acts"><button data-a="copy" data-id="'+id+'">ចម្លង</button>'+
@@ -621,7 +626,7 @@ function renderFiles(){
 function openSheet(i,copy){
   editId=i&&!copy?i.id:null;$("#sheetTitle").textContent=copy?"ចម្លងកម្មវិធី (ជ្រើសថ្ងៃថ្មី)":i?"កែកម្មវិធី":"បន្ថែមកម្មវិធី";
   setKind(i?i.k:"meet");
-  $("#fTitle").value=i?i.title:"";$("#fDate").value=i&&!copy?i.date:td;$("#fTime").value=i&&i.time||"";$("#fEnd").value=i&&!copy&&i.end||"";
+  $("#fTitle").value=i?i.title:"";$("#fDate").value=i&&!copy?i.date:td;$("#fTime").value=i&&i.time||"";$("#fEndTime").value=i&&i.endTime||"";$("#fEnd").value=i&&!copy&&i.end||"";
   $("#fEnd").min=$("#fDate").value;
   $("#fPlace").value=i&&i.place||"";$("#fNote").value=i&&i.note||"";
   $("#fOrg").value=i&&i.org||"";$("#fLink").value=i&&i.link||"";$("#fPeople").value=i&&i.people||"";$("#fAgenda").value=i&&i.agenda||"";
@@ -661,16 +666,20 @@ $("#fFile").onchange=function(){var fs=[].slice.call(this.files);this.value="";u
 function mins(t){var a=String(t).split(":");return +a[0]*60+ +a[1]}
 function per(t){if(!t)return "គ្មានម៉ោង";var m=mins(t);return m<720?"ពេលព្រឹក":m<1020?"ពេលរសៀល":"ពេលល្ងាច"}
 function others(o){var oe=o.end||o.date;
-  return items.filter(function(i){return String(i.id)!==String(o.id||"")}).concat(busyL.map(function(b){return{date:b.date,end:b.end,time:b.time,busy:1}}))
+  return items.filter(function(i){return String(i.id)!==String(o.id||"")}).concat(busyL.map(function(b){return{date:b.date,end:b.end,time:b.time,endTime:b.endTime||"",busy:1}}))
     .filter(function(i){return i.date<=oe&&o.date<=(i.end||i.date)})}
 /* ចាត់តំណាង ឬមិនចូលរួម = ម្ចាស់ទំនេរ → មិនរាប់ម៉ោងជាន់ (នៅបង្ហាញក្នុងបញ្ជីថ្ងៃ ជាមួយស្លាក) */
 function free(i){return i.att==="rep"||i.att==="no"}
-function clash(o){if(!o.time||free(o))return[];return others(o).filter(function(i){return i.time&&!free(i)&&Math.abs(mins(i.time)-mins(o.time))<60})}
-function near(o){if(!o.time||free(o))return[];return others(o).filter(function(i){return i.time&&!free(i)&&per(i.time)===per(o.time)&&Math.abs(mins(i.time)-mins(o.time))>=60})}
+/* ចន្លោះម៉ោង៖ ពី time ដល់ endTime (គ្មាន endTime = សន្មត ៦០ នាទី); ជាន់ = ចន្លោះគ្របគ្នា */
+function span(i){var s=mins(i.time);return[s,i.endTime&&mins(i.endTime)>s?mins(i.endTime):s+60]}
+function over(a,b){var x=span(a),y=span(b);return x[0]<y[1]&&y[0]<x[1]}
+function tspan(i){return kh(i.time||"")+(i.time&&i.endTime?"–"+kh(i.endTime):"")}
+function clash(o){if(!o.time||free(o))return[];return others(o).filter(function(i){return i.time&&!free(i)&&over(i,o)})}
+function near(o){if(!o.time||free(o))return[];return others(o).filter(function(i){return i.time&&!free(i)&&per(i.time)===per(o.time)&&!over(i,o)})}
 function okey(i){return i.busy?"b|"+i.date+"|"+i.time:String(i.id)}
 /* បង្ហាញកម្មវិធីដែលមានរួចលើថ្ងៃដែលជ្រើស ដាក់ជាក្រុម ព្រឹក/រសៀល/ល្ងាច (ពេលបំពេញទម្រង់) */
 function dayInfo(){var d=$("#fDate").value,box=$("#fDay");if(!d){box.hidden=true;return}
-  var e=$("#fEnd").value&&$("#fEnd").value>d?$("#fEnd").value:d,o={id:editId||"",date:d,end:e===d?"":e,time:$("#fTime").value};
+  var e=$("#fEnd").value&&$("#fEnd").value>d?$("#fEnd").value:d,o={id:editId||"",date:d,end:e===d?"":e,time:$("#fTime").value,endTime:$("#fEndTime").value,att:isOwner()?formAtt:""};
   var x={},y={};clash(o).forEach(function(i){x[okey(i)]=1});near(o).forEach(function(i){y[okey(i)]=1});
   var L=others(o).sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))});
   if(!L.length){box.innerHTML=esc(T(e===d?"✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី"));box.hidden=false;return}
@@ -679,11 +688,11 @@ function dayInfo(){var d=$("#fDate").value,box=$("#fDay");if(!d){box.hidden=true
     if(g!==last){G.push('<li class="g">'+esc(g)+'</li>');last=g}
     var k=okey(i),c=x[k]?"x":y[k]?"y":"";
     G.push('<li'+(c?' class="'+c+'"':'')+'>'+(x[k]?"⚠️ ":y[k]?"ℹ️ ":"")+(e===d&&i.date<d?esc(kh(i.date.slice(8)+"/"+i.date.slice(5,7)))+" · ":"")+
-      esc(i.time?kh(i.time):"—")+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+(free(i)?" ("+esc(T(ATTB[i.att]))+")":"")+'</li>')});
+      esc(i.time?tspan(i):"—")+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+(free(i)?" ("+esc(T(ATTB[i.att]))+")":"")+'</li>')});
   box.innerHTML=esc(T("📅 មានកម្មវិធីរួចហើយ៖"))+'<ul>'+G.join("")+'</ul>'+
     (Object.keys(y).length&&!Object.keys(x).length?'<p class="hint">'+esc(T("ℹ️ មានកម្មវិធីក្នុង"+per(o.time)+"ដដែល — សូមពិនិត្យថាទាន់ពេល"))+'</p>':"");
   box.hidden=false}
-$("#fTime").oninput=$("#fEnd").oninput=dayInfo;
+$("#fTime").oninput=$("#fEnd").oninput=$("#fEndTime").oninput=dayInfo;
 $("#seg").onclick=function(e){if(e.target.dataset.k)setKind(e.target.dataset.k)};
 $("#save").onclick=function(){
   var b=this;if(b.disabled)return;
@@ -691,14 +700,16 @@ $("#save").onclick=function(){
   if(!title){toast("សូមបញ្ចូលកម្មវត្ថុ");$("#fTitle").focus();return}
   if(!$("#fDate").value){toast("សូមជ្រើសរើសថ្ងៃ");return}
   if($("#fEnd").value&&$("#fEnd").value<$("#fDate").value){toast(ERR.badEnd);$("#fEnd").focus();return}
+  if($("#fEndTime").value&&!$("#fTime").value){toast("សូមបញ្ចូលម៉ោងចាប់ផ្តើមសិន");$("#fTime").focus();return}
+  if($("#fEndTime").value&&mins($("#fEndTime").value)<=mins($("#fTime").value)){toast(ERR.badEndTime);$("#fEndTime").focus();return}
   if(uploading){toast("សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន");return}
   var cur=editId?find(editId):null;
-  var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value===$("#fDate").value?"":$("#fEnd").value,time:$("#fTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
+  var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value===$("#fDate").value?"":$("#fEnd").value,time:$("#fTime").value,endTime:$("#fEndTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
     remind30:$("#fR30").checked,att:isOwner()?formAtt:(cur&&cur.att||""),rep:isOwner()?formRep:(cur&&cur.rep||""),files:formFiles,
     secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
-  var c=clash(o),key=o.date+"|"+o.end+"|"+o.time;
+  var c=clash(o),key=o.date+"|"+o.end+"|"+o.time+"|"+o.endTime;
   if(c.length&&warned!==key){warned=key;
-    $("#fWarn").textContent=T("⚠️ ម៉ោងជាន់គ្នាជាមួយ៖")+" "+c.slice(0,3).map(function(i){return (i.busy?T("⛔ រវល់"):"«"+i.title+"»")+" "+fmtDate(i.date)+" "+T("ម៉ោង")+" "+kh(i.time)}).join("; ")+
+    $("#fWarn").textContent=T("⚠️ ម៉ោងជាន់គ្នាជាមួយ៖")+" "+c.slice(0,3).map(function(i){return (i.busy?T("⛔ រវល់"):"«"+i.title+"»")+" "+fmtDate(i.date)+" "+T("ម៉ោង")+" "+tspan(i)}).join("; ")+
       T("។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។");
     $("#fWarn").hidden=false;b.textContent="រក្សាទុក ទោះម៉ោងជាន់គ្នា";return}
   if(o.remind30&&!o.time)toast("«មុន ១ ម៉ោង» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
