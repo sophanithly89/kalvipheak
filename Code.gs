@@ -185,6 +185,11 @@ function api_(b) {
 
   if (b.action === 'upload') return upload_(b);
   if (b.action === 'scan') return scan_(b);
+  if (b.action === 'drop') {                            // លិខិតស្កេនដែលមិនភ្ជាប់៖ លុបពី Drive តែបើគ្មានកម្មវិធីណាប្រើ
+    const used = {}; rows_().forEach(o => files_(o).forEach(f => used[f.id] = 1));
+    (Array.isArray(b.ids) ? b.ids : []).slice(0, 10).map(String).forEach(id => { if (!used[id]) trashFile_(id); });
+    return { ok: true };
+  }
 
   let note = '';                                        // សារទៅ group ផ្ញើក្រោយដោះ lock
   const out = (() => {

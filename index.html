@@ -75,6 +75,7 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .item.post .time{text-decoration:line-through}
 .files{list-style:none;padding:0;margin:6px 0 0}.files li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem}
 .files li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--meet)}
+.files li.off a{opacity:.5;text-decoration:line-through}.files li .chk{margin:0;flex:none;font-size:.9rem;gap:6px}
 .files li button{border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:8px;padding:2px 10px;font:inherit;cursor:pointer}
 .filebtn.scanbtn{display:block;text-align:center;font-weight:600;color:var(--meet);border-color:var(--meet);background:var(--meett);margin:0 0 6px}
 .scanned{background:var(--eventt)!important}
@@ -366,7 +367,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ℹ️ មានកម្មវិធីក្នុងពេលល្ងាចដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same evening — check you can make both","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
   "✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on this day","✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on these days",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
-  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","បានភ្ជាប់លិខិត តែអានខ្លឹមសារមិនបាន សូមបំពេញដោយដៃ":"Letter attached, but its content couldn't be read. Please fill in by hand",
+  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter",
   "ចុចម្តងទៀត":"Tap again","ចុចម្តងទៀតដើម្បីលុប":"Tap again to delete","ចុចម្តងទៀតដើម្បីចាកចេញ":"Tap again to sign out",
   "ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)":"Tap again (a copy stays on this phone)","សូមបញ្ចូលពាក្យសម្ងាត់":"Please enter your password",
   "សូមចូលម្តងទៀត":"Please sign in again","ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ":"Wrong username or password",
@@ -632,7 +633,9 @@ function fillLists(){[["#dlOrg","org"],["#dlPlace","place"],["#dlDress","dress"]
   var c={};items.forEach(function(i){var v=String(i[x[1]]||"").trim();if(v)c[v]=(c[v]||0)+1});
   $(x[0]).innerHTML=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,50).map(function(v){return '<option value="'+esc(v)+'">'}).join("")})}
 function renderFiles(){
-  $("#fFiles").innerHTML=formFiles.map(function(f,n){return '<li><a href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name)+'</a><button type="button" data-n="'+n+'">ដក</button></li>'}).join("");
+  $("#fFiles").innerHTML=formFiles.map(function(f,n){var a='<a href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name)+'</a>';
+    return f.scan?'<li'+(f.on?'':' class="off"')+'><label class="chk"><input type="checkbox" data-c="'+n+'"'+(f.on?' checked':'')+'> ភ្ជាប់លិខិតនេះ</label>'+a+'</li>'   // លិខិតស្កេន៖ មិនភ្ជាប់ រហូតធីក
+      :'<li>'+a+'<button type="button" data-n="'+n+'">ដក</button></li>'}).join("");
   $("#fFileBtn").textContent=uploading?"កំពុងផ្ទុកឡើង... ("+kh(uploading)+")":"+ ថតរូប ឬភ្ជាប់ឯកសារ";
   $("#fScanBtn").textContent=scanning?"កំពុងអានលិខិត... (សូមរង់ចាំ)":"📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)"}
 /* i = កម្មវិធីដែលត្រូវកែ; copy = ចម្លងទៅថ្ងៃថ្មី (បង្កើតថ្មី) */
@@ -652,12 +655,16 @@ function openSheet(i,copy){
   var b=$("#save");unbusy(b);b.textContent="រក្សាទុក";b.dataset.t="";
   $("#scrim").classList.add("open");setTimeout(function(){(copy?$("#fDate"):$("#fTitle")).focus()},50)
 }
-function closeSheet(){$("#scrim").classList.remove("open")}
+/* លិខិតស្កេនដែលមិនភ្ជាប់ (all = បោះបង់ទម្រង់ → ទាំងអស់) លុបពី Drive */
+function dropScans(all){var ids=formFiles.filter(function(f){return f.scan&&(all||!f.on)}).map(function(f){return f.id});
+  formFiles=formFiles.filter(function(f){return !f.scan});if(ids.length)call({action:"drop",ids:ids})}
+function closeSheet(){if($("#scrim").classList.contains("open"))dropScans(true);$("#scrim").classList.remove("open")}
 $("#add").onclick=function(){openSheet()};
 $("#cancel").onclick=closeSheet;
 $("#scrim").onclick=function(e){if(e.target===this)closeSheet()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#mScrim").classList.remove("open")}});
 $("#fDate").onchange=function(){$("#fEnd").min=this.value;if($("#fEnd").value&&$("#fEnd").value<this.value){$("#fEnd").value="";toast("បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម")}dayInfo()};
+$("#fFiles").onchange=function(e){var c=e.target.closest("input[data-c]");if(!c)return;formFiles[+c.dataset.c].on=c.checked;renderFiles()};
 $("#fFiles").onclick=function(e){var b=e.target.closest("button[data-n]");if(!b)return;formFiles.splice(+b.dataset.n,1);renderFiles()};
 /* លិខិតអញ្ជើញ៖ រូបថតបង្រួម (≤ ១៦០០px JPEG) រួចផ្ទុកឡើង Drive តាម Apps Script */
 function b64(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=no;r.readAsDataURL(blob)})}
@@ -675,7 +682,7 @@ function uploadOne(f){
   }).then(function(r){if(r.ok)formFiles.push(r.file);else toast(f.name+"៖ "+errText(r))},function(){toast("មិនអាចអានឯកសារ "+f.name)})}
 $("#fFile").onchange=function(){var fs=[].slice.call(this.files);this.value="";uploading+=fs.length;renderFiles();
   fs.reduce(function(p,f){return p.then(function(){return uploadOne(f)}).then(function(){uploading--;renderFiles()})},Promise.resolve())};
-/* ស្កេនលិខិតអញ្ជើញ៖ ផ្ទុកឡើង (ភ្ជាប់ 📎) → server អាន OCR → បំពេញតែវាលទទេ (ពណ៌លឿង) មិនរក្សាទុកស្វ័យប្រវត្តិ */
+/* ស្កេនលិខិតអញ្ជើញ៖ ផ្ទុកឡើង → server អាន OCR → បំពេញតែវាលទទេ (ពណ៌លឿង) មិនរក្សាទុកស្វ័យប្រវត្តិ; លិខិតមិនភ្ជាប់ រហូតធីក «ភ្ជាប់លិខិតនេះ» */
 function fillScan(f){var n=0;
   function put(sel,v){var e=$(sel);if(!v||e.value)return;e.value=v;e.classList.add("scanned");n++}
   if(!editId&&f.k&&f.k!==kind){setKind(f.k)}
@@ -689,9 +696,9 @@ $("#fScan").onchange=function(){var f=this.files[0];this.value="";if(!f||scannin
     return b64(g).then(function(d){return call({action:"scan",name:g.name||f.name,mime:g.type||f.type,data:d})})
   }).then(function(r){
     if(!r.ok){toast(f.name+"៖ "+errText(r));return}
-    formFiles.push(r.file);
+    formFiles.push({id:r.file.id,name:r.file.name,url:r.file.url,scan:1,on:false});   // មិនភ្ជាប់ រហូតអ្នកបញ្ចូលធីក
     var n=r.fields?fillScan(r.fields):0;
-    toast(n?"បានបំពេញ "+kh(n)+" វាល (ពណ៌លឿង) សូមពិនិត្យមុនរក្សាទុក":"បានភ្ជាប់លិខិត តែអានខ្លឹមសារមិនបាន សូមបំពេញដោយដៃ")
+    toast(n?"បានបំពេញ "+kh(n)+" វាល (ពណ៌លឿង) សូមពិនិត្យមុនរក្សាទុក":"អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ")
   },function(){toast("មិនអាចអានឯកសារ "+f.name)}).then(function(){scanning=0;uploading--;renderFiles()})};
 /* ម៉ោងជាន់គ្នា (កម្រិត ២)៖ ⚠️ ជាន់ម៉ោង = ថ្ងៃគ្របដណ្តប់គ្នា ហើយម៉ោងចាប់ផ្តើមឃ្លាតតិចជាង ៦០ នាទី;
    ℹ️ ពេលដដែល = ថ្ងៃគ្របគ្នា ពេលដដែល (ព្រឹក < ១២:០០ ≤ រសៀល < ១៧:០០ ≤ ល្ងាច) តែមិនជាន់ម៉ោង (រំលឹកប៉ុណ្ណោះ មិនរារាំង) */
@@ -737,7 +744,7 @@ $("#save").onclick=function(){
   if(uploading){toast("សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន");return}
   var cur=editId?find(editId):null;
   var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value===$("#fDate").value?"":$("#fEnd").value,time:$("#fTime").value,endTime:$("#fEndTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
-    remind30:$("#fR30").checked,att:isOwner()?formAtt:(cur&&cur.att||""),rep:isOwner()?formRep:(cur&&cur.rep||""),files:formFiles,
+    remind30:$("#fR30").checked,att:isOwner()?formAtt:(cur&&cur.att||""),rep:isOwner()?formRep:(cur&&cur.rep||""),files:formFiles.filter(function(f){return !f.scan||f.on}),
     secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
   var c=clash(o),key=o.date+"|"+o.end+"|"+o.time+"|"+o.endTime;
   if(c.length&&warned!==key){warned=key;
@@ -747,7 +754,7 @@ $("#save").onclick=function(){
   if(o.remind30&&!o.time)toast("«មុន ១ ម៉ោង» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន");
   busy(b,"កំពុងរក្សាទុក...");
   call({action:"save",item:o}).then(function(r){unbusy(b);
-    if(r.ok){closeSheet();toast("បានរក្សាទុក");refresh()}
+    if(r.ok){dropScans(false);closeSheet();toast("បានរក្សាទុក");refresh()}
     else if(r.error!=="unauthorized")toast(errText(r))})
 };
 
