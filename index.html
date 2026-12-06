@@ -53,12 +53,18 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .kind{font-size:.75rem;font-weight:600;color:var(--c);background:var(--ct);border-radius:6px;padding:2px 8px}
 .search{margin:0 0 4px;background:var(--card)}
 .att{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--ink);margin-top:8px}
-.att.yes{color:var(--okk);background:var(--okt)}.att.no{color:var(--bad);background:var(--badt)}
-.attbar{display:flex;gap:6px;margin-top:10px}
-.attbar button{flex:1 1 0;min-width:0;min-height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 4px;border-radius:10px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.att.yes{color:var(--okk);background:var(--okt)}.att.no{color:var(--bad);background:var(--badt)}.att.rep{color:var(--meet);background:var(--meett)}
+.attbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.attbar button{min-width:0;min-height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 4px;border-radius:10px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
 .attbar button[aria-pressed="true"][data-v="yes"]{border:1.5px solid var(--ok);background:var(--okt);color:var(--okk);font-weight:700}
 .attbar button[aria-pressed="true"][data-v="no"]{border:1.5px solid var(--bad);background:var(--badt);color:var(--bad);font-weight:700}
 .attbar button[aria-pressed="true"][data-v=""]{border:1.5px solid var(--ink);background:var(--soft);font-weight:700}
+.attbar button[aria-pressed="true"][data-v="rep"]{border:1.5px solid var(--meet);background:var(--meett);color:var(--meet);font-weight:700}
+.repl{margin:8px 0 0;font-size:.88rem;color:var(--meet)}
+.repf{display:flex;gap:6px;margin-top:8px}.repf input{flex:1;min-width:0;margin:0}
+.repf button{border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:38px;padding:0 12px;border-radius:10px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.repf button.ok{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.dayn{font-size:.75rem;font-weight:600;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:1px 7px;margin-left:6px}
 .warn{color:var(--bad);font-size:.9rem;margin:12px 0 0}
 .dayinfo{font-size:.88rem;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 0}
 .dayinfo ul{margin:4px 0 0;padding:0;list-style:none}.dayinfo li{padding:2px 0;color:var(--ink)}.dayinfo li.x{color:var(--bad);font-weight:600}.dayinfo li.y{color:var(--eventk);font-weight:600}.dayinfo li.g{color:var(--mute);font-size:.8rem;font-weight:600;padding-top:6px}.dayinfo .hint{margin:6px 0 0;color:var(--eventk)}
@@ -164,6 +170,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-k="meet">ប្រជុំ</button>
       <button data-k="event">កម្មវិធី</button>
       <button data-k="yes" id="attOnly" hidden>✅ បានចូលរួម</button>
+      <button data-k="rep" id="repOnly" hidden>👤 ចាត់តំណាង</button>
     </div>
     <input class="search" id="q" type="search" placeholder="🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម..." aria-label="ស្វែងរក">
     <div id="list"></div>
@@ -222,7 +229,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <input id="fDress" list="dlDress" placeholder="ឧ. ឯកសណ្ឋាន, អាវពណ៌ស">
     <label for="fPeople">អ្នកចូលរួម</label>
     <input id="fPeople" list="dlPeople" placeholder="ឧ. លោក ក, លោកស្រី ខ">
-    <datalist id="dlOrg"></datalist><datalist id="dlPlace"></datalist><datalist id="dlDress"></datalist><datalist id="dlPeople"></datalist>
+    <datalist id="dlOrg"></datalist><datalist id="dlPlace"></datalist><datalist id="dlDress"></datalist><datalist id="dlPeople"></datalist><datalist id="dlRep"></datalist>
     <label for="fAgenda">របៀបវារៈ</label>
     <textarea id="fAgenda"></textarea>
     <label for="fTeam">លេខទំនាក់ទំនងក្រុមការងារ</label>
@@ -272,18 +279,18 @@ var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIx
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
 var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
-var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","files"];
-var ATT={yes:"✅ ចូលរួម",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
+var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","rep","files"];
+var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
 var ERR={unauthorized:"សូមចូលម្តងទៀត",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
   nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
   self:"មិនអាចលុបគណនីខ្លួនឯងបានទេ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលកម្មវត្ថុ និងថ្ងៃ",
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
-  noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",
+  noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
 var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],trash=null,view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
-  kind="meet",editId=null,formFiles=[],formAtt="",warned="",uploading=0;
+  kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
@@ -328,7 +335,8 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "បន្ថែមអ្នកប្រើ":"Add user","កែ":"Edit","លុប":"Delete","ចម្លង":"Copy","ដក":"Remove","ស្តារវិញ":"Restore",
   "មិនទាន់មានឈ្មោះអ្នកប្រើ":"no username yet","⚠️ គ្មានពាក្យសម្ងាត់":"⚠️ no password",
   "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ រង់ចាំការសម្រេច":"⏳ Pending","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
-  "រង់ចាំការសម្រេច":"Pending","🔔 មុន ១ ម៉ោង":"🔔 1 hour before",
+  "រង់ចាំការសម្រេច":"Pending","ចាត់តំណាង":"Delegated","👤 ចាត់តំណាង":"👤 Delegated","👤 តំណាង៖":"👤 Representative:",
+  "ឈ្មោះអ្នកតំណាង":"Representative's name","សូមបញ្ចូលឈ្មោះអ្នកតំណាង":"Please enter the representative's name","ចាត់តំណាងឱ្យអ្នកណា?":"Who will represent?","🔔 មុន ១ ម៉ោង":"🔔 1 hour before",
   "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
@@ -362,7 +370,8 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
 /* អត្ថបទផ្សំ (មានឈ្មោះ ឬលេខ) */
 var ENP=[[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
   [/^បង្កើតដោយ (.+)$/,"Created by $1"],[/^កែដោយ (.+)$/,"Edited by $1"],[/^លុបដោយ (.+)$/,"Deleted by $1"],[/^(\d+) ថ្ងៃ$/,function(m,n){return n+(n>1?" days":" day")}],
-  [/^ស្ថានភាព៖ (.+)$/,function(m,a){return "Status: "+tr(a)}],[/^មានបញ្ហា៖ (.+)$/,function(m,a){return "Error: "+tr(a)}],
+  [/^ស្ថានភាព៖ (.+)$/,function(m,a){return "Status: "+tr(a)}],[/^ចាត់តំណាង៖ (.+)$/,"Delegated: $1"],[/^👤 ចាត់តំណាង៖ (.+)$/,"👤 Delegated: $1"],
+  [/^ថ្ងៃទី (\d+)\/(\d+)$/,"Day $1/$2"],[/^មានបញ្ហា៖ (.+)$/,function(m,a){return "Error: "+tr(a)}],
   [/^មិនអាចអានឯកសារ (.+)$/,"Can't read file $1"],[/^ផ្ទុកឡើងមិនបាន (\d+) សូមសាកម្តងទៀត$/,"$1 failed to upload. Please try again"],
   [/^បានផ្ទុកឡើង (\d+) កម្មវិធី$/,"Uploaded $1 items"],[/^កំពុងផ្ទុកឡើង\.\.\. \((\d+)\)$/,"Uploading... ($1)"],
   [/^រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «(.+)» ទេ។$/,"No items match “$1”."],[/^(.+)៖ (.+)$/,function(m,a,b){return a+": "+tr(b)}],
@@ -374,7 +383,7 @@ function tr(s){var t=s.trim();if(!t||!/[\u1780-\u17ff]/.test(t))return s;
   return e==null?s:s.replace(t,e)}
 function T(s){return LANG==="en"?tr(s):s}
 /* ទិន្នន័យអ្នកប្រើ៖ មិនបកប្រែ */
-var NOTR="#who,.t,.meta,.note,.inf,.urow b,.meName,option,textarea,#fDay li:not(.g)";
+var NOTR="#who,.t,.meta,.note,.inf,.urow b,.repl b,.meName,option,textarea,#fDay li:not(.g)";
 function trNode(n){
   if(n.nodeType===3){var p=n.parentNode;if(p&&p.matches&&p.matches(NOTR))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
   if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
@@ -525,14 +534,20 @@ function byLine(i){var a=[];
   if(i.remind30&&i.time)a.push("🔔 មុន ១ ម៉ោង");
   return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
 /* ស្ថានភាពចូលរួម៖ ម្ចាស់ចុចកំណត់បាន, ជំនួយការឃើញតែស្លាក */
-function attHtml(i){var v=i.att||"";
-  if(!isOwner())return '<span class="att '+(v||"none")+'">'+(v?ATTB[v]:"រង់ចាំការសម្រេច")+'</span>';
-  return '<div class="attbar">'+["yes","no",""].map(function(x){
-    return '<button data-a="att" data-v="'+x+'" data-id="'+esc(i.id)+'" aria-pressed="'+(v===x)+'">'+ATTB[x]+'</button>'}).join("")+'</div>'}
-function card(i){var id=esc(i.id);
+function attHtml(i){var v=i.att||"",id=esc(i.id);
+  if(!isOwner())return '<span class="att '+(v||"none")+'">'+(v==="rep"?"ចាត់តំណាង៖ "+esc(i.rep||""):v?ATTB[v]:"រង់ចាំការសម្រេច")+'</span>';
+  var ed=String(repEdit)===String(i.id);
+  return '<div class="attbar">'+["yes","rep","no",""].map(function(x){
+    return '<button data-a="att" data-v="'+x+'" data-id="'+id+'" aria-pressed="'+(v===x)+'">'+ATTB[x]+'</button>'}).join("")+'</div>'+
+    (ed?'<div class="repf"><input id="repIn" list="dlRep" value="'+esc(i.rep||"")+'" placeholder="ចាត់តំណាងឱ្យអ្នកណា?" aria-label="ឈ្មោះអ្នកតំណាង" maxlength="200">'+
+      '<button class="ok" data-a="repSave" data-id="'+id+'">រក្សាទុក</button><button data-a="repCancel" data-id="'+id+'">បោះបង់</button></div>':
+     v==="rep"?'<p class="repl">👤 តំណាង៖ <b>'+esc(i.rep||"")+'</b></p>':"")}
+function card(i,key){var id=esc(i.id);
   var ev=i.k==="event",n=i.end&&i.end>i.date?Math.round((new Date(i.end+"T00:00")-new Date(i.date+"T00:00"))/864e5)+1:0;
+  var dn=n&&key&&key>i.date?Math.round((new Date(key+"T00:00")-new Date(i.date+"T00:00"))/864e5)+1:0;   /* កម្មវិធីច្រើនថ្ងៃ បង្ហាញនៅថ្ងៃបន្ត */
   var up=(i.end||i.date)>=td,cl=up&&clash(i).length,nr=up&&!cl&&near(i).length;
   return '<article class="item '+(ev?"event":"meet")+'"><div class="row"><span><span class="kind">'+(ev?"កម្មវិធី":"ប្រជុំ")+(n?" · "+kh(n)+" ថ្ងៃ":"")+'</span>'+
+    (dn?'<span class="dayn">'+"ថ្ងៃទី "+kh(dn)+"/"+kh(n)+'</span>':"")+
     (cl?'<span class="clashb">⚠️ ជាន់ម៉ោង</span>':nr?'<span class="clashb soft">ℹ️ '+per(i.time)+'ដដែល</span>':"")+'</span>'+
     '<span class="time">'+kh(esc(i.time||""))+'</span></div><h3 class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</h3>'+
     (i.place?'<p class="meta">'+esc(i.place)+'</p>':"")+
@@ -543,7 +558,7 @@ function card(i){var id=esc(i.id);
 function sortKey(i){return i.date+(i.time||"99:99")}
 function oldItems(){try{var a=JSON.parse(lsGet(OLD_KEY));return Array.isArray(a)?a:[]}catch(e){return[]}}
 function match(i){if(!q)return true;
-  return ["title","place","org","people","note","agenda","dress","team"].some(function(f){return String(i[f]||"").toLowerCase().indexOf(q)>=0})}
+  return ["title","place","org","people","note","agenda","dress","team","rep"].some(function(f){return String(i[f]||"").toLowerCase().indexOf(q)>=0})}
 function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset[attr]===val)})}
 function render(){
   if(!me)return;
@@ -553,20 +568,22 @@ function render(){
   var up=items.filter(function(i){return (i.end||i.date)>=td});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
   $("#nEvent").textContent=kh(up.filter(function(i){return i.k==="event"}).length);
-  var kf=(kindF==="yes"&&view!=="history")?"all":kindF;
+  var kf=((kindF==="yes"||kindF==="rep")&&view!=="history")?"all":kindF;
   document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===view?"page":"false")});pressed("#ranges","r",range);pressed("#kinds","k",kf);
-  $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=view!=="history";
+  $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=$("#repOnly").hidden=view!=="history";
   if(view==="trash"){renderTrash();return}
   var v,h="",last="";
-  var kOk=function(i){return kf==="all"||(kf==="yes"?i.att==="yes":i.k===kf)};
+  var kOk=function(i){return kf==="all"||(kf==="yes"||kf==="rep"?i.att===kf:i.k===kf)};
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
     v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
-    var r=rangeOf(range);
-    v=items.filter(function(i){return (i.end||i.date)>=r[0]&&i.date<=r[1]&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1})}
-  v.forEach(function(i){
-    if(i.date!==last){last=i.date;h+='<div class="day">'+(i.date===td?"ថ្ងៃនេះ · ":i.date===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(i.date))+'</div>'}
-    h+=card(i)});
+    /* កម្មវិធីច្រើនថ្ងៃដែលចាប់ផ្តើមមុនរយៈពេល → ដាក់នៅថ្ងៃដំបូងនៃរយៈពេល (ឧ. «ថ្ងៃនេះ» ជាមួយស្លាក «ថ្ងៃទី ២/២») */
+    var r=rangeOf(range),k0=function(i){return i.date<r[0]?r[0]:i.date};
+    v=items.filter(function(i){return (i.end||i.date)>=r[0]&&i.date<=r[1]&&kOk(i)&&match(i)}).map(function(i){return{i:i,k:k0(i)}})
+      .sort(function(a,b){var x=a.k+(a.i.time||"99:99"),y=b.k+(b.i.time||"99:99");return x<y?-1:x>y?1:0})}
+  v.forEach(function(x){var i=x.i||x,k=x.k||i.date;
+    if(k!==last){last=k;h+='<div class="day">'+(k===td?"ថ្ងៃនេះ · ":k===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(k))+'</div>'}
+    h+=card(i,x.k)});
   if(!h)h='<div class="empty">'+(q?"រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «"+esc(q)+"» ទេ។":
     view==="history"?"មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":
     !items.length?"មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"មិនមានកម្មវិធីក្នុងរយៈពេលនេះទេ។ ជ្រើស «ទាំងអស់» ឬចុច «បន្ថែមថ្មី»។")+'</div>';
@@ -594,7 +611,7 @@ $("#q").oninput=function(){q=this.value.trim().toLowerCase();render()};
 function setKind(k){kind=k;document.querySelectorAll("#seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k===k)})}
 function find(id){return items.filter(function(i){return String(i.id)===String(id)})[0]}
 /* បំពេញស្វ័យប្រវត្តិ៖ តម្លៃដែលធ្លាប់បញ្ចូល តម្រៀបតាមការប្រើញឹកញាប់ */
-function fillLists(){[["#dlOrg","org"],["#dlPlace","place"],["#dlDress","dress"],["#dlPeople","people"]].forEach(function(x){
+function fillLists(){[["#dlOrg","org"],["#dlPlace","place"],["#dlDress","dress"],["#dlPeople","people"],["#dlRep","rep"]].forEach(function(x){
   var c={};items.forEach(function(i){var v=String(i[x[1]]||"").trim();if(v)c[v]=(c[v]||0)+1});
   $(x[0]).innerHTML=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,50).map(function(v){return '<option value="'+esc(v)+'">'}).join("")})}
 function renderFiles(){
@@ -611,7 +628,7 @@ function openSheet(i,copy){
   $("#fMap").value=i&&i.map||"";$("#fTeam").value=i&&i.team||"";$("#fDress").value=i&&i.dress||"";
   $("#fR30").checked=i?!!i.remind30:true;
   $("#fSecret").checked=!!(i&&i.secret);$("#secretBox").hidden=!isOwner();
-  formAtt=i&&!copy?(i.att||""):"";formFiles=i&&!copy?(i.files||[]).slice():[];uploading=0;renderFiles();
+  formAtt=i&&!copy?(i.att||""):"";formRep=i&&!copy?(i.rep||""):"";formFiles=i&&!copy?(i.files||[]).slice():[];uploading=0;renderFiles();
   warned="";$("#fWarn").hidden=true;fillLists();dayInfo();
   var b=$("#save");unbusy(b);b.textContent="រក្សាទុក";b.dataset.t="";
   $("#scrim").classList.add("open");setTimeout(function(){(copy?$("#fDate"):$("#fTitle")).focus()},50)
@@ -646,8 +663,10 @@ function per(t){if(!t)return "គ្មានម៉ោង";var m=mins(t);return 
 function others(o){var oe=o.end||o.date;
   return items.filter(function(i){return String(i.id)!==String(o.id||"")}).concat(busyL.map(function(b){return{date:b.date,end:b.end,time:b.time,busy:1}}))
     .filter(function(i){return i.date<=oe&&o.date<=(i.end||i.date)})}
-function clash(o){if(!o.time)return[];return others(o).filter(function(i){return i.time&&Math.abs(mins(i.time)-mins(o.time))<60})}
-function near(o){if(!o.time)return[];return others(o).filter(function(i){return i.time&&per(i.time)===per(o.time)&&Math.abs(mins(i.time)-mins(o.time))>=60})}
+/* ចាត់តំណាង ឬមិនចូលរួម = ម្ចាស់ទំនេរ → មិនរាប់ម៉ោងជាន់ (នៅបង្ហាញក្នុងបញ្ជីថ្ងៃ ជាមួយស្លាក) */
+function free(i){return i.att==="rep"||i.att==="no"}
+function clash(o){if(!o.time||free(o))return[];return others(o).filter(function(i){return i.time&&!free(i)&&Math.abs(mins(i.time)-mins(o.time))<60})}
+function near(o){if(!o.time||free(o))return[];return others(o).filter(function(i){return i.time&&!free(i)&&per(i.time)===per(o.time)&&Math.abs(mins(i.time)-mins(o.time))>=60})}
 function okey(i){return i.busy?"b|"+i.date+"|"+i.time:String(i.id)}
 /* បង្ហាញកម្មវិធីដែលមានរួចលើថ្ងៃដែលជ្រើស ដាក់ជាក្រុម ព្រឹក/រសៀល/ល្ងាច (ពេលបំពេញទម្រង់) */
 function dayInfo(){var d=$("#fDate").value,box=$("#fDay");if(!d){box.hidden=true;return}
@@ -660,7 +679,7 @@ function dayInfo(){var d=$("#fDate").value,box=$("#fDay");if(!d){box.hidden=true
     if(g!==last){G.push('<li class="g">'+esc(g)+'</li>');last=g}
     var k=okey(i),c=x[k]?"x":y[k]?"y":"";
     G.push('<li'+(c?' class="'+c+'"':'')+'>'+(x[k]?"⚠️ ":y[k]?"ℹ️ ":"")+(e===d&&i.date<d?esc(kh(i.date.slice(8)+"/"+i.date.slice(5,7)))+" · ":"")+
-      esc(i.time?kh(i.time):"—")+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+'</li>')});
+      esc(i.time?kh(i.time):"—")+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+(free(i)?" ("+esc(T(ATTB[i.att]))+")":"")+'</li>')});
   box.innerHTML=esc(T("📅 មានកម្មវិធីរួចហើយ៖"))+'<ul>'+G.join("")+'</ul>'+
     (Object.keys(y).length&&!Object.keys(x).length?'<p class="hint">'+esc(T("ℹ️ មានកម្មវិធីក្នុង"+per(o.time)+"ដដែល — សូមពិនិត្យថាទាន់ពេល"))+'</p>':"");
   box.hidden=false}
@@ -675,7 +694,7 @@ $("#save").onclick=function(){
   if(uploading){toast("សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន");return}
   var cur=editId?find(editId):null;
   var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value===$("#fDate").value?"":$("#fEnd").value,time:$("#fTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
-    remind30:$("#fR30").checked,att:isOwner()?formAtt:(cur&&cur.att||""),files:formFiles,
+    remind30:$("#fR30").checked,att:isOwner()?formAtt:(cur&&cur.att||""),rep:isOwner()?formRep:(cur&&cur.rep||""),files:formFiles,
     secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
   var c=clash(o),key=o.date+"|"+o.end+"|"+o.time;
   if(c.length&&warned!==key){warned=key;
@@ -701,9 +720,14 @@ $("#list").onclick=function(e){
       if(r.ok){toast("បានស្តារវិញ");trash=(trash||[]).filter(function(x){return String(x.id)!==id});refresh()}
       else{unbusy(b);toast(errText(r))}});return}
   var it=find(id);if(!it)return;
-  if(a==="att"){var was=it.att||"",v=b.dataset.v;if(was===v)return;it.att=v;render();   /* ស្ថានភាពចូលរួម (តែម្ចាស់) */
-    call({action:"att",id:id,att:v}).then(function(r){
-      if(r.ok)toast("ស្ថានភាព៖ "+ATT[v]);else{it.att=was;render();toast(errText(r))}})}
+  if(a==="att"&&b.dataset.v==="rep"){repEdit=id;render();var ri=$("#repIn");if(ri)ri.focus();return}   /* ចាត់តំណាង៖ សួរឈ្មោះសិន */
+  if(a==="repCancel"){repEdit=null;render();return}
+  if(a==="att"||a==="repSave"){var was=it.att||"",wr=it.rep||"",v=a==="repSave"?"rep":b.dataset.v,nm=a==="repSave"?$("#repIn").value.trim():"";
+    if(a==="repSave"&&!nm){toast(ERR.noRep);$("#repIn").focus();return}
+    if(was===v&&wr===nm){repEdit=null;render();return}
+    it.att=v;it.rep=nm;repEdit=null;render();   /* ស្ថានភាពចូលរួម (តែម្ចាស់) */
+    call({action:"att",id:id,att:v,rep:nm}).then(function(r){
+      if(r.ok){toast("ស្ថានភាព៖ "+ATT[v]);if(v==="rep")fillLists()}else{it.att=was;it.rep=wr;render();toast(errText(r))}})}
   else if(a==="copy"){openSheet(it,true)}
   else if(a==="edit"){openSheet(it)}
   else if(a==="del"){sure(b,"ចុចម្តងទៀតដើម្បីលុប",function(){busy(b,"កំពុងលុប...");
@@ -712,6 +736,10 @@ $("#list").onclick=function(e){
         toast(isOwner()?"បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"បានលុប");refresh()}
       else{unbusy(b);toast(errText(r))}})})}
 };
+$("#list").addEventListener("keydown",function(e){   /* ឈ្មោះអ្នកតំណាង៖ Enter = រក្សាទុក, Esc = បោះបង់ */
+  if(e.target.id!=="repIn")return;var f=e.target.parentNode;
+  if(e.key==="Enter"){e.preventDefault();f.querySelector('[data-a="repSave"]').click()}
+  else if(e.key==="Escape")f.querySelector('[data-a="repCancel"]').click()});
 /* ផ្ទុកទិន្នន័យចាស់ (localStorage schedule.v1) ឡើង server ម្តងមួយៗ */
 function upload(b){
   var list=oldItems(),fail=[];busy(b,"កំពុងផ្ទុកឡើង...");
