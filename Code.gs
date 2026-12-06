@@ -316,21 +316,21 @@ function doPost(e) {
 }
 
 /* ───────── សារ Telegram ───────── */
-const dayN_ = dn => dn && dn.N > 1 ? '🔁 ថ្ងៃទី' + kh_(dn.n) + ' នៃ ' + kh_(dn.N) + ' ថ្ងៃ' : '';
+const dayN_ = dn => dn && dn.N > 1 ? ' (ថ្ងៃទី' + kh_(dn.n) + ' នៃ ' + kh_(dn.N) + ' ថ្ងៃ)' : '';   // ដាក់ចុងបន្ទាត់កម្មវត្ថុ
 function body_(o, seq, dn) {                            // seq = លេខរៀង «ទី១/២» (ដាក់ចុងបន្ទាត់ទីមួយ); dn = {n, N} ថ្ងៃទី n នៃកម្មវិធី N ថ្ងៃ
   const tail = seq ? ' ' + seq : '';
   const L = [];
   const date = '📅 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '');
   if (o.secret === 'Y') {                               // សម្ងាត់: បង្ហាញតែថ្ងៃ ម៉ោង រវល់
     L.push(date + tail);
-    if (dayN_(dn)) L.push(dayN_(dn));
     if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
-    L.push('⛔ រវល់');
+    L.push('⛔ រវល់' + dayN_(dn));                       // គ្មានកម្មវត្ថុ → ដាក់ចុងបន្ទាត់ «រវល់»
     return L.join('\n');
   }
   L.push((o.k === 'meet' ? '📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ' : '📢 សេចក្តីជូនដំណឹងកម្មវិធី') + tail);
-  L.push('📝 ' + o.title, date);
-  if (dayN_(dn)) L.push(dayN_(dn));
+  const t = String(o.title).split('\n');               // «(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ)» នៅចុងបន្ទាត់ទីមួយនៃកម្មវត្ថុ
+  t[0] += dayN_(dn);
+  L.push('📝 ' + t.join('\n'), date);
   if (o.time) L.push('⏰ ម៉ោង ' + kh_(o.time));
   if (o.org) L.push('🎙 ក្រោមអធិបតីភាព៖ ' + o.org);
   if (o.place) L.push('📍 ទីកន្លែងប្រារព្ធពិធី៖ ' + o.place);
@@ -369,7 +369,7 @@ function changeMsg_(a, b) {
    (ឬគ្រប់ថ្ងៃ បើសួរតែមួយថ្ងៃ) ហើយថ្ងៃបន្ទាប់ៗមួយបន្ទាត់ «🔁 បន្ត៖ …» */
 function short_(o, seq, dn) {
   const tm = o.time ? '\n⏰ ម៉ោង ' + kh_(o.time) : '';
-  const d = ' (ថ្ងៃទី' + kh_(dn.n) + '/' + kh_(dn.N) + ')';
+  const d = dayN_(dn);
   if (o.secret === 'Y') return '🔁 ⛔ រវល់' + d + ' ' + seq + tm;
   return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
 }
