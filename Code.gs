@@ -1,6 +1,6 @@
 /**
  * កាលវិភាគ — Backend (Google Apps Script, ភ្ជាប់ជាមួយ Google Sheets)
- * មុខងារ: ទិន្នន័យចែករំលែក, តួនាទី (owner/assistant), សម្ងាត់, ធុងសំរាម,
+ * មុខងារ: ទិន្នន័យចែករំលែក, តួនាទី (owner/assistant), សម្ងាត់, កម្មវិធីបានលុប (ស្តារវិញបាន),
  *         Telegram bot (/today /tomorrow /week /nextweek /month /all) តាម polling,
  *         សារសរុបថ្ងៃស្អែក ១៨:០០, ជូនដំណឹងមុន ១ ម៉ោង, ស្ថានភាពចូលរួម, លិខិតអញ្ជើញ (Drive), ចម្លងទុកប្រចាំសប្តាហ៍
  */
@@ -318,8 +318,8 @@ function backupSheet() {
   list.sort((a, b) => b.getName().localeCompare(a.getName())).slice(4).forEach(x => x.setTrashed(true));   // ទុក ៤ ច្បាប់
 }
 
-/* ───────── សម្អាតធុងសំរាម (លុបជាស្ថាពរ ក្រោយ ៣០ ថ្ងៃ) ───────── */
-const TRASH_DAYS = 30;                                  // រក្សាទុកក្នុងធុងសំរាម ៣០ ថ្ងៃ
+/* ───────── សម្អាតកម្មវិធីបានលុប (លុបជាស្ថាពរ ក្រោយ ៣០ ថ្ងៃ) ───────── */
+const TRASH_DAYS = 30;                                  // រក្សាទុកក្នុង «បានលុប» ៣០ ថ្ងៃ
 function purgeTrash_() {
   const limit = add_(today_(), -TRASH_DAYS), s = sheet_('Events');
   rows_().filter(o => o.deleted === 'Y' && o.deletedAt && o.deletedAt < limit)
@@ -532,6 +532,6 @@ function checkReminders() {
         s.getRange(o._row, COLS.indexOf('sent30') + 1).setValue('Y ' + d);
     });
   });
-  // សម្អាតធុងសំរាម ម្តងក្នុងមួយថ្ងៃ
+  // សម្អាតកម្មវិធីបានលុប ម្តងក្នុងមួយថ្ងៃ
   if (P.getProperty('PURGED') !== today) { purgeTrash_(); P.setProperty('PURGED', today); }
 }
