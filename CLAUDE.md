@@ -6,7 +6,7 @@
 - `index.html` — ផ្នែកមុខ (PWA ឯកសារតែមួយ HTML/CSS/JS, ភាសាខ្មែរ ប្តូរជា English បាន) ដាក់លើ Firebase Hosting
 - `Code.gs` — backend Google Apps Script (Web App) ភ្ជាប់ Google Sheets
 - `USER_GUIDE.md` — សៀវភៅណែនាំប្រើប្រាស់ (មុខងារ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការក្នុងឯកសារតែមួយ ផ្នែកតែម្ចាស់សម្គាល់ «(ម្ចាស់)»); ច្បាប់ដើមជា Claude Docs៖ https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN — **ពេលប្តូរមុខងារ ឬអត្ថបទ UI ត្រូវកែ `USER_GUIDE.md` (និង Claude Docs) ផង**; រូបអេក្រង់ក្នុង `docs/img/` (ទូរសព្ទ ៣៩០px ×2 បង្រួម ៦០០px, ទិន្នន័យគំរូប្រឌិតតែប៉ុណ្ណោះ, ថតដោយ Chrome headless; `docs/**` មិន deploy ទៅ Firebase); PDF `docs/USER_GUIDE.pdf` បង្កើតដោយ `./scripts/guide-pdf.sh` — **ពេលកែ USER_GUIDE.md ត្រូវរត់វាម្តងទៀត**
-- បទបង្ហាញ (Claude Slides, ១៧ ស្លាយ, ឯកជនរបស់ម្ចាស់)៖ https://claude.ai/artifact/DJmJSQfy38wFja9a58txCX (slug `63a89bf8-6ca9-4591-8a7e-ac7301575c80`) — ផ្នែក ទូទៅ / មុខងារក្នុង app / Telegram bot / បញ្ចប់; រូបអេក្រង់ពី `docs/img/` (asset), ពុម្ពអក្សរ Kantumruy Pro; **ពេលប្តូរមុខងារ កែស្លាយពាក់ព័ន្ធផង**
+- បទបង្ហាញ (Claude Slides, ១៩ ស្លាយ, ឯកជនរបស់ម្ចាស់)៖ https://claude.ai/artifact/DJmJSQfy38wFja9a58txCX (slug `63a89bf8-6ca9-4591-8a7e-ac7301575c80`) — ផ្នែក ទូទៅ / មុខងារក្នុង app / Telegram bot / បញ្ចប់; រូបអេក្រង់ពី `docs/img/` (asset), ពុម្ពអក្សរ Kantumruy Pro; **ពេលប្តូរមុខងារ កែស្លាយពាក់ព័ន្ធផង**
 - `INSTALL.md` — សៀវភៅជំនួយស្មារតីដំឡើងលម្អិតគ្រប់ជំហាន (Sheet, Apps Script, Telegram, Firebase, ទូរសព្ទ, ដោះស្រាយបញ្ហា); ពេលប្តូរជំហានដំឡើង ត្រូវកែទីនេះផង
 - `tests/` — តេស្ត `Code.gs` ក្នុង Node (`node tests/test.js && node tests/ocr.js`; GitHub Actions `test.yml` លើ PR និងមុន deploy)
 - `.clasp.json`, `.claspignore`, `appsscript.json`, `scripts/deploy-gs.sh` — deploy `Code.gs` ដោយ clasp (push តែ `Code.gs`+`appsscript.json`, `clasp deploy -i <ID ពីតំណ /exec>` = New version)
@@ -51,7 +51,7 @@
 36. ~~ជូនដំណឹង «មុន ៣០ នាទី» → «មុន ១ ម៉ោង» (ឈ្មោះជួរ `remind30`/`sent30` នៅដដែល)~~ ✅
 37. ~~ម៉ោងជាន់គ្នា៖ (ក) បញ្ជីកម្មវិធីលើថ្ងៃដែលជ្រើសក្នុងទម្រង់ ដាក់ក្រុមតាមពេល (គ) ស្លាកលើកាត; កម្រិត ២៖ ⚠️ ជាន់ម៉ោង (< ៦០ នាទី) និង ℹ️ ពេលដដែល (ព្រឹក/រសៀល/ល្ងាច)~~ ✅ — ជម្រើសបន្ទាប់ (មិនទាន់ធ្វើ)៖ (ខ) វាល «ដល់ម៉ោង» ដើម្បីពិនិត្យតាមចន្លោះម៉ោងពិត
 38. ~~សៀវភៅណែនាំប្រើប្រាស់ (`USER_GUIDE.md` + Claude Docs)~~ ✅ (៥ ធ្នូ ២០២៦; ម្ចាស់ និងជំនួយការរួមគ្នា)
-39. ~~រូបអេក្រង់ណែនាំក្នុង `USER_GUIDE.md` (`docs/img/`, ១៥ រូប រួម `14-scan` `15-scan-attach`)~~ ✅ (Claude Docs គ្មានរូប) + PDF `docs/USER_GUIDE.pdf`
+39. ~~រូបអេក្រង់ណែនាំក្នុង `USER_GUIDE.md` (`docs/img/`, ១៨ រូប រួម `14-scan` `15-scan-attach` `16-calendar` `17-changelog` `18-bot-health`)~~ ✅ (Claude Docs គ្មានរូប) + PDF `docs/USER_GUIDE.pdf`
 40. ~~បទបង្ហាញមុខងារ (Claude Slides ១៦ ស្លាយ)~~ ✅ (៥ ធ្នូ ២០២៦)
 41. ~~កម្មវិធីច្រើនថ្ងៃ~~ ✅ (៦ ធ្នូ ២០២៦)៖ Telegram `blocks_` ដាក់ក្រោមក្បាលគ្រប់ថ្ងៃ («(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ)» នៅចុងបន្ទាត់ទីមួយនៃកម្មវត្ថុ `📝 …`, សម្ងាត់ = ចុង «⛔ រវល់»; ពេញនៅថ្ងៃទីមួយក្នុងរយៈពេល ឬគ្រប់ថ្ងៃបើសួរមួយថ្ងៃ; ថ្ងៃបន្ទាប់ `short_` «🔁 បន្ត៖ …»), ⏰ មុន ១ ម៉ោងរៀងរាល់ថ្ងៃ (`sent30` = «Y yyyy-MM-dd» ថ្ងៃផ្ញើចុងក្រោយ, «Y» ចាស់ = ថ្ងៃចាប់ផ្តើម; ពិនិត្យថ្ងៃនេះ+ស្អែក), app ដាក់កម្មវិធីដែលចាប់ផ្តើមមុនរយៈពេលនៅថ្ងៃដំបូងនៃរយៈពេល ជាមួយស្លាក `.dayn` «ថ្ងៃទី ២/៣»
 
