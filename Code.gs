@@ -244,7 +244,8 @@ function api_(b) {
     const cur = e.id ? find(e.id) : null;
     if (cur && cur.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
     const old = cur ? Object.assign({}, cur) : null;
-    const o = cur || { id: String(Date.now()), createdBy: u.name };
+    let nid = Date.now(); while (find(nid)) nid++;          // id មិនជាន់ (រក្សាទុកពីរក្នុង ms ដដែល)
+    const o = cur || { id: String(nid), createdBy: u.name };
     TEXT_FIELDS.forEach(f => o[f] = String(e[f] || '').trim());
     o.end = end;
     // ដល់ម៉ោង (មិនបង្ខំ)៖ ត្រូវមានម៉ោងចាប់ផ្តើម ហើយក្រោយម៉ោងចាប់ផ្តើម
