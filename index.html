@@ -197,9 +197,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <div><b id="nMeet">០</b><span>ប្រជុំនឹងមកដល់</span></div>
       <div><b id="nEvent">០</b><span>កម្មវិធីនឹងមកដល់</span></div>
     </div>
-    <div class="vmode" id="vmode" role="group" aria-label="របៀបមើល">
-      <button data-m="list">☰ បញ្ជី</button>
-      <button data-m="cal">📅 ប្រតិទិន</button>
+    <div class="vmode" id="hseg" role="group" aria-label="ប្រវត្តិ និងបានលុប" hidden>
+      <button data-v="history">ប្រវត្តិ</button>
+      <button data-v="trash">បានលុប</button>
     </div>
     <div class="tabs" id="ranges" role="group" aria-label="រយៈពេល">
       <button data-r="all">ទាំងអស់</button>
@@ -221,10 +221,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   </section>
 </main>
 <nav class="nav" id="nav" aria-label="ម៉ឺនុយ" hidden><div>
-  <button data-v="list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>កាលវិភាគ</span></button>
-  <button data-v="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg><span>ប្រវត្តិ</span></button>
+  <button data-v="list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h.01M4 12h.01M4 18h.01"></path></svg><span>កាលវិភាគ</span></button>
+  <button data-v="cal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>ប្រតិទិន</span></button>
   <button class="add" id="add" aria-label="បន្ថែមថ្មី"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></button>
-  <button data-v="trash" id="trashTab" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>បានលុប</span></button>
+  <button data-v="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg><span>ប្រវត្តិ</span></button>
   <button id="acct"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span>គណនី</span></button>
 </div></nav>
 <div class="scrim" id="mScrim">
@@ -336,7 +336,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* ← ដាក់តំណ Web App (/exec) របស់ Apps Script នៅទីនេះ */
 var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
-var RANGE_KEY="schedule.range",CAL_KEY="schedule.cal",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
+var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","remind6","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
@@ -348,11 +348,12 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",pastPost:"ថ្
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
-var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],trash=null,calS={},calOn=lsGet(CAL_KEY)==="1",view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
+var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+lsSet("schedule.cal",null);   /* key ចាស់ (ប៊ូតុង បញ្ជី/ប្រតិទិន) លែងប្រើ */
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function kh(s){if(LANG==="en")return String(s);return String(s).replace(/\d/g,function(d){return "០១២៣៤៥៦៧៨៩"[d]})}
 var KDAY=["អាទិត្យ","ច័ន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"],KMON=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
@@ -415,7 +416,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ℹ️ មានកម្មវិធីក្នុងពេលល្ងាចដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same evening — check you can make both","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
   "✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on this day","✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on these days",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
-  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter","កត់ត្រាការកែប្រែ":"Change log","អ្នកណាបន្ថែម កែ លុប ឬប្តូរស្ថានភាពកម្មវិធី (៣០០ ចុងក្រោយ)":"Who added, edited, deleted or changed the status of items (last 300)","មិនទាន់មានការកែប្រែទេ។ រាល់ការបន្ថែម កែ លុប នឹងកត់ទុកនៅទីនេះ។":"No changes yet. Every add, edit and delete is recorded here.","បន្ថែម":"Added","ស្ថានភាព":"Status","⚠️ Telegram bot មានបញ្ហា":"⚠️ Telegram bot problem","☰ បញ្ជី":"☰ List","📅 ប្រតិទិន":"📅 Calendar","របៀបមើល":"View","ខែមុន":"Previous month","ខែក្រោយ":"Next month","មិនមានកម្មវិធីនៅថ្ងៃនេះទេ។":"Nothing on this day.","＋ បន្ថែមកម្មវិធីនៅថ្ងៃដែលជ្រើស":"＋ Add on this day",
+  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter","កត់ត្រាការកែប្រែ":"Change log","អ្នកណាបន្ថែម កែ លុប ឬប្តូរស្ថានភាពកម្មវិធី (៣០០ ចុងក្រោយ)":"Who added, edited, deleted or changed the status of items (last 300)","មិនទាន់មានការកែប្រែទេ។ រាល់ការបន្ថែម កែ លុប នឹងកត់ទុកនៅទីនេះ។":"No changes yet. Every add, edit and delete is recorded here.","បន្ថែម":"Added","ស្ថានភាព":"Status","⚠️ Telegram bot មានបញ្ហា":"⚠️ Telegram bot problem","ប្រតិទិន":"Calendar","ប្រវត្តិ និងបានលុប":"History and deleted","ខែមុន":"Previous month","ខែក្រោយ":"Next month","មិនមានកម្មវិធីនៅថ្ងៃនេះទេ។":"Nothing on this day.","＋ បន្ថែមកម្មវិធីនៅថ្ងៃដែលជ្រើស":"＋ Add on this day",
   "ចុចម្តងទៀត":"Tap again","ចុចម្តងទៀតដើម្បីលុប":"Tap again to delete","ចុចម្តងទៀតដើម្បីចាកចេញ":"Tap again to sign out",
   "ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)":"Tap again (a copy stays on this phone)","សូមបញ្ចូលពាក្យសម្ងាត់":"Please enter your password",
   "សូមចូលម្តងទៀត":"Please sign in again","ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ":"Wrong username or password",
@@ -642,16 +643,14 @@ function oldItems(){try{var a=JSON.parse(lsGet(OLD_KEY));return Array.isArray(a)
 function match(i){if(!q)return true;
   return ["title","place","org","people","note","agenda","dress","team","rep"].some(function(f){return String(i[f]||"").toLowerCase().indexOf(q)>=0})}
 function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset[attr]===val)})}
-/* ប្រតិទិនខែ (៤៨)៖ ប៊ូតុង ☰ បញ្ជី / 📅 ប្រតិទិន ក្នុងផ្ទាំង កាលវិភាគ · ប្រវត្តិ · បានលុប (ចងចាំក្នុង schedule.cal)
-   ផ្ទាំងនីមួយៗបង្ហាញតែទិន្នន័យរបស់ខ្លួន; ចំណុចពណ៌លើថ្ងៃ (ខៀវ = ប្រជុំ, លឿង = កម្មវិធី, ប្រផេះ = ម្ចាស់រវល់ សម្រាប់ជំនួយការ)
+/* ប្រតិទិនខែ (៤៨)៖ ផ្ទាំង «ប្រតិទិន» ក្នុងម៉ឺនុយ (view "cal") បង្ហាញកម្មវិធីទាំងអស់ ទាំងនឹងមកដល់ និងកន្លងផុត (ថ្ងៃកន្លងផុតព្រិល)
+   ចំណុចពណ៌លើថ្ងៃ (ខៀវ = ប្រជុំ, លឿង = កម្មវិធី, ប្រផេះ = ម្ចាស់រវល់ សម្រាប់ជំនួយការ)
    ចុចថ្ងៃ → កាតថ្ងៃនោះ; សប្តាហ៍ ច័ន្ទ→អាទិត្យ; ខែ/ថ្ងៃដែលជ្រើស ចងចាំដាច់ពីគ្នាតាមផ្ទាំង (calS) */
 function onDay(i,d){return i.date<=d&&d<=(i.end&&i.end>i.date?i.end:i.date)}
-function calState(){var c=calS[view];if(c)return c;var sel=td,last=function(a){return a.map(function(i){return i.end&&i.end>i.date?i.end:i.date}).sort().pop()};
-  if(view==="history")sel=last(items.filter(function(i){return (i.end||i.date)<td}))||td;
-  else if(view==="trash")sel=last(trash||[])||td;
+function calState(){var c=calS[view];if(c)return c;var sel=td;
   return calS[view]={sel:sel,m:sel.slice(0,8)+"01"}}
 function calHtml(its,mk,busy,add){
-  var c=calState(),y=+c.m.slice(0,4),mo=+c.m.slice(5,7)-1,n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7,en=LANG==="en",dim=view==="list";
+  var c=calState(),y=+c.m.slice(0,4),mo=+c.m.slice(5,7)-1,n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7,en=LANG==="en",dim=true;
   var h='<div class="cal"><div class="calh"><button data-a="calMove" data-n="-1" aria-label="ខែមុន">‹</button><b>'+
     (en?new Date(y,mo,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"ខែ"+KMON[mo]+" ឆ្នាំ"+kh(y))+
     '</b><button data-a="calMove" data-n="1" aria-label="ខែក្រោយ">›</button></div><div class="calg">';
@@ -675,23 +674,22 @@ function render(){
   if(!me)return;
   $("#today").textContent=fmtDate(td);
   $("#who").textContent=me.name+(me.username?" (@"+me.username+")":"")+" · "+T(isOwner()?"ម្ចាស់":"ជំនួយការ");$("#meName").innerHTML=esc(me.name)+'<small>'+(isOwner()?"ម្ចាស់":"ជំនួយការ")+'</small>';
-  $("#trashTab").hidden=!isOwner();
+  $("#hseg").hidden=!isOwner()||(view!=="history"&&view!=="trash");
   var up=items.filter(function(i){return !i.post&&(i.end||i.date)>=td});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
   $("#nEvent").textContent=kh(up.filter(function(i){return i.k==="event"}).length);
   var kf=((kindF==="yes"||kindF==="rep")&&view!=="history")?"all":kindF;
-  document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===view?"page":"false")});pressed("#ranges","r",range);pressed("#kinds","k",kf);
-  pressed("#vmode","m",calOn?"cal":"list");
-  $("#ranges").hidden=view!=="list"||calOn;$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=$("#repOnly").hidden=view!=="history";
-  if(view==="trash"){if(calOn&&trash!==null){$("#list").innerHTML=calHtml(trash,trashCard,[],false);return}renderTrash();return}
+  var nv=view==="trash"?"history":view;document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===nv?"page":"false")});pressed("#hseg","v",view);pressed("#ranges","r",range);pressed("#kinds","k",kf);
+  $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=$("#repOnly").hidden=view!=="history";
+  if(view==="trash"){renderTrash();return}
   var v,h="",last="";
   var kOk=function(i){return kf==="all"||(kf==="yes"||kf==="rep"?i.att===kf:i.k===kf)};
-  if(calOn){   /* ប្រតិទិន៖ កាលវិភាគ = កម្មវិធីមិនទាន់កន្លងផុត (+ លើកពេលខាងលើ), ប្រវត្តិ = កម្មវិធីកន្លងផុត */
-    var hist=view==="history",pre="";
-    if(!hist)items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
+  if(view==="cal"){   /* ប្រតិទិន៖ កម្មវិធីទាំងអស់ (នឹងមកដល់ + កន្លងផុត); លើកពេលដែលមិនទាន់ហួសថ្ងៃដើម នៅខាងលើ */
+    var pre="";
+    items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
       if(!n)pre+='<div class="day">⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី</div>';pre+=card(i)});
-    var its=items.filter(function(i){return (hist?(i.end||i.date)<td:!i.post&&(i.end||i.date)>=td)&&kOk(i)&&match(i)});
-    $("#list").innerHTML=healthHtml()+pre+calHtml(its,card,hist?[]:busyL,!hist);return}
+    var its=items.filter(function(i){return !(i.post&&(i.end||i.date)>=td)&&kOk(i)&&match(i)});
+    $("#list").innerHTML=healthHtml()+pre+calHtml(its,card,busyL,true);return}
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
     v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){return{i:i,k:i.date}})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
@@ -713,8 +711,8 @@ function render(){
     '<div class="acts"><button class="ok" data-a="upload">ផ្ទុកឡើង server</button><button data-a="skipold">មិនយក</button></div></div>'+h;
   $("#list").innerHTML=healthHtml()+h;
 }
-/* ផ្ទាំងព្រមាន bot ខូច (តែម្ចាស់ ក្នុងផ្ទាំងកាលវិភាគ) */
-function healthHtml(){return isOwner()&&view==="list"&&health.length?'<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
+/* ផ្ទាំងព្រមាន bot ខូច (តែម្ចាស់ ក្នុងផ្ទាំងកាលវិភាគ និងប្រតិទិន) */
+function healthHtml(){return isOwner()&&(view==="list"||view==="cal")&&health.length?'<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
   health.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':""}
 function renderTrash(){
   if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកកម្មវិធីដែលបានលុប...</div>';return}
@@ -726,9 +724,9 @@ function trashCard(i){
     '<p class="meta">'+esc(fmtDate(i.date))+(i.time?" · "+kh(esc(i.time)):"")+'</p></div></div>'+
     '<p class="by">'+(i.deletedBy?"លុបដោយ "+esc(i.deletedBy):"បានលុប")+(i.deletedAt?" ("+esc(fmtDate(i.deletedAt))+")":"")+(i.createdBy?" · បង្កើតដោយ "+esc(i.createdBy):"")+'</p>'+
     '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}
-$("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;
-  view=b.dataset.v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)};
-$("#vmode").onclick=function(e){var b=e.target.closest("button[data-m]");if(!b)return;calOn=b.dataset.m==="cal";lsSet(CAL_KEY,calOn?"1":null);render()};
+function go(v){view=v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)}
+$("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)};
+$("#hseg").onclick=function(e){var b=e.target.closest("button[data-v]");if(b&&b.dataset.v!==view)go(b.dataset.v)};
 $("#ranges").onclick=function(e){var b=e.target.closest("button[data-r]");if(!b)return;range=b.dataset.r;lsSet(RANGE_KEY,range);render()};
 $("#kinds").onclick=function(e){var b=e.target.closest("button[data-k]");if(!b)return;kindF=b.dataset.k;lsSet(KIND_KEY,kindF);render()};
 $("#q").oninput=function(){q=this.value.trim().toLowerCase();render()};
