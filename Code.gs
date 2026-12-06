@@ -323,8 +323,10 @@ function ocrText_(fileId) {                            // ចម្លងជា 
   finally { DriveApp.getFileById(id).setTrashed(true); }
 }
 function ocrTest(n) {
-  const it = folder_('FILES_FOLDER', 'Kalvipheak files').getFiles(), list = [];
+  const dir = folder_('FILES_FOLDER', 'Kalvipheak files'), it = dir.getFiles(), list = [];
   while (it.hasNext()) { const f = it.next(); if (/^(image\/|application\/pdf)/.test(f.getMimeType())) list.push(f); }
+  Logger.log('📁 ' + dir.getName() + ' (' + dir.getUrl() + ')៖ រូប/PDF ' + list.length + ' ឯកសារ');
+  if (!list.length) { Logger.log('⚠️ មិនទាន់មានលិខិតទេ។ ភ្ជាប់លិខិតអញ្ជើញ (📎) ក្នុង app ឬដាក់រូប/PDF ក្នុង folder ខាងលើ រួចរត់ម្តងទៀត។'); return; }
   list.sort((a, b) => b.getDateCreated() - a.getDateCreated()).slice(0, n || 3).forEach(f => {
     let text = '';
     try { text = ocrText_(f.getId()); } catch (x) { Logger.log('❌ ' + f.getName() + ': ' + x); return; }
