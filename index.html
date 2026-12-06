@@ -691,7 +691,7 @@ function render(){
     if(!hist)items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
       if(!n)pre+='<div class="day">⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី</div>';pre+=card(i)});
     var its=items.filter(function(i){return (hist?(i.end||i.date)<td:!i.post&&(i.end||i.date)>=td)&&kOk(i)&&match(i)});
-    $("#list").innerHTML=pre+calHtml(its,card,hist?[]:busyL,!hist);return}
+    $("#list").innerHTML=healthHtml()+pre+calHtml(its,card,hist?[]:busyL,!hist);return}
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
     v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){return{i:i,k:i.date}})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
@@ -711,10 +711,11 @@ function render(){
   var n=isOwner()&&view==="list"?oldItems().length:0;
   if(n)h='<div class="banner">មានកម្មវិធី '+kh(n)+' ដែលរក្សាទុកតែក្នុងទូរសព្ទនេះ (ពីកំណែមុន)។ ផ្ទុកឡើង server ដើម្បីឱ្យជំនួយការ និង Telegram ឃើញ។'+
     '<div class="acts"><button class="ok" data-a="upload">ផ្ទុកឡើង server</button><button data-a="skipold">មិនយក</button></div></div>'+h;
-  if(isOwner()&&view==="list"&&health.length)h='<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
-    health.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'+h;
-  $("#list").innerHTML=h;
+  $("#list").innerHTML=healthHtml()+h;
 }
+/* ផ្ទាំងព្រមាន bot ខូច (តែម្ចាស់ ក្នុងផ្ទាំងកាលវិភាគ) */
+function healthHtml(){return isOwner()&&view==="list"&&health.length?'<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
+  health.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':""}
 function renderTrash(){
   if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកកម្មវិធីដែលបានលុប...</div>';return}
   var h=trash.slice().sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(trashCard).join("");
