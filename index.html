@@ -93,6 +93,29 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .acts .ok{color:var(--ok);border-color:var(--ok)}
 .acts .del{color:var(--bad)}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
+.vmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.vmode button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer}
+.vmode button[aria-pressed="true"]{background:var(--card);box-shadow:var(--shadow);font-weight:700}
+.cal{background:var(--card);border:1px solid var(--cardline);border-radius:16px;box-shadow:var(--shadow);padding:10px 10px 8px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.calh b{font-size:1rem}
+.calh button{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.4rem;line-height:1;cursor:pointer}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.calw{font-size:.72rem;color:var(--mute);padding:2px 0}
+.cald{min-height:50px;border:0;background:none;border-radius:12px;font:inherit;font-size:.92rem;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:5px 0 3px}
+.cald.past{color:var(--mute)}
+.cald.past .cdots{opacity:.55}
+.cald .n{min-width:26px;border-radius:13px;padding:0 4px;border:1.5px solid transparent}
+.cald.today .n{border-color:var(--ink);font-weight:700}
+.cald[aria-pressed="true"]{background:var(--soft)}
+.cald[aria-pressed="true"] .n{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.cdots{display:flex;gap:3px;height:7px;margin-top:4px;align-items:center}
+.cdots i{width:7px;height:7px;border-radius:4px;background:var(--meet)}
+.cdots i.e{background:var(--event)}
+.cdots i.b{background:var(--mute)}
+.cdots small{font-size:.62rem;color:var(--mute);line-height:7px}
+.busyl{background:var(--card);border:1px solid var(--cardline);border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-bottom:10px;color:var(--mute);display:flex;justify-content:space-between}
+.caladd{width:100%;min-height:48px;border:1.5px dashed var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;cursor:pointer;margin:2px 0 8px}
 .banner{background:var(--card);border:1px dashed var(--event);border-radius:12px;padding:12px;margin-bottom:12px;font-size:.92rem}
 /* ម៉ឺនុយខាងក្រោម */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -165,6 +188,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="sum">
       <div><b id="nMeet">០</b><span>ប្រជុំនឹងមកដល់</span></div>
       <div><b id="nEvent">០</b><span>កម្មវិធីនឹងមកដល់</span></div>
+    </div>
+    <div class="vmode" id="vmode" role="group" aria-label="របៀបមើល">
+      <button data-m="list">☰ បញ្ជី</button>
+      <button data-m="cal">📅 ប្រតិទិន</button>
     </div>
     <div class="tabs" id="ranges" role="group" aria-label="រយៈពេល">
       <button data-r="all">ទាំងអស់</button>
@@ -292,7 +319,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* ← ដាក់តំណ Web App (/exec) របស់ Apps Script នៅទីនេះ */
 var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
-var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
+var RANGE_KEY="schedule.range",CAL_KEY="schedule.cal",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","remind6","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
@@ -304,7 +331,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",pastPost:"ថ្
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
-var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],trash=null,view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
+var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],trash=null,calS={},calOn=lsGet(CAL_KEY)==="1",view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -371,7 +398,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ℹ️ មានកម្មវិធីក្នុងពេលល្ងាចដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same evening — check you can make both","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
   "✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on this day","✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on these days",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
-  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter",
+  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter","☰ បញ្ជី":"☰ List","📅 ប្រតិទិន":"📅 Calendar","របៀបមើល":"View","ខែមុន":"Previous month","ខែក្រោយ":"Next month","មិនមានកម្មវិធីនៅថ្ងៃនេះទេ។":"Nothing on this day.","＋ បន្ថែមកម្មវិធីនៅថ្ងៃដែលជ្រើស":"＋ Add on this day",
   "ចុចម្តងទៀត":"Tap again","ចុចម្តងទៀតដើម្បីលុប":"Tap again to delete","ចុចម្តងទៀតដើម្បីចាកចេញ":"Tap again to sign out",
   "ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)":"Tap again (a copy stays on this phone)","សូមបញ្ចូលពាក្យសម្ងាត់":"Please enter your password",
   "សូមចូលម្តងទៀត":"Please sign in again","ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ":"Wrong username or password",
@@ -586,6 +613,35 @@ function oldItems(){try{var a=JSON.parse(lsGet(OLD_KEY));return Array.isArray(a)
 function match(i){if(!q)return true;
   return ["title","place","org","people","note","agenda","dress","team","rep"].some(function(f){return String(i[f]||"").toLowerCase().indexOf(q)>=0})}
 function pressed(sel,attr,val){document.querySelectorAll(sel+" button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset[attr]===val)})}
+/* ប្រតិទិនខែ (៤៨)៖ ប៊ូតុង ☰ បញ្ជី / 📅 ប្រតិទិន ក្នុងផ្ទាំង កាលវិភាគ · ប្រវត្តិ · បានលុប (ចងចាំក្នុង schedule.cal)
+   ផ្ទាំងនីមួយៗបង្ហាញតែទិន្នន័យរបស់ខ្លួន; ចំណុចពណ៌លើថ្ងៃ (ខៀវ = ប្រជុំ, លឿង = កម្មវិធី, ប្រផេះ = ម្ចាស់រវល់ សម្រាប់ជំនួយការ)
+   ចុចថ្ងៃ → កាតថ្ងៃនោះ; សប្តាហ៍ ច័ន្ទ→អាទិត្យ; ខែ/ថ្ងៃដែលជ្រើស ចងចាំដាច់ពីគ្នាតាមផ្ទាំង (calS) */
+function onDay(i,d){return i.date<=d&&d<=(i.end&&i.end>i.date?i.end:i.date)}
+function calState(){var c=calS[view];if(c)return c;var sel=td,last=function(a){return a.map(function(i){return i.end&&i.end>i.date?i.end:i.date}).sort().pop()};
+  if(view==="history")sel=last(items.filter(function(i){return (i.end||i.date)<td}))||td;
+  else if(view==="trash")sel=last(trash||[])||td;
+  return calS[view]={sel:sel,m:sel.slice(0,8)+"01"}}
+function calHtml(its,mk,busy,add){
+  var c=calState(),y=+c.m.slice(0,4),mo=+c.m.slice(5,7)-1,n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7,en=LANG==="en",dim=view==="list";
+  var h='<div class="cal"><div class="calh"><button data-a="calMove" data-n="-1" aria-label="ខែមុន">‹</button><b>'+
+    (en?new Date(y,mo,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"ខែ"+KMON[mo]+" ឆ្នាំ"+kh(y))+
+    '</b><button data-a="calMove" data-n="1" aria-label="ខែក្រោយ">›</button></div><div class="calg">';
+  (en?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:["ច","អ","ព","ព្រ","សុ","ស","អា"]).forEach(function(w){h+='<span class="calw">'+w+'</span>'});
+  for(var k=0;k<off;k++)h+='<span></span>';
+  for(var d=1;d<=n;d++){var ds=iso(new Date(y,mo,d)),a=its.filter(function(i){return onDay(i,ds)}),
+      b=busy.filter(function(i){return onDay(i,ds)}).length,cnt=a.length+b,dots="",m=0;
+    a.forEach(function(i){if(m<3){dots+='<i'+(i.k==="event"?' class="e"':"")+'></i>';m++}});
+    for(k=0;k<b&&m<3;k++,m++)dots+='<i class="b"></i>';
+    if(cnt>3)dots+='<small>+</small>';
+    h+='<button class="cald'+(dim&&ds<td?" past":"")+(ds===td?" today":"")+'" data-a="calDay" data-d="'+ds+'" aria-pressed="'+(ds===c.sel)+'"'+
+      ' aria-label="'+esc(fmtDate(ds))+(cnt?" · "+kh(cnt):"")+'"><span class="n">'+kh(d)+'</span><span class="cdots">'+dots+'</span></button>'}
+  h+='</div></div><div class="day">'+(c.sel===td?"ថ្ងៃនេះ · ":c.sel===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(c.sel))+'</div>';
+  var a=its.filter(function(i){return onDay(i,c.sel)}).concat(busy.filter(function(i){return onDay(i,c.sel)}).map(function(i){return{busy:1,time:i.time,endTime:i.endTime}}))
+      .sort(function(x,z){return (x.time||"99:99")<(z.time||"99:99")?-1:1});
+  a.forEach(function(i){h+=i.busy?'<div class="busyl"><span>⛔ រវល់</span><span>'+esc(tspan(i))+'</span></div>':mk(i,c.sel)});
+  if(!a.length)h+='<div class="empty" style="padding:20px 10px">មិនមានកម្មវិធីនៅថ្ងៃនេះទេ។</div>';
+  if(add&&c.sel>=td)h+='<button class="caladd" data-a="calAdd">＋ បន្ថែមកម្មវិធីនៅថ្ងៃដែលជ្រើស</button>';
+  return h}
 function render(){
   if(!me)return;
   $("#today").textContent=fmtDate(td);
@@ -596,10 +652,17 @@ function render(){
   $("#nEvent").textContent=kh(up.filter(function(i){return i.k==="event"}).length);
   var kf=((kindF==="yes"||kindF==="rep")&&view!=="history")?"all":kindF;
   document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===view?"page":"false")});pressed("#ranges","r",range);pressed("#kinds","k",kf);
-  $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=$("#repOnly").hidden=view!=="history";
-  if(view==="trash"){renderTrash();return}
+  pressed("#vmode","m",calOn?"cal":"list");
+  $("#ranges").hidden=view!=="list"||calOn;$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=$("#repOnly").hidden=view!=="history";
+  if(view==="trash"){if(calOn&&trash!==null){$("#list").innerHTML=calHtml(trash,trashCard,[],false);return}renderTrash();return}
   var v,h="",last="";
   var kOk=function(i){return kf==="all"||(kf==="yes"||kf==="rep"?i.att===kf:i.k===kf)};
+  if(calOn){   /* ប្រតិទិន៖ កាលវិភាគ = កម្មវិធីមិនទាន់កន្លងផុត (+ លើកពេលខាងលើ), ប្រវត្តិ = កម្មវិធីកន្លងផុត */
+    var hist=view==="history",pre="";
+    if(!hist)items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
+      if(!n)pre+='<div class="day">⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី</div>';pre+=card(i)});
+    var its=items.filter(function(i){return (hist?(i.end||i.date)<td:!i.post&&(i.end||i.date)>=td)&&kOk(i)&&match(i)});
+    $("#list").innerHTML=pre+calHtml(its,card,hist?[]:busyL,!hist);return}
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
     v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){return{i:i,k:i.date}})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
@@ -623,15 +686,17 @@ function render(){
 }
 function renderTrash(){
   if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកកម្មវិធីដែលបានលុប...</div>';return}
-  var h=trash.slice().sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){
+  var h=trash.slice().sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(trashCard).join("");
+  $("#list").innerHTML=h||'<div class="empty">មិនមានកម្មវិធីដែលបានលុបទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។</div>';
+}
+function trashCard(i){
     return '<article class="item '+(i.k==="event"?"event":"meet")+'"><div class="row"><div><p class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</p>'+
     '<p class="meta">'+esc(fmtDate(i.date))+(i.time?" · "+kh(esc(i.time)):"")+'</p></div></div>'+
     '<p class="by">'+(i.deletedBy?"លុបដោយ "+esc(i.deletedBy):"បានលុប")+(i.deletedAt?" ("+esc(fmtDate(i.deletedAt))+")":"")+(i.createdBy?" · បង្កើតដោយ "+esc(i.createdBy):"")+'</p>'+
-    '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}).join("");
-  $("#list").innerHTML=h||'<div class="empty">មិនមានកម្មវិធីដែលបានលុបទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។</div>';
-}
+    '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}
 $("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;
   view=b.dataset.v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)};
+$("#vmode").onclick=function(e){var b=e.target.closest("button[data-m]");if(!b)return;calOn=b.dataset.m==="cal";lsSet(CAL_KEY,calOn?"1":null);render()};
 $("#ranges").onclick=function(e){var b=e.target.closest("button[data-r]");if(!b)return;range=b.dataset.r;lsSet(RANGE_KEY,range);render()};
 $("#kinds").onclick=function(e){var b=e.target.closest("button[data-k]");if(!b)return;kindF=b.dataset.k;lsSet(KIND_KEY,kindF);render()};
 $("#q").oninput=function(){q=this.value.trim().toLowerCase();render()};
@@ -773,6 +838,10 @@ $("#save").onclick=function(){
 $("#list").onclick=function(e){
   var b=e.target.closest("button[data-a]");if(!b||b.disabled)return;
   var a=b.dataset.a,id=b.dataset.id;
+  if(a==="calDay"){calState().sel=b.dataset.d;render();return}
+  if(a==="calMove"){var cs=calState(),cm=new Date(+cs.m.slice(0,4),+cs.m.slice(5,7)-1+(+b.dataset.n),1);cs.m=iso(cm);
+    cs.sel=cs.m.slice(0,7)===td.slice(0,7)?td:cs.m;render();return}
+  if(a==="calAdd"){var sd=calState().sel;openSheet();$("#fDate").value=sd;$("#fEnd").min=sd;dayInfo();return}
   if(a==="upload"){upload(b);return}
   if(a==="skipold"){sure(b,"ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)",function(){
     lsSet(OLD_KEY+".backup",lsGet(OLD_KEY));lsSet(OLD_KEY,null);render()});return}
