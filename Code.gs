@@ -7,13 +7,13 @@
 const TZ = 'Asia/Phnom_Penh';
 const P = PropertiesService.getScriptProperties();
 const COLS = ['id','k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note',
-  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files','rep','endTime'];
+  'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files','rep','endTime','post'];
 // remind1d/sent1d/remind6/sent6/done លែងប្រើហើយ (ជំនួសដោយសារសរុប ១៨:០០ និង att) តែទុកជួរ កុំឱ្យខូចលំដាប់
-const FMT = 'A:AF';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
+const FMT = 'A:AG';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
 const ATT = { yes: '✅ ចូលរួម', rep: '👤 ចាត់តំណាង', no: '❌ មិនចូលរួម', '': '⏳ រង់ចាំការសម្រេច' };
 const att_ = v => (v === 'yes' || v === 'rep' || v === 'no') ? v : '';
 const status_ = o => att_(o.att) === 'rep' ? ATT.rep + (o.rep ? '៖ ' + o.rep : '') : ATT[att_(o.att)];   // «ចាត់តំណាង៖ ឈ្មោះ»
-const free_ = o => att_(o.att) === 'rep' || att_(o.att) === 'no';   // ម្ចាស់មិនទៅផ្ទាល់ → មិនរាប់ម៉ោងជាន់
+const free_ = o => att_(o.att) === 'rep' || att_(o.att) === 'no' || o.post === 'Y';   // ម្ចាស់មិនទៅផ្ទាល់ ឬលើកពេល → មិនរាប់ម៉ោងជាន់
 const MAX_FILE = 5 * 1024 * 1024;
 const TEXT_FIELDS = ['k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note'];
 const DAYS = ['ថ្ងៃអាទិត្យ','ថ្ងៃច័ន្ទ','ថ្ងៃអង្គារ','ថ្ងៃពុធ','ថ្ងៃព្រហស្បតិ៍','ថ្ងៃសុក្រ','ថ្ងៃសៅរ៍'];
@@ -156,7 +156,7 @@ function users_api_(b, u) {
 function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function pub_(o) {
   const x = {}; COLS.forEach(c => x[c] = o[c]);
-  ['secret', 'done', 'remind1d', 'remind30'].forEach(c => x[c] = o[c] === 'Y');
+  ['secret', 'done', 'remind1d', 'remind30', 'post'].forEach(c => x[c] = o[c] === 'Y');
   x.att = att_(o.att);
   x.files = files_(o);
   return x;
@@ -218,7 +218,9 @@ function api_(b) {
     const keep = nf.map(f => f.id);
     files_(cur).filter(f => keep.indexOf(f.id) < 0).forEach(f => trashFile_(f.id));
     o.files = nf.length ? JSON.stringify(nf) : '';
-    if (cur && (cur.date !== o.date || cur.time !== o.time)) { o.sent30 = ''; }
+    if (old && (old.date !== o.date || old.time !== o.time)) { o.sent30 = ''; }   // old = ច្បាប់ចម្លងមុនកែ (cur គឺ o ដដែល)
+    // លើកពេល៖ ដាក់ថ្ងៃ/ម៉ោងថ្មី → ប្រព្រឹត្តទៅវិញ (សារ «✏️ ប្តូរកាលវិភាគ» ធម្មតា)
+    o.post = old && old.post === 'Y' && old.date === o.date && old.end === o.end && old.time === o.time ? 'Y' : '';
     const s = sheet_('Events');
     const row = cur ? cur._row : s.getLastRow() + 1;
     s.getRange(row, 1, 1, COLS.length).setValues([COLS.map(c => o[c] || '')]);
@@ -237,6 +239,19 @@ function api_(b) {
     // ចាត់តំណាងថ្មី/ប្តូរអ្នកតំណាង → ជូនដំណឹង group (មិនមែនសម្ងាត់ និងមិនទាន់កន្លងផុត)
     if (v === 'rep' && (att_(o.att) !== 'rep' || o.rep !== rep) && o.secret !== 'Y' && last_(o) >= today_())
       note = '👤 ចាត់តំណាង\n' + head_(o) + '\n👤 តំណាង៖ ' + rep;
+    return { ok: true };
+  });
+
+  if (b.action === 'post') return lock_(() => {         // លើកពេល (មិនទាន់កំណត់ថ្ងៃថ្មី)៖ ម្ចាស់ និងជំនួយការ
+    const o = find(b.id);
+    if (!o || o.deleted === 'Y') return { ok: false, error: 'notfound' };
+    if (o.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
+    const v = b.on ? 'Y' : '';
+    if ((o.post || '') === v) return { ok: true };
+    const s = sheet_('Events');
+    s.getRange(o._row, COLS.indexOf('post') + 1).setValue(v);
+    s.getRange(o._row, COLS.indexOf('updatedBy') + 1).setValue(u.name);
+    note = v ? '⏸ លើកពេល (មិនទាន់កំណត់ថ្ងៃថ្មី)\n' + head_(o) : '▶️ ប្រព្រឹត្តទៅតាមកាលវិភាគដើមវិញ\n' + head_(o);
     return { ok: true };
   });
 
@@ -382,7 +397,7 @@ function short_(o, seq, dn) {
   return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
 }
 function blocks_(from, to, head, empty) {
-  const ev = rows_().filter(o => o.deleted !== 'Y' && o.date && last_(o) >= from && o.date <= to);
+  const ev = rows_().filter(o => o.deleted !== 'Y' && o.post !== 'Y' && o.date && last_(o) >= from && o.date <= to);
   if (!ev.length) return [empty || head + '\n\n📭 មិនមានកម្មវិធី'];
   const byDay = {};
   ev.forEach(o => {
@@ -504,7 +519,7 @@ function checkReminders() {
   // បើបរាជ័យ សាកម្តងទៀតក្នុង ៥ នាទីបន្ទាប់; ពិនិត្យថ្ងៃនេះ និងថ្ងៃស្អែក (កម្មវិធីម៉ោង ០០:៣០ ជូនដំណឹងពីយប់មុន)
   const s = sheet_('Events');
   rows_().forEach(o => {
-    if (o.deleted === 'Y' || !o.date || o.remind30 !== 'Y') return;
+    if (o.deleted === 'Y' || o.post === 'Y' || !o.date || o.remind30 !== 'Y') return;
     if (!HM.test(o.time)) return;
     const done = sentDay_(o), N = nth_(o.date, last_(o));
     [today, tmr].forEach(d => {
