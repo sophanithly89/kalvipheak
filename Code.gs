@@ -184,6 +184,7 @@ function api_(b) {
     return { ok: true, items: all.filter(o => o.deleted === 'Y').map(pub_) };
 
   if (b.action === 'upload') return upload_(b);
+  if (b.action === 'scan') return scan_(b);
 
   let note = '';                                        // សារទៅ group ផ្ញើក្រោយដោះ lock
   const out = (() => {
@@ -301,6 +302,14 @@ function upload_(b) {
   const file = folder_('FILES_FOLDER', 'Kalvipheak files').createFile(Utilities.newBlob(bytes, mime, name));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);   // អ្នកមានតំណមើលបាន
   return { ok: true, file: { id: file.getId(), name: name, url: 'https://drive.google.com/file/d/' + file.getId() + '/view' } };
+}
+/* ស្កេនលិខិត៖ ផ្ទុកឡើងដូច upload_ រួចអាន OCR ហើយស្រង់វាល (មិនរក្សាទុកកម្មវិធី — app បំពេញទម្រង់ឱ្យអ្នកប្រើពិនិត្យ);
+   OCR បរាជ័យ → នៅតែភ្ជាប់ឯកសារ ហើយ fields = null */
+function scan_(b) {
+  const r = upload_(b);
+  if (!r.ok) return r;
+  try { r.fields = parseLetter_(ocrText_(r.file.id)); } catch (x) { Logger.log('scan: ' + x); r.fields = null; }
+  return r;
 }
 function trashFile_(id) {                               // ដាក់ធុងសំរាម តែឯកសារក្នុង folder របស់ app ប៉ុណ្ណោះ
   try {
