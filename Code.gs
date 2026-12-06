@@ -31,6 +31,7 @@ function setup() {
   us.getRange('A:F').setNumberFormat('@');
   if (us.getLastRow() < 1) us.getRange(1, 1, 1, UCOLS.length).setValues([UCOLS]);
   if (us.getLastRow() < 2) us.appendRow([Utilities.getUuid().slice(0, 8), 'ម្ចាស់', 'owner']);
+  holSheet_();
   if (!P.getProperty('TG_SECRET')) P.setProperty('TG_SECRET', Utilities.getUuid().replace(/-/g, ''));
 }
 /* Telegram ប្រើ polling (pollTelegram រាល់ ១ នាទី) មិនប្រើ webhook ទេ
@@ -211,7 +212,8 @@ function api_(b) {
                 items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
     // ជំនួយការ៖ ឃើញតែ ថ្ងៃ/ម៉ោង របស់កម្មវិធីសម្ងាត់ (សម្រាប់ព្រមានម៉ោងជាន់គ្នា) គ្មានឈ្មោះ ឬព័ត៌មានផ្សេង
     r.holidays = hols_();                               // ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (សាធារណៈ គ្រប់តួនាទី)
-    if (owner) { const h = health_(); if (h.length) r.health = h; }
+    if (owner) { const h = health_(); if (h.length) r.health = h;
+                 const d = holDraft_(); if (d && d.items.length) r.holDraft = d.items; }
     if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y' && !free_(o)).map(o => ({ date: o.date, end: o.end, time: o.time, endTime: o.endTime }));
     return r;
   }
@@ -486,15 +488,45 @@ function parseLetter_(raw) {
 /* ───────── ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (៥៥) ─────────
    ផ្ទាំង Holidays (date | end | name); ម្ចាស់បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ — app មិនគណនាថ្ងៃបុណ្យចន្ទគតិទេ */
 const HCOLS = ['date', 'end', 'name'], ISO = /^\d{4}-\d{2}-\d{2}$/, HOL_MAX = 200;
+/* ថ្ងៃពី Sheet៖ ម្ចាស់អាចវាយផ្ទាល់ក្នុងផ្ទាំង Holidays ជា yyyy-mm-dd ឬ dd/mm/yyyy (លេខខ្មែរក៏បាន) ឬជាកាលបរិច្ឆេទ Sheets */
+function holDate_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v) ? '' : iso_(v);
+  const t = String(v || '').trim().replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+  if (ISO.test(t)) return t;
+  const m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(t);
+  if (!m) return '';
+  const s = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s ? s : '';
+}
+function holSheet_() {                                  // ផ្ទាំង Holidays (បង្កើតបើមិនទាន់មាន)
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName('Holidays');
+  if (!s) {
+    s = ss.insertSheet('Holidays'); s.getRange('A:C').setNumberFormat('@'); s.getRange(1, 1, 1, 3).setValues([HCOLS]); s.setFrozenRows(1);
+    try { s.getRange(1, 1).setNote('date / end៖ yyyy-mm-dd ឬ dd/mm/yyyy (end ទុកទទេ បើមួយថ្ងៃ) · name៖ ឈ្មោះបុណ្យ'); } catch (x) {}
+  }
+  return s;
+}
 function hols_() {
   const s = sheet_('Holidays');
   if (!s || s.getLastRow() < 2) return [];
-  return s.getRange(2, 1, s.getLastRow() - 1, 3).getDisplayValues()
-    .map(r => ({ date: String(r[0]).trim(), end: String(r[1]).trim(), name: String(r[2]).trim() }))
+  return s.getRange(2, 1, s.getLastRow() - 1, 3).getValues()
+    .map(r => ({ date: holDate_(r[0]), end: holDate_(r[1]), name: String(r[2]).replace(/\s+/g, ' ').trim() }))
     .filter(h => ISO.test(h.date) && h.name).map(h => ({ date: h.date, end: ISO.test(h.end) && h.end > h.date ? h.end : '', name: h.name }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 const holLast_ = h => h.end || h.date;
+function holWrite_(a, u) {                              // សរសេរបញ្ជី (បានផ្ទៀងផ្ទាត់ដោយ holClean_) ជំនួសផ្ទាំង Holidays
+  const s = holSheet_();
+  s.clearContents(); s.getRange(1, 1, 1, 3).setValues([HCOLS]);
+  if (a.length) s.getRange(2, 1, a.length, 3).setValues(a.map(h => [h.date, h.end, h.name]));
+  log_(u, 'ថ្ងៃឈប់សម្រាក', { id: '', title: '' }, kh_(a.length) + ' ថ្ងៃបុណ្យ');
+}
+/* បញ្ជីព្រាងពី Telegram (ម្ចាស់ forward អនុក្រឹត្យទៅ bot)៖ HOL_DRAFT = {at, items}; ច្រើនទំព័រក្នុង ៣០ នាទី បញ្ចូលគ្នា */
+const DRAFT_MS = 30 * 6e4;
+function holDraft_() {
+  try { const d = JSON.parse(P.getProperty('HOL_DRAFT') || 'null'); return d && Array.isArray(d.items) ? d : null; } catch (x) { return null; }
+}
 function holOn_(d, hs) {                                // ថ្ងៃឈប់សម្រាកនៅថ្ងៃ d → «ឈ្មោះ (ថ្ងៃទី១ នៃ ៣ ថ្ងៃ)» ឬ ''
   return hs.filter(h => h.date <= d && d <= holLast_(h))
     .map(h => h.name + dayN_({ n: nth_(h.date, d), N: nth_(h.date, holLast_(h)) })).join(' · ');
@@ -517,14 +549,11 @@ function holApi_(b, u) {
   if (b.action === 'holSave') return lock_(() => {     // ជំនួសបញ្ជីទាំងមូល
     const a = holClean_(b.items);
     if (!a) return { ok: false, error: 'badHol' };
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let s = ss.getSheetByName('Holidays');
-    if (!s) { s = ss.insertSheet('Holidays'); s.getRange('A:C').setNumberFormat('@'); s.setFrozenRows(1); }
-    s.clearContents(); s.getRange(1, 1, 1, 3).setValues([HCOLS]);
-    if (a.length) s.getRange(2, 1, a.length, 3).setValues(a.map(h => [h.date, h.end, h.name]));
-    log_(u, 'ថ្ងៃឈប់សម្រាក', { id: '', title: '' }, kh_(a.length) + ' ថ្ងៃបុណ្យ');
+    holWrite_(a, u);
+    if (b.clearDraft) P.deleteProperty('HOL_DRAFT');   // បញ្ជីពី Telegram ត្រូវបានពិនិត្យក្នុង app រួច
     return { ok: true, holidays: a };
   });
+  if (b.action === 'holDraftDrop') { P.deleteProperty('HOL_DRAFT'); return { ok: true }; }
   if (b.action === 'holParse') return { ok: true, items: parseHolidays_(b.text) };
   if (b.action === 'holScan') {                         // ស្កេនប្រកាស៖ OCR → ស្រង់ → លុបឯកសារពី Drive វិញ (មិនរក្សាទុក)
     const r = upload_(b);
@@ -746,12 +775,12 @@ function pollTelegram() {
   if (!l.tryLock(1000)) return;                          // រត់មុននៅមិនទាន់ចប់
   try {
     const r = tgApi_('getUpdates', { offset: Number(P.getProperty('TG_OFFSET') || 0), timeout: 0,
-                                     allowed_updates: ['message', 'edited_message'] });
+                                     allowed_updates: ['message', 'edited_message', 'callback_query'] });
     if (!r.ok) { Logger.log('getUpdates បរាជ័យ: ' + JSON.stringify(r)); if (r.error_code === 409) tgApi_('deleteWebhook', {}); return; }   // 409 = webhook នៅសល់
     P.setProperty('LAST_POLL', String(Date.now()));
     r.result.forEach(u => {
       const m = u.message || u.edited_message;
-      Logger.log('សារ: chat ' + (m && m.chat.id) + ' «' + (m && m.text) + '»');
+      Logger.log('សារ: chat ' + (m ? m.chat.id : u.callback_query && u.callback_query.from.id) + ' «' + (m ? m.text || (m.document ? '📎' : m.photo ? '📷' : '') : 'ប៊ូតុង') + '»');
       P.setProperty('TG_OFFSET', String(u.update_id + 1));                         // កត់មុន ដើម្បីកុំឆ្លើយជាន់
       try { tg_(u); } catch (x) { Logger.log(x); }
     });
@@ -767,7 +796,9 @@ function sendBlocks_(bl) {                               // បំបែកស�
   return ok;
 }
 function tg_(u) {
+  if (u.callback_query) return holCb_(u.callback_query);
   const m = u.message || u.edited_message;
+  if (m && m.chat && m.chat.type === 'private') return u.message ? tgPrivate_(m) : null;   // សារកែ (edited) មិនអានម្តងទៀត
   if (!m || !m.text) return;
   if (String(m.chat.id) !== String(P.getProperty('CHAT_ID')).trim()) {
     Logger.log('មិនឆ្លើយ: សារមកពី chat ' + m.chat.id + ' មិនត្រូវនឹង CHAT_ID ' + P.getProperty('CHAT_ID'));
@@ -784,6 +815,73 @@ function tg_(u) {
   else if (is('month', 'ខែនេះ')) { r = [today, monthEnd_(today)]; title = 'ខែនេះ'; }
   else if (is('all', 'ទាំងអស់')) { r = [today, '9999-12-31']; title = 'ទាំងអស់'; }
   if (r) sendBlocks_(blocks_(r[0], r[1], '📅 កម្មវិធី' + title));
+}
+/* ───────── ថ្ងៃឈប់សម្រាកតាម Telegram ─────────
+   ម្ចាស់ forward អនុក្រឹត្យ (PDF ឬរូបថត) ទៅ bot ក្នុងសារឯកជន → OCR (Drive ដដែល, លុបក្រោយអាន) → បញ្ជីព្រាង HOL_DRAFT
+   → bot ឆ្លើយបញ្ជី + ប៊ូតុង «✅ រក្សាទុក» (បញ្ចូលក្នុងផ្ទាំង Holidays) / «✏️ កែក្នុង app» (app បើកបញ្ជីព្រាងពណ៌លឿង)
+   តែ OWNER_CHAT_ID ប៉ុណ្ណោះ; អ្នកផ្សេងដែលផ្ញើសារឯកជនទៅ bot ទទួលបានតែ id chat របស់ខ្លួន (សម្រាប់កំណត់ OWNER_CHAT_ID) */
+const APP_URL = 'https://kalvipheak-2026.web.app';
+const isOwnerChat_ = id => { const o = String(P.getProperty('OWNER_CHAT_ID') || '').trim(); return !!o && String(id) === o; };
+function dm_(chat, text, markup) {
+  return tgApi_('sendMessage', Object.assign({ chat_id: String(chat), text: text, disable_web_page_preview: true }, markup ? { reply_markup: markup } : {}));
+}
+function tgPrivate_(m) {
+  if (!isOwnerChat_(m.chat.id)) {
+    dm_(m.chat.id, 'ℹ️ bot នេះផ្ញើកាលវិភាគទៅ group ប៉ុណ្ណោះ។\nid chat របស់អ្នក៖ ' + m.chat.id + '\n(ម្ចាស់ app ដាក់លេខនេះជា OWNER_CHAT_ID ក្នុង Script Properties ដើម្បី forward អនុក្រឹត្យថ្ងៃឈប់សម្រាកមក bot)');
+    return;
+  }
+  const doc = m.document && /^(application\/pdf|image\/(jpeg|png|webp))$/.test(m.document.mime_type || '') ? m.document : null;
+  const ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;   // រូបធំបំផុត
+  if (!doc && !ph) {
+    dm_(m.chat.id, '🎉 ថ្ងៃឈប់សម្រាកបុណ្យជាតិ៖ forward អនុក្រឹត្យ (PDF ឬរូបថត) មកទីនេះ ហើយ bot នឹងអានថ្ងៃខែ រួចផ្ញើបញ្ជីឱ្យពិនិត្យ។\nអនុក្រឹត្យច្រើនទំព័រ៖ ផ្ញើរូបទំព័រនីមួយៗ (ក្នុង ៣០ នាទី បញ្ចូលជាបញ្ជីតែមួយ)។');
+    return;
+  }
+  const f = doc || ph, name = doc ? (doc.file_name || 'prakas.pdf') : 'prakas.jpg', mime = doc ? doc.mime_type : 'image/jpeg';
+  if (Number(f.file_size || 0) > MAX_FILE) { dm_(m.chat.id, '⚠️ ឯកសារធំពេក (មិនលើស ៥ MB) សូមផ្ញើជារូបថតទំព័រនីមួយៗ'); return; }
+  let items, fileId = '';
+  try {
+    const g = tgApi_('getFile', { file_id: f.file_id });
+    if (!g.ok || !g.result || !g.result.file_path) throw new Error('getFile ' + JSON.stringify(g).slice(0, 200));
+    const r = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + P.getProperty('BOT_TOKEN') + '/' + g.result.file_path, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('download ' + r.getResponseCode());
+    fileId = folder_('FILES_FOLDER', 'Kalvipheak files').createFile(Utilities.newBlob(r.getContent(), mime, name)).getId();
+    items = parseHolidays_(ocrText_(fileId));
+  } catch (x) {
+    Logger.log('holTg: ' + x);
+    dm_(m.chat.id, '⚠️ អានឯកសារមិនបាន សូមសាកម្តងទៀត ឬបិទភ្ជាប់បញ្ជីក្នុង app (ការកំណត់ → ថ្ងៃឈប់សម្រាកបុណ្យជាតិ)');
+    return;
+  } finally { if (fileId) trashFile_(fileId); }
+  if (!items.length) { dm_(m.chat.id, '⚠️ រកមិនឃើញថ្ងៃខែក្នុងឯកសារនេះ — ថតរូបឱ្យច្បាស់ និងត្រង់ ឬបិទភ្ជាប់បញ្ជីក្នុង app'); return; }
+  const old = holDraft_(), base = old && Date.now() - old.at < DRAFT_MS ? old.items : [];
+  const all = holClean_(base.concat(items)) || items;
+  P.setProperty('HOL_DRAFT', JSON.stringify({ at: Date.now(), items: all }));
+  dm_(m.chat.id, holList_(all, base.length ? '🎉 បញ្ជីថ្ងៃឈប់សម្រាក (បញ្ចូលទំព័រថ្មី · សរុប ' + kh_(all.length) + ')' : '🎉 ថ្ងៃឈប់សម្រាកដែលអានបាន (' + kh_(all.length) + ')') +
+      '\n\nសូមពិនិត្យជាមួយអនុក្រឹត្យ។ ទំព័របន្ទាប់៖ ផ្ញើបន្ថែម (ក្នុង ៣០ នាទី)។',
+    { inline_keyboard: [[{ text: '✅ រក្សាទុក', callback_data: 'hol_save' }], [{ text: '✏️ កែក្នុង app', url: APP_URL + '/#hol' }]] });
+}
+function holList_(a, title) {
+  const d = s => kh_(Number(s.slice(8))) + ' ' + MONTHS[Number(s.slice(5, 7)) - 1] + ' ' + kh_(s.slice(0, 4));
+  return title + '\n' + a.map(h => '• ' + d(h.date) + (h.end ? ' – ' + d(h.end) : '') + ' — ' + h.name).join('\n');
+}
+function holCb_(q) {
+  const ans = t => tgApi_('answerCallbackQuery', { callback_query_id: q.id, text: t });
+  if (q.data !== 'hol_save' || !q.message || !isOwnerChat_(q.message.chat.id) || !isOwnerChat_(q.from.id)) { ans('⛔'); return; }
+  const d = holDraft_();
+  if (!d || !d.items.length) { ans('មិនមានបញ្ជីរង់ចាំទេ (បានរក្សាទុក ឬបោះបង់រួច)'); return; }
+  const n = lock_(() => {
+    const cur = hols_(), have = {};
+    cur.forEach(h => have[h.date + '|' + h.name] = 1);
+    const add = d.items.filter(h => !have[h.date + '|' + h.name]);
+    const a = holClean_(cur.concat(add));
+    if (!a) return -1;
+    holWrite_(a, { name: 'Telegram (ម្ចាស់)' });
+    P.deleteProperty('HOL_DRAFT');
+    return add.length;
+  });
+  if (n < 0) { ans('⚠️ បញ្ជីមិនត្រឹមត្រូវ សូមកែក្នុង app'); return; }
+  ans('✅ បានរក្សាទុក');
+  tgApi_('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+  dm_(q.message.chat.id, '✅ បានរក្សាទុកថ្ងៃឈប់សម្រាក ' + kh_(n) + ' ថ្មី។ មើល ឬកែក្នុង app៖ ការកំណត់ → ថ្ងៃឈប់សម្រាកបុណ្យជាតិ');
 }
 /* រត់ម្តង៖ កំណត់ម៉ឺនុយពាក្យបញ្ជា (ប៊ូតុង «/») និងប៊ូតុងខ្មែរនៅក្រោមប្រអប់វាយសារក្នុង group */
 function setupBot() {

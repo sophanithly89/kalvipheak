@@ -40,7 +40,7 @@ function makeEnv(codePath) {
     console, JSON, Date, Math, String, Number, Array, Object, RegExp, Promise,
     Logger: { log: (...a) => ctx._log.push(a.join(' ')) }, _log: [],
     SpreadsheetApp: { getActiveSpreadsheet: () => ss },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, setProperties: o => { Object.keys(o).forEach(k => props[k] = String(o[k])); } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (k in props ? props[k] : null), setProperty: (k, v) => { props[k] = String(v); }, setProperties: o => { Object.keys(o).forEach(k => props[k] = String(o[k])); }, deleteProperty: k => { delete props[k]; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }), getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     Utilities: {
@@ -64,10 +64,12 @@ function makeEnv(codePath) {
         if (ctx._ocrFail) return { getResponseCode: () => 403, getContentText: () => 'denied' };
         if (/\/copy\?/.test(url)) { drive.files.ocrtmp = { setTrashed(v) { ctx._ocrTrashed = v; } }; return { getResponseCode: () => 200, getContentText: () => '{"id":"ocrtmp"}' }; }
         return { getResponseCode: () => 200, getContentText: () => ctx._ocrText }; }
-      const m = url.split('/').pop(), payload = JSON.parse(o.payload || '{}');
+      if (/api\.telegram\.org\/file\//.test(url)) { ctx._tgFiles.push(url); return { getResponseCode: () => 200, getContent: () => [37, 80, 68, 70] }; }
+      const m = url.split('/').pop(), payload = JSON.parse((o && o.payload) || '{}');
       tg.push({ method: m, payload });
       const body = tgFail && m === 'sendMessage' ? { ok: false, error_code: 500, description: 'fail' }
-        : m === 'getUpdates' ? { ok: true, result: [] } : { ok: true, result: {} };
+        : m === 'getUpdates' ? { ok: true, result: ctx._updates.splice(0) }
+        : m === 'getFile' ? { ok: true, result: { file_path: 'documents/file_1.pdf' } } : { ok: true, result: {} };
       return { getContentText: () => JSON.stringify(body) };
     } },
     DriveApp: {
@@ -80,7 +82,7 @@ function makeEnv(codePath) {
     },
     ScriptApp: { getOAuthToken: () => 'tok', getProjectTriggers: () => [], deleteTrigger() {}, WeekDay: { SUNDAY: 'SUNDAY' },
       newTrigger: n => { const t = { timeBased: () => t, everyMinutes: () => t, onWeekDay: () => t, atHour: () => t, create: () => (ctx._triggers.push(n), t) }; return t; } },
-    _triggers: [], _ocr: [], _ocrText: '', _ocrFail: false, _ocrTrashed: false,
+    _triggers: [], _ocr: [], _updates: [], _tgFiles: [], _ocrText: '', _ocrFail: false, _ocrTrashed: false,
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ content: s, setMimeType() { return this; } }) }
   };
   vm.createContext(ctx);

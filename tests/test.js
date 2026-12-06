@@ -331,4 +331,23 @@ t('holidays: owner save/validate, list for all, parse paste + OCR scan, telegram
   assert.match(gs.blocks_(add(today, 299), add(today, 301), 'h')[0], /🎉 .+៖ ទិវាគំរូ/);
   own({ action: 'holSave', items: [] }); assert.deepEqual(own({ action: 'list' }).holidays, []);
 }, 'function parseHolidays_');
+t('holidays input: sheet dates, telegram forward → draft → save, app draft', () => {
+  const S = sheets.Holidays; S._d.length = 1; S._d.push(['14/04/2027', '១៦/០៤/២០២៧', 'ក']); S._d.push([new Date('2027-01-07T00:00:00+07:00'), '', 'ខ']); S._d.push(['bad', '', 'គ']);
+  assert.deepEqual(own({ action: 'list' }).holidays.map(h => h.date + '|' + h.end), ['2027-01-07|', '2027-04-14|2027-04-16']);
+  props.OWNER_CHAT_ID = '555'; clear();
+  gs.tg_({ message: { chat: { id: 777, type: 'private' }, text: 'hi' } });
+  assert.match(sent()[0].text, /777/);
+  E.ctx._ocrText = '- ថ្ងៃទី៨ មីនា ទិវាគំរូ សម្រាក ១ថ្ងៃ\nប្រចាំឆ្នាំ២០២៧'; clear();
+  gs.tg_({ message: { chat: { id: 555, type: 'private' }, document: { file_id: 'F', mime_type: 'application/pdf', file_name: 'p.pdf', file_size: 10 } } });
+  assert.equal(E.ctx._tgFiles.length, 1); assert.match(sent()[0].text, /ទិវាគំរូ/); assert.ok(sent()[0].reply_markup.inline_keyboard);
+  assert.deepEqual(own({ action: 'list' }).holDraft, [{ date: '2027-03-08', end: '', name: 'ទិវាគំរូ' }]);
+  assert.equal(ast({ action: 'list' }).holDraft, undefined);
+  gs.tg_({ callback_query: { id: 'q', data: 'hol_save', from: { id: 999 }, message: { chat: { id: 999 }, message_id: 1 } } });
+  assert.ok(props.HOL_DRAFT, 'non-owner cannot save');
+  gs.tg_({ callback_query: { id: 'q', data: 'hol_save', from: { id: 555 }, message: { chat: { id: 555 }, message_id: 1 } } });
+  assert.ok(!props.HOL_DRAFT); assert.ok(own({ action: 'list' }).holidays.some(h => h.date === '2027-03-08'));
+  props.HOL_DRAFT = JSON.stringify({ at: Date.now(), items: [{ date: '2027-05-05', end: '', name: 'x' }] });
+  assert.ok(own({ action: 'holSave', items: [], clearDraft: true }).ok); assert.ok(!props.HOL_DRAFT);
+  delete props.OWNER_CHAT_ID;
+}, 'function tgPrivate_');
 console.log('ALL', ok, 'passed');
