@@ -248,6 +248,7 @@ function api_(b) {
     if (o.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
     const v = b.on ? 'Y' : '';
     if ((o.post || '') === v) return { ok: true };
+    if (last_(o) < today_()) return { ok: false, error: 'pastPost' };   // ថ្ងៃដើមកន្លងផុត → ត្រូវ «កែ» ដាក់ថ្ងៃថ្មី
     const s = sheet_('Events');
     s.getRange(o._row, COLS.indexOf('post') + 1).setValue(v);
     s.getRange(o._row, COLS.indexOf('updatedBy') + 1).setValue(u.name);
