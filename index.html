@@ -107,6 +107,16 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .cald.past .cdots{opacity:.55}
 .calw.we,.cald.we{color:var(--bad)}   /* សៅរ៍ អាទិត្យ ពណ៌ក្រហម */
 .cald.past.we .n{opacity:.6}
+.cald.hol{color:var(--bad)}.cald.hol .n{font-weight:700;text-decoration:underline;text-underline-offset:3px}   /* ថ្ងៃឈប់សម្រាកបុណ្យជាតិ */
+.hbar{background:var(--badt);color:var(--bad);border-radius:12px;padding:8px 14px;margin:0 0 10px;font-weight:600;font-size:.92rem}
+.day .dh{display:block;font-weight:600;font-size:.84rem;margin-top:2px}
+.hday{margin:14px 0 6px;padding:5px 14px;border-radius:10px;background:var(--badt);color:var(--bad);font-size:.85rem;font-weight:600;line-height:1.5}
+.dayinfo .hd{margin:0 0 4px;color:var(--eventk);font-weight:600}
+.hrow{padding:10px 0;border-bottom:1px solid var(--line)}.hrow.nw{background:var(--eventt);margin:0 -8px;padding:10px 8px;border-radius:10px}
+.hrow input{margin:0}.hrow .hd2{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:.85rem;color:var(--mute)}
+.hrow .hd2 input{flex:1;min-width:0;padding:8px}.hrow .hd2 button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--bad);padding:6px 12px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
+.hpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hpair input{width:100%}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.hbtns .filebtn{background:none;font:inherit}
 .cald .n{min-width:26px;border-radius:13px;padding:0 4px;border:1.5px solid transparent}
 .cald.today .n{border-color:var(--ink);font-weight:700}
 .cald[aria-pressed="true"]{background:var(--soft)}
@@ -245,6 +255,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <p class="who" id="who"></p>
     <button id="usersBtn" hidden>គណនី</button>
     <button id="logBtn" hidden>កត់ត្រាការកែប្រែ</button>
+    <button id="holBtn" hidden>ថ្ងៃឈប់សម្រាកបុណ្យជាតិ</button>
     <p class="grp" style="margin:14px 0 0">រូបរាង</p>
     <div class="seg3" id="themeSeg" role="group" aria-label="រូបរាង">
       <button data-t="auto">តាមប្រព័ន្ធ</button>
@@ -347,6 +358,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <button class="closeb" id="gClose">បិទ</button>
   </div>
 </div>
+<div class="scrim" id="hScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+    <h2 id="hTitle">ថ្ងៃឈប់សម្រាកបុណ្យជាតិ</h2>
+    <p class="lhint">បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ (ថ្ងៃបុណ្យចន្ទគតិប្តូររៀងរាល់ឆ្នាំ)។ អ្នកប្រើទាំងអស់ឃើញក្នុងប្រតិទិន កាលវិភាគ និង Telegram។</p>
+    <div id="hList"></div>
+    <p class="warn" id="hDirty" role="alert" hidden></p>
+    <button class="save" id="hSave">រក្សាទុក</button>
+    <p class="grp">បន្ថែមម្តងមួយ</p>
+    <div class="hpair"><div><label for="hDate">ថ្ងៃ</label><input type="date" id="hDate"></div><div><label for="hEnd">ដល់ថ្ងៃ (បើច្រើនថ្ងៃ)</label><input type="date" id="hEnd"></div></div>
+    <label for="hName">ឈ្មោះបុណ្យ</label>
+    <input id="hName" maxlength="100" placeholder="ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ">
+    <div class="hbtns"><button class="filebtn" id="hAdd">＋ បន្ថែមក្នុងបញ្ជី</button></div>
+    <p class="grp">បិទភ្ជាប់បញ្ជីទាំងឆ្នាំ</p>
+    <textarea id="hPaste" rows="4" placeholder="មួយបន្ទាត់មួយបុណ្យ ឧ. 14/04/2027-16/04/2027 ពិធីបុណ្យចូលឆ្នាំខ្មែរ"></textarea>
+    <div class="hbtns"><button class="filebtn" id="hParse">អានបញ្ជី</button></div>
+    <label class="filebtn scanbtn" for="hScan" id="hScanBtn">📷 ស្កេនប្រកាស</label>
+    <input id="hScan" type="file" accept="image/*,application/pdf" hidden>
+    <p class="lhint">ថ្ងៃដែលអានបាន (ពណ៌លឿង) មិនទាន់រក្សាទុកទេ — សូមពិនិត្យ កែ ឬលុប រួចចុច «រក្សាទុក»។</p>
+    <button class="closeb" id="hClose">បិទ</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -358,7 +390,7 @@ var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang"
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","remind6","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
-var ERR={unauthorized:"សូមចូលម្តងទៀត",pastPost:"ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
+var ERR={unauthorized:"សូមចូលម្តងទៀត",ocr:"អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ",badHol:"សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ",pastPost:"ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
   nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
@@ -366,7 +398,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",pastPost:"ថ្
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
-var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
+var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hDirty=false,hScanning=0,trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -390,7 +422,19 @@ function sure(b,ask,fn){if(b.dataset.sure){b.dataset.sure="";fn();return}
 /* ───────── ភាសា (ខ្មែរ / English) ─────────
  * អត្ថបទក្នុង app សរសេរជាខ្មែរ; ពេលជ្រើស English បកប្រែតាមវចនានុក្រម EN ពេលបង្ហាញ (MutationObserver)
  * ទិន្នន័យអ្នកប្រើ (ឈ្មោះកម្មវិធី ទីកន្លែង ...) មិនបកប្រែទេ; សារ Telegram នៅតែខ្មែរ */
-var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់":"Enter your username and password",
+var EN={"ថ្ងៃឈប់សម្រាកបុណ្យជាតិ":"National holidays",
+  "បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ (ថ្ងៃបុណ្យចន្ទគតិប្តូររៀងរាល់ឆ្នាំ)។ អ្នកប្រើទាំងអស់ឃើញក្នុងប្រតិទិន កាលវិភាគ និង Telegram។":"Enter them from the government announcement each year (lunar holidays change every year). Everyone sees them in the calendar, schedule and Telegram.",
+  "បន្ថែមម្តងមួយ":"Add one at a time","ដល់ថ្ងៃ (បើច្រើនថ្ងៃ)":"To (if several days)","ឈ្មោះបុណ្យ":"Holiday name","ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ":"e.g. Khmer New Year",
+  "＋ បន្ថែមក្នុងបញ្ជី":"＋ Add to list","បិទភ្ជាប់បញ្ជីទាំងឆ្នាំ":"Paste the whole year","អានបញ្ជី":"Read list","📷 ស្កេនប្រកាស":"📷 Scan announcement","កំពុងអានប្រកាស...":"Reading announcement...",
+  "មួយបន្ទាត់មួយបុណ្យ ឧ. 14/04/2027-16/04/2027 ពិធីបុណ្យចូលឆ្នាំខ្មែរ":"One holiday per line, e.g. 14/04/2027-16/04/2027 Khmer New Year",
+  "ថ្ងៃដែលអានបាន (ពណ៌លឿង) មិនទាន់រក្សាទុកទេ — សូមពិនិត្យ កែ ឬលុប រួចចុច «រក្សាទុក»។":"Dates that were read (yellow) are not saved yet — check, edit or remove them, then tap “Save”.",
+  "ដល់":"to","ដល់ថ្ងៃ":"To","ដកចេញ":"Remove","មិនទាន់មានថ្ងៃឈប់សម្រាកទេ។ បន្ថែមម្តងមួយ បិទភ្ជាប់បញ្ជី ឬស្កេនប្រកាស ខាងក្រោម។":"No holidays yet. Add one at a time, paste a list or scan the announcement below.",
+  "មានការប្តូរមិនទាន់រក្សាទុក — ចុច «បិទ» ម្តងទៀត ដើម្បីបោះបង់":"You have unsaved changes — tap “Close” again to discard them",
+  "សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ":"Please check: each holiday needs a date and a name","សូមបញ្ចូលឈ្មោះបុណ្យ":"Please enter the holiday name",
+  "សូមបិទភ្ជាប់បញ្ជីថ្ងៃឈប់សម្រាកសិន":"Please paste the holiday list first","រកមិនឃើញថ្ងៃបុណ្យថ្មីទេ សូមបញ្ចូលដោយដៃ":"No new holidays found. Please add them by hand",
+  "បានរក្សាទុកថ្ងៃឈប់សម្រាក":"Holidays saved","បញ្ចូលឥឡូវ":"Add now","ថ្ងៃឈប់សម្រាក៖":"Holiday:",
+  "អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ":"Couldn't read the announcement. Please paste or add by hand",
+  "កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់":"Enter your username and password",
   "ឈ្មោះអ្នកប្រើ (username)":"Username","ពាក្យសម្ងាត់ (password)":"Password","ចូល":"Sign in",
   "ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ":"Refresh data","ប្រជុំនឹងមកដល់":"Upcoming meetings","កម្មវិធីនឹងមកដល់":"Upcoming events",
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
@@ -448,7 +492,8 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ":"End date can't be before the start date","ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)":"Wrong file type (photos or PDF only)",
   "ឯកសារធំពេក (មិនលើស ៥ MB)":"File too large (max 5 MB)","មិនស្គាល់":"unknown"};
 /* អត្ថបទផ្សំ (មានឈ្មោះ ឬលេខ) */
-var ENP=[[/^បានបំពេញ (\d+) វាល \(ពណ៌លឿង\) សូមពិនិត្យមុនរក្សាទុក$/,"Filled $1 fields (yellow). Please check before saving"],[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
+var ENP=[[/^បានរកឃើញ (\d+) ថ្ងៃបុណ្យ \(ពណ៌លឿង\) សូមពិនិត្យ រួចចុច «រក្សាទុក»$/,"Found $1 holidays (yellow). Please check, then tap “Save”"],
+  [/^🎉 សូមបញ្ចូលថ្ងៃឈប់សម្រាកឆ្នាំ (\d+) តាមប្រកាសរាជរដ្ឋាភិបាល$/,"🎉 Please add the $1 national holidays from the government announcement"],[/^ឆ្នាំ (\d+)$/,"Year $1"],[/^បានបំពេញ (\d+) វាល \(ពណ៌លឿង\) សូមពិនិត្យមុនរក្សាទុក$/,"Filled $1 fields (yellow). Please check before saving"],[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
   [/^បង្កើតដោយ (.+)$/,"Created by $1"],[/^កែដោយ (.+)$/,"Edited by $1"],[/^លុបដោយ (.+)$/,"Deleted by $1"],[/^(\d+) ថ្ងៃ$/,function(m,n){return n+(n>1?" days":" day")}],
   [/^ស្ថានភាព៖ (.+)$/,function(m,a){return "Status: "+tr(a)}],[/^ចាត់តំណាង៖ (.+)$/,"Delegated: $1"],[/^👤 ចាត់តំណាង៖ (.+)$/,"👤 Delegated: $1"],
   [/^ថ្ងៃទី (\d+)\/(\d+)$/,"Day $1/$2"],[/^មានបញ្ហា៖ (.+)$/,function(m,a){return "Error: "+tr(a)}],
@@ -463,7 +508,7 @@ function tr(s){var t=s.trim();if(!t||!/[\u1780-\u17ff]/.test(t))return s;
   return e==null?s:s.replace(t,e)}
 function T(s){return LANG==="en"?tr(s):s}
 /* ទិន្នន័យអ្នកប្រើ៖ មិនបកប្រែ */
-var NOTR=".hl li,.lt,.ld,.lu,#who,.t,.meta,.note,.inf,.urow b,.repl b,.meName,option,textarea,#fDay li:not(.g)";
+var NOTR=".hn,.hrow input,.hl li,.lt,.ld,.lu,#who,.t,.meta,.note,.inf,.urow b,.repl b,.meName,option,textarea,#fDay li:not(.g)";
 function trNode(n){
   if(n.nodeType===3){var p=n.parentNode;if(p&&p.matches&&p.matches(NOTR))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
   if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
@@ -487,8 +532,8 @@ function call(body){
     .then(function(r){r=r||{ok:false};if(r.error==="unauthorized"&&me)logout(ERR.unauthorized);return r})
 }
 function applyList(r){
-  me={name:r.name,role:r.role,username:r.username||""};items=r.items||[];busyL=r.busy||[];health=r.health||[];
-  lsSet(CACHE_KEY,JSON.stringify({me:me,items:items,busy:busyL}));
+  me={name:r.name,role:r.role,username:r.username||""};items=r.items||[];busyL=r.busy||[];health=r.health||[];holidays=r.holidays||[];
+  lsSet(CACHE_KEY,JSON.stringify({me:me,items:items,busy:busyL,holidays:holidays}));
   enter();render()
 }
 function refresh(){
@@ -508,10 +553,10 @@ function loadTrash(){
 /* ───────── ចូល / ចេញ ───────── */
 function showLogin(msg){me=null;$("#app").hidden=true;$("#nav").hidden=true;$("#login").hidden=false;
   $("#lErr").textContent=msg||(API?"":ERR.noapi);setTimeout(function(){$("#lUser").focus()},50)}
-function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#nav").hidden=false;$("#usersBtn").hidden=$("#logBtn").hidden=!isOwner();
+function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#nav").hidden=false;$("#usersBtn").hidden=$("#logBtn").hidden=$("#holBtn").hidden=!isOwner();
   if(!isOwner()&&view==="trash")view="list"}
 function logout(msg){code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];busyL=[];health=[];trash=null;view="list";
-  closeSheet();$("#mScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#gScrim").classList.remove("open");$("#lPass").value="";showLogin(msg)}
+  closeSheet();$("#mScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#gScrim").classList.remove("open");$("#hScrim").classList.remove("open");holidays=[];$("#lPass").value="";showLogin(msg)}
 function doLogin(){
   var u=$("#lUser").value.trim(),p=$("#lPass").value,b=$("#lGo");
   if(!p){$("#lErr").textContent="សូមបញ្ចូលពាក្យសម្ងាត់";$("#lPass").focus();return}
@@ -584,6 +629,68 @@ $("#logBtn").onclick=function(){$("#mScrim").classList.remove("open");$("#gList"
     $("#gList").innerHTML=h||'<div class="empty">មិនទាន់មានការកែប្រែទេ។ រាល់ការបន្ថែម កែ លុប នឹងកត់ទុកនៅទីនេះ។</div>'})};
 $("#gClose").onclick=function(){$("#gScrim").classList.remove("open")};
 $("#gScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+/* ───────── ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (៥៥) ─────────
+   ទិន្នន័យពីផ្ទាំង Holidays (list → holidays [{date,end,name}]); ម្ចាស់កែក្នុងសន្លឹក #hScrim ជាបញ្ជីព្រាង (hWork)
+   ហើយចុច «រក្សាទុក» → holSave ជំនួសបញ្ជីទាំងមូល; បិទភ្ជាប់ (holParse) និងស្កេនប្រកាស (holScan) គ្រាន់តែបន្ថែមក្នុងព្រាង (ពណ៌លឿង) មិនរក្សាទុកស្វ័យប្រវត្តិ */
+function holLast(h){return h.end&&h.end>h.date?h.end:h.date}
+function dDiff(a,b){return Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5)}
+function holsOn(d){return holidays.filter(function(h){return h.date<=d&&d<=holLast(h)})}
+function holHtml(d){return holsOn(d).map(function(h){var N=dDiff(h.date,holLast(h))+1;
+  return '🎉 <span class="hn">'+esc(h.name)+'</span>'+(N>1?' (<span>ថ្ងៃទី '+kh(dDiff(h.date,d)+1)+"/"+kh(N)+'</span>)':"")}).join(" · ")}
+/* ខែធ្នូ៖ ឆ្នាំក្រោយមិនទាន់មានថ្ងៃឈប់សម្រាក → រំលឹកម្ចាស់ */
+function holRemind(){if(!isOwner()||(view!=="list"&&view!=="cal")||td.slice(5,7)!=="12")return "";
+  var y=String(+td.slice(0,4)+1);if(holidays.some(function(h){return h.date.slice(0,4)===y}))return "";
+  return '<div class="banner">🎉 សូមបញ្ចូលថ្ងៃឈប់សម្រាកឆ្នាំ '+kh(y)+' តាមប្រកាសរាជរដ្ឋាភិបាល<div class="acts"><button class="ok" data-a="holOpen">បញ្ចូលឥឡូវ</button></div></div>'}
+function holOpen(){hWork=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hMark(false);hRender();
+  $("#hDate").value=$("#hEnd").value=$("#hName").value=$("#hPaste").value="";
+  $("#mScrim").classList.remove("open");$("#hScrim").classList.add("open")}
+function hMark(on,msg){hDirty=on;$("#hDirty").hidden=!msg;$("#hDirty").textContent=msg||""}
+function hSort(){hWork.sort(function(a,b){return (a.date+a.name).localeCompare(b.date+b.name)})}
+function hRender(){var h="",last="";hSort();
+  hWork.forEach(function(x,n){var y=x.date.slice(0,4);
+    if(y!==last){last=y;h+='<p class="grp">ឆ្នាំ '+kh(y)+'</p>'}
+    h+='<div class="hrow'+(x.nw?" nw":"")+'"><input data-n="'+n+'" data-f="name" value="'+esc(x.name)+'" maxlength="100" aria-label="ឈ្មោះបុណ្យ">'+
+      '<div class="hd2"><input type="date" data-n="'+n+'" data-f="date" value="'+esc(x.date)+'" aria-label="ថ្ងៃ"><span>ដល់</span>'+
+      '<input type="date" data-n="'+n+'" data-f="end" value="'+esc(x.end||"")+'" min="'+esc(x.date)+'" aria-label="ដល់ថ្ងៃ">'+
+      '<button data-n="'+n+'" aria-label="ដកចេញ">ដក</button></div></div>'});
+  $("#hList").innerHTML=h||'<div class="empty">មិនទាន់មានថ្ងៃឈប់សម្រាកទេ។ បន្ថែមម្តងមួយ បិទភ្ជាប់បញ្ជី ឬស្កេនប្រកាស ខាងក្រោម។</div>'}
+function hClose(force){if(!$("#hScrim").classList.contains("open"))return;
+  if(hDirty&&!force){hMark(true,T("មានការប្តូរមិនទាន់រក្សាទុក — ចុច «បិទ» ម្តងទៀត ដើម្បីបោះបង់"));hDirty=false;$("#hDirty").scrollIntoView({block:"center"});return}
+  $("#hScrim").classList.remove("open")}
+function hAddAll(a){var have={},n=0;hWork.forEach(function(x){have[x.date+"|"+x.name]=1});
+  (a||[]).forEach(function(x){if(!have[x.date+"|"+x.name]){have[x.date+"|"+x.name]=1;hWork.push({date:x.date,end:x.end||"",name:x.name,nw:1});n++}});
+  if(n){hMark(true);hRender()}
+  toast(n?"បានរកឃើញ "+kh(n)+" ថ្ងៃបុណ្យ (ពណ៌លឿង) សូមពិនិត្យ រួចចុច «រក្សាទុក»":"រកមិនឃើញថ្ងៃបុណ្យថ្មីទេ សូមបញ្ចូលដោយដៃ");return n}
+$("#holBtn").onclick=holOpen;
+$("#hList").oninput=function(e){var t=e.target,x=hWork[t.dataset.n];if(!x)return;x[t.dataset.f]=t.value;hMark(true);
+  if(t.dataset.f==="date")t.parentNode.querySelector('[data-f="end"]').min=t.value};
+$("#hList").onclick=function(e){var b=e.target.closest("button[data-n]");if(!b)return;hWork.splice(+b.dataset.n,1);hMark(true);hRender()};
+$("#hDate").oninput=function(){$("#hEnd").min=this.value};
+$("#hAdd").onclick=function(){var d=$("#hDate").value,e=$("#hEnd").value,nm=$("#hName").value.trim();
+  if(!d){toast("សូមជ្រើសរើសថ្ងៃ");return}
+  if(!nm){toast("សូមបញ្ចូលឈ្មោះបុណ្យ");$("#hName").focus();return}
+  if(e&&e<d){toast(ERR.badEnd);return}
+  hWork.push({date:d,end:e>d?e:"",name:nm,nw:1});hMark(true);hRender();$("#hDate").value=$("#hEnd").value=$("#hName").value=""};
+$("#hParse").onclick=function(){var t=$("#hPaste").value.trim(),b=this;if(!t){toast("សូមបិទភ្ជាប់បញ្ជីថ្ងៃឈប់សម្រាកសិន");$("#hPaste").focus();return}
+  b.disabled=true;call({action:"holParse",text:t}).then(function(r){b.disabled=false;
+    if(!r.ok){toast(errText(r));return}if(hAddAll(r.items))$("#hPaste").value=""})};
+$("#hScan").onchange=function(){var f=this.files[0];this.value="";if(!f||hScanning)return;hScanning=1;$("#hScanBtn").textContent=T("កំពុងអានប្រកាស...");
+  shrink(f).then(function(g){
+    if(g.size>5*1024*1024)return{ok:false,error:"toolarge"};
+    return b64(g).then(function(d){return call({action:"holScan",name:g.name||f.name,mime:g.type||f.type,data:d})})
+  }).then(function(r){if(r.ok)hAddAll(r.items);else toast(f.name+"៖ "+errText(r))},function(){toast("មិនអាចអានឯកសារ "+f.name)})
+  .then(function(){hScanning=0;$("#hScanBtn").textContent=T("📷 ស្កេនប្រកាស")})};
+$("#hSave").onclick=function(){var b=this;if(b.disabled)return;
+  for(var k=0;k<hWork.length;k++){var x=hWork[k];x.name=String(x.name||"").trim();
+    if(!x.date||!x.name){toast(ERR.badHol);return}
+    if(x.end&&x.end<x.date){toast(ERR.badEnd);return}}
+  b.disabled=true;
+  call({action:"holSave",items:hWork.map(function(x){return{date:x.date,end:x.end>x.date?x.end:"",name:x.name}})}).then(function(r){b.disabled=false;
+    if(!r.ok){toast(errText(r));return}
+    holidays=r.holidays||[];lsSet(CACHE_KEY,JSON.stringify({me:me,items:items,busy:busyL,holidays:holidays}));
+    hWork=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hMark(false);hRender();render();toast("បានរក្សាទុកថ្ងៃឈប់សម្រាក")})};
+$("#hClose").onclick=function(){hClose()};
+$("#hScrim").onclick=function(e){if(e.target===this)hClose()};
 $("#uScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#uReset").onclick=uReset;
 $("#uAdd").onclick=function(){uReset();uShow(true)};
@@ -678,13 +785,14 @@ function calHtml(its,mk,busy,add){
   (en?["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]:["ច","អ","ព","ព្រ","សុ","ស","អា"]).forEach(function(w,k){h+='<span class="calw'+(k>4?" we":"")+'">'+w+'</span>'});
   for(var k=0;k<off;k++)h+='<span></span>';
   for(var d=1;d<=n;d++){var ds=iso(new Date(y,mo,d)),a=its.filter(function(i){return onDay(i,ds)}),
-      b=busy.filter(function(i){return onDay(i,ds)}).length,cnt=a.length+b,dots="",m=0;
+      b=busy.filter(function(i){return onDay(i,ds)}).length,cnt=a.length+b,dots="",m=0,hn=holsOn(ds).map(function(x){return x.name}).join(" · ");
     a.forEach(function(i){if(m<3){dots+='<i'+(i.k==="event"?' class="e"':"")+'></i>';m++}});
     for(k=0;k<b&&m<3;k++,m++)dots+='<i class="b"></i>';
     if(cnt>3)dots+='<small>+</small>';
-    h+='<button class="cald'+((off+d-1)%7>4?" we":"")+(dim&&ds<td?" past":"")+(ds===td?" today":"")+'" data-a="calDay" data-d="'+ds+'" aria-pressed="'+(ds===c.sel)+'"'+
-      ' aria-label="'+esc(fmtDate(ds))+(cnt?" · "+kh(cnt):"")+'"><span class="n">'+kh(d)+'</span><span class="cdots">'+dots+'</span></button>'}
+    h+='<button class="cald'+((off+d-1)%7>4?" we":"")+(dim&&ds<td?" past":"")+(ds===td?" today":"")+(hn?" hol":"")+'" data-a="calDay" data-d="'+ds+'" aria-pressed="'+(ds===c.sel)+'"'+
+      ' aria-label="'+esc(fmtDate(ds))+(hn?" · 🎉 "+esc(hn):"")+(cnt?" · "+kh(cnt):"")+'"><span class="n">'+kh(d)+'</span><span class="cdots">'+dots+'</span></button>'}
   h+='</div></div><div class="day">'+(c.sel===td?"ថ្ងៃនេះ · ":c.sel===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(c.sel))+'</div>';
+  if(holsOn(c.sel).length)h+='<div class="hbar">'+holHtml(c.sel)+'</div>';
   var a=its.filter(function(i){return onDay(i,c.sel)}).concat(busy.filter(function(i){return onDay(i,c.sel)}).map(function(i){return{busy:1,time:i.time,endTime:i.endTime}}))
       .sort(function(x,z){return (x.time||"99:99")<(z.time||"99:99")?-1:1});
   a.forEach(function(i){h+=i.busy?'<div class="busyl"><span>⛔ រវល់</span><span>'+esc(tspan(i))+'</span></div>':mk(i,c.sel)});
@@ -710,7 +818,7 @@ function render(){
     items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
       if(!n)pre+='<div class="day">⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី</div>';pre+=card(i)});
     var its=items.filter(function(i){return !(i.post&&(i.end||i.date)>=td)&&kOk(i)&&match(i)});
-    $("#list").innerHTML=healthHtml()+pre+calHtml(its,card,busyL,true);return}
+    $("#list").innerHTML=healthHtml()+holRemind()+pre+calHtml(its,card,busyL,true);return}
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
     v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){return{i:i,k:i.date}})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
@@ -720,9 +828,14 @@ function render(){
     items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
       if(!n)h+='<div class="day">⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី</div>';h+=card(i)});
     v=items.filter(function(i){return !i.post&&(i.end||i.date)>=r[0]&&i.date<=r[1]&&kOk(i)&&match(i)}).map(function(i){return{i:i,k:k0(i)}})
-      .sort(function(a,b){var x=a.k+(a.i.time||"99:99"),y=b.k+(b.i.time||"99:99");return x<y?-1:x>y?1:0})}
+      .sort(function(a,b){var x=a.k+(a.i.time||"99:99"),y=b.k+(b.i.time||"99:99");return x<y?-1:x>y?1:0});
+    /* ថ្ងៃឈប់សម្រាកដែលគ្មានកម្មវិធី → បន្ទាត់ស្តើង (មិនបង្ហាញពេលស្វែងរក ឬច្រោះប្រភេទ; «ទាំងអស់» ត្រឹម ៦០ ថ្ងៃ ឬថ្ងៃកម្មវិធីចុងក្រោយ) */
+    if(!q&&kf==="all"){var has={},e=r[1]<"9999"?r[1]:v.length&&v[v.length-1].k>addD(td,60)?v[v.length-1].k:addD(td,60);v.forEach(function(x){has[x.k]=1});
+      holidays.forEach(function(x){for(var d=x.date<r[0]?r[0]:x.date,z=holLast(x);d<=z&&d<=e;d=addD(d,1))if(!has[d]){has[d]=1;v.push({k:d})}});
+      v.sort(function(a,b){var x=a.k+(a.i?a.i.time||"99:99":""),y=b.k+(b.i?b.i.time||"99:99":"");return x<y?-1:x>y?1:0})}}
   v.forEach(function(x){var i=x.i,k=x.k;
-    if(k!==last){last=k;h+='<div class="day">'+(k===td?"ថ្ងៃនេះ · ":k===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(k))+'</div>'}
+    if(!i){h+='<div class="hday">'+(k===td?"ថ្ងៃនេះ · ":k===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(k))+' · '+holHtml(k)+'</div>';return}
+    if(k!==last){last=k;h+='<div class="day">'+(k===td?"ថ្ងៃនេះ · ":k===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(k))+(holsOn(k).length?'<span class="dh">'+holHtml(k)+'</span>':"")+'</div>'}
     h+=card(i,x.k)});
   if(!h)h='<div class="empty">'+(q?"រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «"+esc(q)+"» ទេ។":
     view==="history"?"មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":
@@ -730,7 +843,7 @@ function render(){
   var n=isOwner()&&view==="list"?oldItems().length:0;
   if(n)h='<div class="banner">មានកម្មវិធី '+kh(n)+' ដែលរក្សាទុកតែក្នុងទូរសព្ទនេះ (ពីកំណែមុន)។ ផ្ទុកឡើង server ដើម្បីឱ្យជំនួយការ និង Telegram ឃើញ។'+
     '<div class="acts"><button class="ok" data-a="upload">ផ្ទុកឡើង server</button><button data-a="skipold">មិនយក</button></div></div>'+h;
-  $("#list").innerHTML=healthHtml()+h;
+  $("#list").innerHTML=healthHtml()+holRemind()+h;
 }
 /* ផ្ទាំងព្រមាន bot ខូច (តែម្ចាស់ ក្នុងផ្ទាំងកាលវិភាគ និងប្រតិទិន) */
 function healthHtml(){return isOwner()&&(view==="list"||view==="cal")&&health.length?'<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
@@ -789,7 +902,7 @@ function closeSheet(){if($("#scrim").classList.contains("open"))dropScans(true);
 $("#add").onclick=function(){openSheet()};
 $("#cancel").onclick=closeSheet;
 $("#scrim").onclick=function(e){if(e.target===this)closeSheet()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#gScrim").classList.remove("open");$("#mScrim").classList.remove("open")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#gScrim").classList.remove("open");hClose();$("#mScrim").classList.remove("open")}});
 $("#fDate").onchange=function(){$("#fEnd").min=this.value;if($("#fEnd").value&&$("#fEnd").value<this.value){$("#fEnd").value="";toast("បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម")}dayInfo()};
 $("#fFiles").onchange=function(e){var c=e.target.closest("input[data-c]");if(!c)return;formFiles[+c.dataset.c].on=c.checked;renderFiles()};
 $("#fFiles").onclick=function(e){var b=e.target.closest("button[data-n]");if(!b)return;formFiles.splice(+b.dataset.n,1);renderFiles()};
@@ -847,15 +960,17 @@ function okey(i){return i.busy?"b|"+i.date+"|"+i.time:String(i.id)}
 function dayInfo(){var d=$("#fDate").value,box=$("#fDay");if(!d){box.hidden=true;return}
   var e=$("#fEnd").value&&$("#fEnd").value>d?$("#fEnd").value:d,o={id:editId||"",date:d,end:e===d?"":e,time:$("#fTime").value,endTime:$("#fEndTime").value,att:isOwner()?formAtt:""};
   var x={},y={};clash(o).forEach(function(i){x[okey(i)]=1});near(o).forEach(function(i){y[okey(i)]=1});
+  var hs=holidays.filter(function(h){return h.date<=e&&d<=holLast(h)}),hp=hs.map(function(h){
+    return '<p class="hd">🎉 '+esc(T("ថ្ងៃឈប់សម្រាក៖"))+' <span class="hn">'+esc(h.name)+'</span>'+(e!==d||h.end?" ("+esc(kh(h.date.slice(8)+"/"+h.date.slice(5,7)+(h.end?"–"+h.end.slice(8)+"/"+h.end.slice(5,7):"")))+")":"")+'</p>'}).join("");
   var L=others(o).sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))});
-  if(!L.length){box.innerHTML=esc(T(e===d?"✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី"));box.hidden=false;return}
+  if(!L.length){box.innerHTML=hp+esc(T(e===d?"✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី"));box.hidden=false;return}
   var G=[],last=null;
   L.forEach(function(i){var dd=e!==d?(i.date<d?d:i.date):"",g=(dd?kh(dd.slice(8)+"/"+dd.slice(5,7))+" · ":"")+T(per(i.time));
     if(g!==last){G.push('<li class="g">'+esc(g)+'</li>');last=g}
     var k=okey(i),c=x[k]?"x":y[k]?"y":"";
     G.push('<li'+(c?' class="'+c+'"':'')+'>'+(x[k]?"⚠️ ":y[k]?"ℹ️ ":"")+(e===d&&i.date<d?esc(kh(i.date.slice(8)+"/"+i.date.slice(5,7)))+" · ":"")+
       esc(i.time?tspan(i):"—")+" · "+(i.busy?esc(T("⛔ រវល់")):(i.secret?"🔒 ":"")+"«"+esc(String(i.title).split("\n")[0])+"»")+(free(i)?" ("+esc(T(i.post?"⏸ លើកពេល":ATTB[i.att]))+")":"")+'</li>')});
-  box.innerHTML=esc(T("📅 មានកម្មវិធីរួចហើយ៖"))+'<ul>'+G.join("")+'</ul>'+
+  box.innerHTML=hp+esc(T("📅 មានកម្មវិធីរួចហើយ៖"))+'<ul>'+G.join("")+'</ul>'+
     (Object.keys(y).length&&!Object.keys(x).length?'<p class="hint">'+esc(T("ℹ️ មានកម្មវិធីក្នុង"+per(o.time)+"ដដែល — សូមពិនិត្យថាទាន់ពេល"))+'</p>':"");
   box.hidden=false}
 $("#fTime").oninput=$("#fEnd").oninput=$("#fEndTime").oninput=dayInfo;
@@ -893,6 +1008,7 @@ $("#list").onclick=function(e){
   if(a==="calMove"){var cs=calState(),cm=new Date(+cs.m.slice(0,4),+cs.m.slice(5,7)-1+(+b.dataset.n),1);cs.m=iso(cm);
     cs.sel=cs.m.slice(0,7)===td.slice(0,7)?td:cs.m;render();return}
   if(a==="calAdd"){var sd=calState().sel;openSheet();$("#fDate").value=sd;$("#fEnd").min=sd;dayInfo();return}
+  if(a==="holOpen"){holOpen();return}
   if(a==="upload"){upload(b);return}
   if(a==="skipold"){sure(b,"ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)",function(){
     lsSet(OLD_KEY+".backup",lsGet(OLD_KEY));lsSet(OLD_KEY,null);render()});return}
@@ -940,7 +1056,7 @@ function upload(b){
 /* ───────── ចាប់ផ្តើម ───────── */
 if(code){
   var c=null;try{c=JSON.parse(lsGet(CACHE_KEY))}catch(e){}
-  if(c&&c.me){me=c.me;items=c.items||[];busyL=c.busy||[];enter();render()}   /* បង្ហាញពី cache ភ្លាម រួចទាញថ្មី */
+  if(c&&c.me){me=c.me;items=c.items||[];busyL=c.busy||[];holidays=c.holidays||[];enter();render()}   /* បង្ហាញពី cache ភ្លាម រួចទាញថ្មី */
   else{enter();$("#list").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>'}
   refresh();
 }else showLogin();

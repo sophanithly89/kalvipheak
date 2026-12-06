@@ -210,6 +210,7 @@ function api_(b) {
     const r = { ok: true, role: u.role, name: u.name, username: u.username,
                 items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
     // ជំនួយការ៖ ឃើញតែ ថ្ងៃ/ម៉ោង របស់កម្មវិធីសម្ងាត់ (សម្រាប់ព្រមានម៉ោងជាន់គ្នា) គ្មានឈ្មោះ ឬព័ត៌មានផ្សេង
+    r.holidays = hols_();                               // ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (សាធារណៈ គ្រប់តួនាទី)
     if (owner) { const h = health_(); if (h.length) r.health = h; }
     if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y' && !free_(o)).map(o => ({ date: o.date, end: o.end, time: o.time, endTime: o.endTime }));
     return r;
@@ -225,6 +226,7 @@ function api_(b) {
       .map(r => ({ at: r[0], user: r[1], act: r[2], id: r[3], title: r[4], detail: r[5] })) };
   }
 
+  if (/^hol/.test(b.action || '')) return owner ? holApi_(b, u) : { ok: false, error: 'forbidden' };
   if (b.action === 'upload') return upload_(b);
   if (b.action === 'scan') return scan_(b);
   if (b.action === 'drop') {                            // លិខិតស្កេនដែលមិនភ្ជាប់៖ លុបពី Drive តែបើគ្មានកម្មវិធីណាប្រើ
@@ -481,6 +483,103 @@ function parseLetter_(raw) {
   return out;
 }
 
+/* ───────── ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (៥៥) ─────────
+   ផ្ទាំង Holidays (date | end | name); ម្ចាស់បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ — app មិនគណនាថ្ងៃបុណ្យចន្ទគតិទេ */
+const HCOLS = ['date', 'end', 'name'], ISO = /^\d{4}-\d{2}-\d{2}$/, HOL_MAX = 200;
+function hols_() {
+  const s = sheet_('Holidays');
+  if (!s || s.getLastRow() < 2) return [];
+  return s.getRange(2, 1, s.getLastRow() - 1, 3).getDisplayValues()
+    .map(r => ({ date: String(r[0]).trim(), end: String(r[1]).trim(), name: String(r[2]).trim() }))
+    .filter(h => ISO.test(h.date) && h.name).map(h => ({ date: h.date, end: ISO.test(h.end) && h.end > h.date ? h.end : '', name: h.name }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+const holLast_ = h => h.end || h.date;
+function holOn_(d, hs) {                                // ថ្ងៃឈប់សម្រាកនៅថ្ងៃ d → «ឈ្មោះ (ថ្ងៃទី១ នៃ ៣ ថ្ងៃ)» ឬ ''
+  return hs.filter(h => h.date <= d && d <= holLast_(h))
+    .map(h => h.name + dayN_({ n: nth_(h.date, d), N: nth_(h.date, holLast_(h)) })).join(' · ');
+}
+function holClean_(a) {                                 // ផ្ទៀងផ្ទាត់បញ្ជីពី app; ទុកតែជួរត្រឹមត្រូវ
+  if (!Array.isArray(a)) return null;
+  const seen = {}, out = [];
+  for (const x of a.slice(0, HOL_MAX)) {
+    const date = String((x && x.date) || '').trim(), name = String((x && x.name) || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    let end = String((x && x.end) || '').trim();
+    if (!ISO.test(date) || !name) return null;
+    if (end && (!ISO.test(end) || end < date)) return null;
+    if (end === date) end = '';
+    const k = date + '|' + name; if (seen[k]) continue; seen[k] = 1;
+    out.push({ date: date, end: end, name: name });
+  }
+  return out.sort((x, y) => x.date.localeCompare(y.date));
+}
+function holApi_(b, u) {
+  if (b.action === 'holSave') return lock_(() => {     // ជំនួសបញ្ជីទាំងមូល
+    const a = holClean_(b.items);
+    if (!a) return { ok: false, error: 'badHol' };
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let s = ss.getSheetByName('Holidays');
+    if (!s) { s = ss.insertSheet('Holidays'); s.getRange('A:C').setNumberFormat('@'); s.setFrozenRows(1); }
+    s.clearContents(); s.getRange(1, 1, 1, 3).setValues([HCOLS]);
+    if (a.length) s.getRange(2, 1, a.length, 3).setValues(a.map(h => [h.date, h.end, h.name]));
+    log_(u, 'ថ្ងៃឈប់សម្រាក', { id: '', title: '' }, kh_(a.length) + ' ថ្ងៃបុណ្យ');
+    return { ok: true, holidays: a };
+  });
+  if (b.action === 'holParse') return { ok: true, items: parseHolidays_(b.text) };
+  if (b.action === 'holScan') {                         // ស្កេនប្រកាស៖ OCR → ស្រង់ → លុបឯកសារពី Drive វិញ (មិនរក្សាទុក)
+    const r = upload_(b);
+    if (!r.ok) return r;
+    try { return { ok: true, items: parseHolidays_(ocrText_(r.file.id)) }; }
+    catch (x) { Logger.log('holScan: ' + x); return { ok: false, error: 'ocr' }; }
+    finally { trashFile_(r.file.id); }
+  }
+  return { ok: false, error: 'forbidden' };
+}
+/* ស្រង់ថ្ងៃឈប់សម្រាកពីអត្ថបទ (បិទភ្ជាប់ ឬ OCR ប្រកាស); មួយបន្ទាត់អាចមាន៖
+   «14/04/2027-16/04/2027 ពិធីបុណ្យចូលឆ្នាំខ្មែរ», «ថ្ងៃទី១៤ ១៥ និង ១៦ ខែមេសា ឆ្នាំ២០២៧ ពិធីបុណ្យចូលឆ្នាំខ្មែរ»,
+   «ពីថ្ងៃទី២៩ ដល់ថ្ងៃទី៣១ ខែតុលា …»; គ្មានឆ្នាំ → ឆ្នាំដែលរកឃើញក្នុងអត្ថបទ ឬឆ្នាំក្រោយ (ខែធ្នូ) / ឆ្នាំនេះ
+   ឈ្មោះទទេ → យកបន្ទាត់មុន (គ្មានថ្ងៃ); ម្ចាស់ពិនិត្យ និងកែក្នុង app មុនរក្សាទុកជានិច្ច */
+function parseHolidays_(raw) {
+  const t = String(raw || '').replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d))
+    .replace(/[ \t\u00a0]+/g, ' ');
+  const td = today_(), y0 = String(Number(td.slice(0, 4)) + (td.slice(5, 7) === '12' ? 1 : 0));
+  const ym = t.match(/ឆ្នាំ\s*(20\d\d)/), yDef = ym ? ym[1] : y0;
+  const pad = n => ('0' + n).slice(-2), ok = (y, m, d) => { const s = y + '-' + pad(m) + '-' + pad(d);
+    return m >= 1 && m <= 12 && d >= 1 && d <= 31 && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s ? s : ''; };
+  const MON = '(' + KH_MONTHS.join('|') + ')';
+  const reN = /(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:\s*(?:-|–|ដល់)\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}))?/;
+  const reK = new RegExp('(?:ថ្ងៃ(?:ច័ន្ទ|អង្គារ|ពុធ|ព្រហស្បតិ៍|សុក្រ|សៅរ៍|អាទិត្យ)\\s*)?(?:ពី\\s*)?(?:ថ្ងៃ\\s*)?(?:ទី\\s*)?(\\d{1,2}(?:\\s*(?:,|៖|និង|-|–|ដល់(?:\\s*ថ្ងៃ)?)?\\s*(?:ទី\\s*)?\\d{1,2})*)\\s*ខែ\\s*' + MON + '(?:\\s*ឆ្នាំ\\s*(\\d{4}))?');
+  const clean = s => s.replace(/(?:^|\s)(?:ថ្ងៃ)?(?:ច័ន្ទ|អង្គារ|ពុធ|ព្រហស្បតិ៍|សុក្រ|សៅរ៍|អាទិត្យ)(?=\s|$)/g, ' ')
+    .replace(/^[\s\-–•·*.)(\d]+[.)]?\s*/, '').replace(/^[\s៖:ៈ,\-–]+|[\s៖:ៈ,។\-–]+$/g, '').replace(/\s+/g, ' ').trim();
+  const lines = t.split('\n').map(l => l.trim()), out = [];
+  let prev = '';
+  lines.forEach((l, i) => {
+    if (!l) return;
+    if (/រាជធានី|ខេត្ត|ធ្វើនៅ|ព\.\s*ស|ពុទ្ធសករាជ|ចុះថ្ងៃ|ប្រកាសលេខ|លេខ\s*[៖:]/.test(l)) { prev = ''; return; }   // ថ្ងៃចុះហត្ថលេខា/ចន្ទគតិ
+    let runs = [], name = '', m;
+    if ((m = l.match(reN))) {
+      const a = ok(m[3], +m[2], +m[1]), e = m[4] ? ok(m[6], +m[5], +m[4]) : '';
+      if (a) runs.push([a, e > a ? e : '']);
+      name = l.replace(m[0], ' ');
+    } else if ((m = l.match(reK))) {
+      const y = m[3] || yDef, mo = KH_MONTHS.indexOf(m[2]) + 1, nums = (m[1].match(/\d{1,2}/g) || []).map(Number);
+      const range = /ដល់|-|–/.test(m[1]) && nums.length === 2;
+      if (range) { const a = ok(y, mo, nums[0]), e = ok(y, mo, nums[1]); if (a) runs.push([a, e > a ? e : '']); }
+      else nums.forEach(d => { const s = ok(y, mo, d); if (!s) return;
+        const r = runs[runs.length - 1];
+        if (r && add_(r[1] || r[0], 1) === s) r[1] = s; else runs.push([s, '']); });
+      name = l.replace(m[0], ' ').replace(/ឆ្នាំ\s*\d{4}/g, ' ');
+    } else { prev = clean(l); return; }
+    name = clean(name);
+    if (!name) { const nx = lines[i + 1] && !reN.test(lines[i + 1]) && !reK.test(lines[i + 1]) ? clean(lines[i + 1]) : '';
+      name = prev || nx; }
+    prev = '';
+    if (!name) name = 'ថ្ងៃឈប់សម្រាក';
+    runs.forEach(r => out.push({ date: r[0], end: r[1], name: kh_(name).slice(0, 100) }));
+  });
+  return holClean_(out) || [];
+}
+
 /* ───────── ចម្លងទុក Sheet (trigger ប្រចាំសប្តាហ៍ ថ្ងៃអាទិត្យ ម៉ោង ២ យប់) ───────── */
 function backupSheet() {
   const f = folder_('BACKUP_FOLDER', 'Kalvipheak backup');
@@ -572,7 +671,9 @@ function short_(o, seq, dn) {
 }
 function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោះបន្ថែម (មិនបង្ខំ)
   const ev = rows_().filter(o => o.deleted !== 'Y' && o.post !== 'Y' && o.date && last_(o) >= from && o.date <= to && (!pick || pick(o)));
-  if (!ev.length) return [empty || head + '\n\n📭 មិនមានកម្មវិធី'];
+  const hs = hols_().filter(h => h.date <= to && holLast_(h) >= from);
+  if (!ev.length) return [(empty || head + '\n\n📭 មិនមានកម្មវិធី') + (from === to ? (holOn_(from, hs) ? ' · 🎉 ' + holOn_(from, hs) : '')
+    : hs.map(h => '\n🎉 ' + fd_(h.date) + (h.end ? ' ដល់ ' + fd_(h.end) : '') + '៖ ' + h.name).join(''))];
   const byDay = {};
   ev.forEach(o => {
     const N = nth_(o.date, last_(o)), end = last_(o) < to ? last_(o) : to;
@@ -582,7 +683,8 @@ function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោ
   const out = [head];
   Object.keys(byDay).sort().forEach(d => {
     const a = byDay[d].sort((x, y) => (x.o.time || '99:99').localeCompare(y.o.time || '99:99')), n = a.length;
-    out.push('━━━━━━━━━━━━━━\n📆 ' + fd_(d) + ' (' + kh_(n) + ' កម្មវិធី)\n━━━━━━━━━━━━━━');
+    const hol = holOn_(d, hs);
+    out.push('━━━━━━━━━━━━━━\n📆 ' + fd_(d) + ' (' + kh_(n) + ' កម្មវិធី)' + (hol ? '\n🎉 ' + hol : '') + '\n━━━━━━━━━━━━━━');
     a.forEach((x, i) => { const seq = 'ទី' + kh_(i + 1) + '/' + kh_(n);
       out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + (x.full ? body_(x.o, seq, x.dn) : short_(x.o, seq, x.dn))); });
   });

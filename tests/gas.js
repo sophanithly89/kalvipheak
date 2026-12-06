@@ -12,7 +12,7 @@ function makeEnv(codePath) {
       getLastRow: () => d.length,
       getLastColumn: () => d.reduce((m, r) => Math.max(m, r.length), 0),
       setFrozenRows() {}, appendRow(r) { d.push(r.map(String)); },
-      deleteRow(r) { d.splice(r - 1, 1); }, deleteRows(r, n) { d.splice(r - 1, n); },
+      deleteRow(r) { d.splice(r - 1, 1); }, deleteRows(r, n) { d.splice(r - 1, n); }, clearContents() { d.length = 0; },
       getDataRange() { const nr = d.length, nc = sh.getLastColumn(); return sh.getRange(1, 1, Math.max(nr, 1), Math.max(nc, 1)); },
       getRange(r, c, nr, nc) {
         if (typeof r === 'string') return { setNumberFormat() {} };
