@@ -149,6 +149,16 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .save{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;cursor:pointer}
 .save:disabled{opacity:.6;cursor:wait}
 .cancel{width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mute);font:inherit;cursor:pointer}
+/* ប៊ូតុងខាងក្រោមសន្លឹក (៥៦)៖ «ចាកចេញ» ស៊ុមក្រហម · «បិទ» ពណ៌ងងឹត · សួរបញ្ជាក់មុនចាកចេញ */
+.closeb,.outb{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;text-align:center}
+.closeb{border:0;background:var(--btn);color:var(--btnink)}
+.outb{border:1.5px solid var(--bad);background:var(--card);color:var(--bad)}
+.outask{margin-top:14px;padding:14px;border-radius:12px;background:var(--badt);text-align:center}
+.outask p{margin:0 0 4px;font-weight:700;color:var(--ink)}
+.outask .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.outask .row2 button{min-height:48px;margin-top:8px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.outask .no{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.outask .yes{border:0;background:var(--bad);color:var(--card)}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .inf{margin:4px 0 0;font-size:.9rem}.inf span{color:var(--mute);margin-right:6px}.inf a{color:var(--meet)}.inf.ag{white-space:pre-line}
@@ -246,8 +256,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-l="km" lang="km">ខ្មែរ</button>
       <button data-l="en" lang="en">English</button>
     </div>
-    <button id="logout" style="color:var(--bad)">ចាកចេញ</button>
-    <button class="cancel" id="mClose" style="border:0;text-align:center">បិទ</button>
+    <div style="margin-top:18px">
+      <button class="outb" id="logout">ចាកចេញ</button>
+      <div class="outask" id="outAsk" role="alertdialog" aria-labelledby="outQ" hidden>
+        <p id="outQ">តើចង់ចាកចេញមែនទេ?</p>
+        <div class="row2"><button class="no" id="outNo">បោះបង់</button><button class="yes" id="outYes">ចាកចេញ</button></div>
+      </div>
+      <button class="closeb" id="mClose">បិទ</button>
+    </div>
   </div>
 </div>
 
@@ -320,7 +336,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <button class="save" id="uSave">បន្ថែមអ្នកប្រើ</button>
     <button class="cancel" id="uReset">បោះបង់</button>
     </div>
-    <button class="cancel" id="uClose">បិទ</button>
+    <button class="closeb" id="uClose">បិទ</button>
   </div>
 </div>
 <div class="scrim" id="gScrim">
@@ -328,7 +344,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <h2 id="gTitle">កត់ត្រាការកែប្រែ</h2>
     <p class="lhint">អ្នកណាបន្ថែម កែ លុប ឬប្តូរស្ថានភាពកម្មវិធី (៣០០ ចុងក្រោយ)</p>
     <div id="gList"><div class="empty">កំពុងផ្ទុក...</div></div>
-    <button class="cancel" id="gClose">បិទ</button>
+    <button class="closeb" id="gClose">បិទ</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -382,7 +398,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search subject, venue, chair, participants...","កម្មវត្ថុ":"Subject","ទីកន្លែងប្រារព្ធពិធី":"Venue","ស្វែងរក":"Search",
   "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","គណនី":"Accounts","ការកំណត់":"Settings",
   "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
-  "ចាកចេញ":"Sign out","បិទ":"Close","ម្ចាស់":"Owner","ជំនួយការ":"Assistant","អ្នក":"you",
+  "ចាកចេញ":"Sign out","តើចង់ចាកចេញមែនទេ?":"Sign out now?","បិទ":"Close","ម្ចាស់":"Owner","ជំនួយការ":"Assistant","អ្នក":"you",
   "បន្ថែមកម្មវិធី":"Add item","កែកម្មវិធី":"Edit item","ចម្លងកម្មវិធី (ជ្រើសថ្ងៃថ្មី)":"Copy item (choose a new date)",
   "ឈ្មោះ":"Title","ឧ. ប្រជុំគណៈកម្មការ":"e.g. Committee meeting","ថ្ងៃ":"Date","ដល់ថ្ងៃ (បើប្រជុំលើសពី ១ ថ្ងៃ)":"End date (if more than 1 day)",
   "ម៉ោង":"Time","ក្រោមអធិបតីភាព":"Chaired by","ឧ. ឯកឧត្តម ...":"e.g. H.E. ...","ទីកន្លែង":"Place","ឧ. បន្ទប់ប្រជុំ ក":"e.g. Meeting room A",
@@ -536,7 +552,8 @@ function loadUsers(){
   })
 }
 /* ម៉ឺនុយការកំណត់ (#acct) */
-function openMenu(){$("#mScrim").classList.add("open")}
+function openMenu(){outAsk(false);$("#mScrim").classList.add("open")}
+function outAsk(on){$("#outAsk").hidden=!on;$("#logout").hidden=on;if(on)$("#outNo").focus()}
 /* ពេលមានសន្លឹក (.scrim.open) បើក ចាក់សោ body (position:fixed រក្សាទីតាំងរំកិល) ហើយដោះវិញពេលបិទអស់ */
 (function(){var y=0,on=false,b=document.body;
   function sync(){var open=!!document.querySelector(".scrim.open");if(open===on)return;on=open;
@@ -578,7 +595,9 @@ $("#uSave").onclick=function(){var b=this;if(b.disabled)return;
     if(!r.ok){toast(errText(r));return}
     if(r.code){code=r.code;lsSet(CODE_KEY,code)}   /* ប្តូរពាក្យសម្ងាត់ខ្លួនឯង */
     toast(uEdit?"បានរក្សាទុក":"បានបន្ថែម "+x.name);uReset();loadUsers();refresh()})};
-$("#logout").onclick=function(){sure(this,"ចុចម្តងទៀតដើម្បីចាកចេញ",function(){logout("")})};
+$("#logout").onclick=function(){outAsk(true)};
+$("#outNo").onclick=function(){outAsk(false);$("#logout").focus()};
+$("#outYes").onclick=function(){outAsk(false);logout("")};
 $("#reload").onclick=function(){var b=this;if(b.disabled)return;b.disabled=true;b.classList.add("spin");
   refresh().then(function(r){b.disabled=false;b.classList.remove("spin");if(r.ok)toast("ទិន្នន័យថ្មីបំផុត")})};
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&me)refresh()});
