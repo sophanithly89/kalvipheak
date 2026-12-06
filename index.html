@@ -184,7 +184,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <button data-v="list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>កាលវិភាគ</span></button>
   <button data-v="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg><span>ប្រវត្តិ</span></button>
   <button class="add" id="add" aria-label="បន្ថែមថ្មី"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></button>
-  <button data-v="trash" id="trashTab" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>ធុងសំរាម</span></button>
+  <button data-v="trash" id="trashTab" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>បានលុប</span></button>
   <button id="acct"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span>គណនី</span></button>
 </div></nav>
 <div class="scrim" id="mScrim">
@@ -324,7 +324,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
   "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended",
   "🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search subject, venue, chair, participants...","កម្មវត្ថុ":"Subject","ទីកន្លែងប្រារព្ធពិធី":"Venue","ស្វែងរក":"Search",
-  "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","ធុងសំរាម":"Trash","គណនី":"Account",
+  "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","គណនី":"Account",
   "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
   "ចាកចេញ":"Sign out","បិទ":"Close","ម្ចាស់":"Owner","ជំនួយការ":"Assistant","អ្នក":"you",
   "បន្ថែមកម្មវិធី":"Add item","កែកម្មវិធី":"Edit item","ចម្លងកម្មវិធី (ជ្រើសថ្ងៃថ្មី)":"Copy item (choose a new date)",
@@ -349,10 +349,10 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
   "មិនមានកម្មវិធីក្នុងរយៈពេលនេះទេ។ ជ្រើស «ទាំងអស់» ឬចុច «បន្ថែមថ្មី»។":"Nothing in this period. Choose “All” or tap “Add new”.",
-  "ផ្ទុកឡើង server":"Upload to server","មិនយក":"Discard","កំពុងផ្ទុកធុងសំរាម...":"Loading trash...",
-  "ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។":"Trash is empty. Deleted items come here and can be restored (removed permanently after 30 days).",
+  "ផ្ទុកឡើង server":"Upload to server","មិនយក":"Discard","កំពុងផ្ទុកកម្មវិធីដែលបានលុប...":"Loading deleted items...",
+  "មិនមានកម្មវិធីដែលបានលុបទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។":"No deleted items. Deleted items come here and can be restored (removed permanently after 30 days).",
   "បានលុប":"Deleted","បានរក្សាទុក":"Saved","បានស្តារវិញ":"Restored","ទិន្នន័យថ្មីបំផុត":"Data is up to date",
-  "បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"Moved to trash (can be restored)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
+  "បានលុប (ស្តារវិញបានក្នុង «បានលុប» ៣០ ថ្ងៃ)":"Deleted (restore from “Deleted” within 30 days)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
   "សូមបញ្ចូលកម្មវត្ថុ":"Please enter a subject","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
   "«មុន ១ ម៉ោង» ត្រូវមានម៉ោង ទើបជូនដំណឹងបាន":"“1 hour before” needs a time to remind",
   "រក្សាទុក ទោះម៉ោងជាន់គ្នា":"Save despite the time clash","⚠️ ម៉ោងជាន់គ្នាជាមួយ៖":"⚠️ Time clash with:","⛔ រវល់":"⛔ Busy","⚠️ ជាន់ម៉ោង":"⚠️ Time clash","គ្មានម៉ោង":"No time","ពេលព្រឹក":"Morning","ពេលរសៀល":"Afternoon","ពេលល្ងាច":"Evening",
@@ -606,13 +606,13 @@ function render(){
   $("#list").innerHTML=h;
 }
 function renderTrash(){
-  if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកធុងសំរាម...</div>';return}
+  if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកកម្មវិធីដែលបានលុប...</div>';return}
   var h=trash.slice().sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){
     return '<article class="item '+(i.k==="event"?"event":"meet")+'"><div class="row"><div><p class="t">'+(i.secret?"🔒 ":"")+esc(i.title)+'</p>'+
     '<p class="meta">'+esc(fmtDate(i.date))+(i.time?" · "+kh(esc(i.time)):"")+'</p></div></div>'+
     '<p class="by">'+(i.deletedBy?"លុបដោយ "+esc(i.deletedBy):"បានលុប")+(i.deletedAt?" ("+esc(fmtDate(i.deletedAt))+")":"")+(i.createdBy?" · បង្កើតដោយ "+esc(i.createdBy):"")+'</p>'+
     '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}).join("");
-  $("#list").innerHTML=h||'<div class="empty">ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។</div>';
+  $("#list").innerHTML=h||'<div class="empty">មិនមានកម្មវិធីដែលបានលុបទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។</div>';
 }
 $("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;
   view=b.dataset.v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)};
@@ -755,7 +755,7 @@ $("#list").onclick=function(e){
   else if(a==="del"){sure(b,"ចុចម្តងទៀតដើម្បីលុប",function(){busy(b,"កំពុងលុប...");
     call({action:"remove",id:id}).then(function(r){
       if(r.ok){items=items.filter(function(i){return String(i.id)!==id});trash=null;render();
-        toast(isOwner()?"បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"បានលុប");refresh()}
+        toast(isOwner()?"បានលុប (ស្តារវិញបានក្នុង «បានលុប» ៣០ ថ្ងៃ)":"បានលុប");refresh()}
       else{unbusy(b);toast(errText(r))}})})}
 };
 $("#list").addEventListener("keydown",function(e){   /* ឈ្មោះអ្នកតំណាង៖ Enter = រក្សាទុក, Esc = បោះបង់ */
