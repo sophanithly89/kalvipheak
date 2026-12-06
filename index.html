@@ -227,13 +227,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <button data-v="cal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>ប្រតិទិន</span></button>
   <button class="add" id="add" aria-label="បន្ថែមថ្មី"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></button>
   <button data-v="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v5l3 2"></path></svg><span>ប្រវត្តិ</span></button>
-  <button id="acct"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span>គណនី</span></button>
+  <button id="acct"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg><span>ការកំណត់</span></button>
 </div></nav>
 <div class="scrim" id="mScrim">
   <div class="sheet menu" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <h2 id="mTitle">គណនី</h2>
+    <h2 id="mTitle">ការកំណត់</h2>
     <p class="who" id="who"></p>
-    <button id="usersBtn" hidden>គ្រប់គ្រងអ្នកប្រើ</button>
+    <button id="usersBtn" hidden>គណនី</button>
     <button id="logBtn" hidden>កត់ត្រាការកែប្រែ</button>
     <p class="grp" style="margin:14px 0 0">រូបរាង</p>
     <div class="seg3" id="themeSeg" role="group" aria-label="រូបរាង">
@@ -305,7 +305,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </div>
 <div class="scrim" id="uScrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="uTitle">
-    <h2 id="uTitle">អ្នកប្រើ</h2>
+    <h2 id="uTitle">គណនី</h2>
     <div id="uList"><div class="empty">កំពុងផ្ទុក...</div></div>
     <button class="save" id="uAdd">＋ បន្ថែមអ្នកប្រើថ្មី</button>
     <div id="uForm" hidden>
@@ -380,7 +380,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
   "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended",
   "🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search subject, venue, chair, participants...","កម្មវត្ថុ":"Subject","ទីកន្លែងប្រារព្ធពិធី":"Venue","ស្វែងរក":"Search",
-  "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","គណនី":"Account",
+  "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","គណនី":"Accounts","ការកំណត់":"Settings",
   "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
   "ចាកចេញ":"Sign out","បិទ":"Close","ម្ចាស់":"Owner","ជំនួយការ":"Assistant","អ្នក":"you",
   "បន្ថែមកម្មវិធី":"Add item","កែកម្មវិធី":"Edit item","ចម្លងកម្មវិធី (ជ្រើសថ្ងៃថ្មី)":"Copy item (choose a new date)",
@@ -535,7 +535,7 @@ function loadUsers(){
       L.appendChild(d)});
   })
 }
-/* ម៉ឺនុយគណនី */
+/* ម៉ឺនុយការកំណត់ (#acct) */
 function openMenu(){$("#mScrim").classList.add("open")}
 /* ពេលមានសន្លឹក (.scrim.open) បើក ចាក់សោ body (position:fixed រក្សាទីតាំងរំកិល) ហើយដោះវិញពេលបិទអស់ */
 (function(){var y=0,on=false,b=document.body;
