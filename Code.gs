@@ -309,6 +309,87 @@ function trashFile_(id) {                               // ដាក់ធុង
   } catch (x) { Logger.log('trashFile_: ' + x); }
 }
 
+/* ───────── ស្កេនលិខិតអញ្ជើញ (OCR ដោយ Google Drive) — សាកល្បង ─────────
+   រត់ ocrTest() ពី Apps Script editor (Run) ដើម្បីអានលិខិតចុងក្រោយ ៣ ក្នុង folder «Kalvipheak files»
+   រួចមើល Execution log៖ អត្ថបទដែល OCR អានបាន និងវាលដែលស្រង់បាន។ មិនត្រូវការសិទ្ធិថ្មី (Drive + UrlFetch មានស្រាប់)។
+   លិខិតមិនចេញពី Drive របស់ម្ចាស់ទេ; Google Doc បណ្តោះអាសន្នត្រូវដាក់ធុងសំរាម Drive ភ្លាម */
+function ocrText_(fileId) {                            // ចម្លងជា Google Doc ដោយ OCR ខ្មែរ រួចទាញជាអក្សរ (Drive REST; សិទ្ធិ Drive/UrlFetch មានស្រាប់)
+  const api = 'https://www.googleapis.com/drive/v3/files/', h = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+  const r = UrlFetchApp.fetch(api + fileId + '/copy?ocrLanguage=km&fields=id', { method: 'post', contentType: 'application/json', headers: h,
+    payload: JSON.stringify({ name: 'kalvipheak-ocr-tmp', mimeType: 'application/vnd.google-apps.document' }), muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('OCR ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+  const id = JSON.parse(r.getContentText()).id;
+  try { return UrlFetchApp.fetch(api + id + '/export?mimeType=text/plain', { headers: h }).getContentText('UTF-8'); }
+  finally { DriveApp.getFileById(id).setTrashed(true); }
+}
+function ocrTest(n) {
+  const it = folder_('FILES_FOLDER', 'Kalvipheak files').getFiles(), list = [];
+  while (it.hasNext()) { const f = it.next(); if (/^(image\/|application\/pdf)/.test(f.getMimeType())) list.push(f); }
+  list.sort((a, b) => b.getDateCreated() - a.getDateCreated()).slice(0, n || 3).forEach(f => {
+    let text = '';
+    try { text = ocrText_(f.getId()); } catch (x) { Logger.log('❌ ' + f.getName() + ': ' + x); return; }
+    Logger.log('══════ ' + f.getName() + ' ══════\n' + text.slice(0, 3000));
+    Logger.log('➡️ ស្រង់បាន៖ ' + JSON.stringify(parseLetter_(text), null, 1));
+  });
+}
+/* ស្រង់វាលពីអត្ថបទលិខិតអញ្ជើញខ្មែរ (ទម្រង់រដ្ឋការស្តង់ដារ); វាលណាមិនច្បាស់ ទុកទទេ — អ្នកប្រើពិនិត្យមុនរក្សាទុកជានិច្ច */
+const KH_MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+function parseLetter_(raw) {
+  const t = String(raw || '').replace(/[​‌‍﻿]/g, '')
+    .replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/[ \t ]+/g, ' ').replace(/ ?\n ?/g, '\n');
+  const one = s => s.replace(/\s+/g, ' ').trim().replace(/[។,;៖:]+$/, '').trim();
+  const pad = n => ('0' + n).slice(-2);
+  const out = { k: '', title: '', date: '', end: '', time: '', endTime: '', place: '', org: '', dress: '' };
+  // កម្មវត្ថុ៖ … (រហូតដល់បន្ទាត់ «យោង/តបតាម/…» ឬបន្ទាត់ទទេ; អតិបរមា ៣ បន្ទាត់)
+  let m = t.match(/កម្មវត្ថុ\s*[៖:]\s*([\s\S]+?)(?=\n\s*(?:យោង|តប|អាស្រ័យ|សេចក្តី|ដូចមាន|តាមការ|ជម្រាប)|\n\s*\n|$)/);
+  if (m) { const ls = m[1].split('\n'), keep = [ls[0]];   // បន្ទាត់បន្ត តែពេលមិនមែនជាប្រយោគថ្ងៃ/ម៉ោង/ទីកន្លែង
+    for (const l of ls.slice(1, 3)) { if (/ប្រព្រឹត្តទៅ|ថ្ងៃទី|ម៉ោង|ទីកន្លែង|[៖:]/.test(l) || l.length > 80) break; keep.push(l); }
+    out.title = one(keep.join(' ')); }
+  out.k = /ប្រជុំ/.test(out.title || t.slice(0, 600)) ? 'meet' : 'event';
+  // ថ្ងៃ (សុរិយគតិ)៖ «ទី១២ ខែធ្នូ ឆ្នាំ២០២៦»; «ពីថ្ងៃទី១២ ដល់ថ្ងៃទី១៤ ខែធ្នូ ឆ្នាំ២០២៦» → ដល់ថ្ងៃ
+  const MON = '(' + KH_MONTHS.join('|') + ')', cands = [];
+  const reR = new RegExp('ទី\\s*(\\d{1,2})\\s*(?:ខែ\\s*' + MON + '\\s*(?:ឆ្នាំ\\s*(\\d{4})\\s*)?)?(?:ដល់|-|–)\\s*(?:ថ្ងៃ\\S*\\s*)?ទី\\s*(\\d{1,2})\\s*ខែ\\s*' + MON + '\\s*ឆ្នាំ\\s*(\\d{4})', 'g');
+  const reD = new RegExp('ទី\\s*(\\d{1,2})\\s*ខែ\\s*' + MON + '\\s*ឆ្នាំ\\s*(\\d{4})', 'g');
+  const iso = (y, mo, d) => y + '-' + pad(KH_MONTHS.indexOf(mo) + 1) + '-' + pad(d);
+  const score = (i, len) => {
+    const before = t.slice(Math.max(0, i - 40), i), after = t.slice(i + len, i + len + 80);
+    return (/ថ្ងៃ(ចន្ទ|អង្គារ|ពុធ|ព្រហស្បតិ៍|សុក្រ|សៅរ៍|អាទិត្យ)/.test(before) ? 2 : 0) + (/ម៉ោង/.test(after) ? 2 : 0)
+      - (/(ភ្នំពេញ|ខេត្ត|ធ្វើនៅ|រាជធានី)/.test(before) ? 3 : 0);
+  };
+  for (const x of t.matchAll(reR)) cands.push({ i: x.index, len: x[0].length, s: score(x.index, x[0].length) + 1,
+    date: iso(x[6], x[2] || x[5], x[1]), end: iso(x[6], x[5], x[4]) });
+  for (const x of t.matchAll(reD)) if (!cands.some(c => x.index >= c.i && x.index < c.i + c.len))
+    cands.push({ i: x.index, len: x[0].length, s: score(x.index, x[0].length), date: iso(x[3], x[2], x[1]), end: '' });
+  cands.sort((a, b) => b.s - a.s || a.i - b.i);
+  const best = cands[0];
+  if (best) { out.date = best.date; out.end = best.end > best.date ? best.end : ''; }
+  // ម៉ោង៖ «ម៉ោង ៨:០០ ព្រឹក», «វេលាម៉ោង ២ និង ៣០ នាទី រសៀល», «ដល់ម៉ោង ១១:០០»
+  const from = best ? best.i : 0;
+  const reT = /ម៉ោង\s*(\d{1,2})(?:\s*(?:[:.ៈ]|និង|ហើយ)\s*(\d{1,2})(?:\s*នាទី)?)?\s*(ព្រឹក|ថ្ងៃត្រង់|រសៀល|ល្ងាច|យប់)?/g;
+  const hm = x => { let h = +x[1]; const mi = +(x[2] || 0); if (/រសៀល|ល្ងាច|យប់/.test(x[3] || '') && h < 12) h += 12;
+    return h < 24 && mi < 60 ? pad(h) + ':' + pad(mi) : ''; };
+  const times = [...t.matchAll(reT)].filter(x => x.index >= from - 200);
+  if (times.length) {
+    out.time = hm(times[0]);
+    const nx = times[1], gap = nx ? t.slice(times[0].index + times[0][0].length, nx.index) : '';
+    if (nx && gap.length < 30 && /ដល់|-|–/.test(gap)) { const e = hm(nx); if (e > out.time) out.endTime = e; }
+  }
+  // ទីកន្លែង៖ «ទីកន្លែង៖ …» ឬ «នៅ…» ក្រោយថ្ងៃ/ម៉ោង
+  m = t.match(/ទីកន្លែង(?:ប្រារព្ធពិធី)?\s*[៖:]\s*([^\n។]+)/);
+  if (!m) { const tail = t.slice(times.length ? times[0].index : from, (times.length ? times[0].index : from) + 300);
+    m = tail.match(/(?:^|\s|\b)នៅ\s*(?:ទីស្តីការ|សាល|សណ្ឋាគារ|មជ្ឈមណ្ឌល|ក្រសួង|វិមាន|បន្ទប់|ទីតាំង|អគារ)?([^\n។]*?)(?=ក្រោមអធិបតីភាព|ដោយមាន|សូម|។|\n|$)/);
+    if (m) m = [m[0], m[0].replace(/^\s*នៅ\s*/, '')]; }
+  if (m) out.place = one(m[1]).slice(0, 150);
+  // អធិបតី
+  m = t.match(/ក្រោមអធិបតីភាព(?:ដ៏ខ្ពង់ខ្ពស់)?(?:របស់)?\s*([^\n។]+?)(?=\s*(?:ដែលនឹង|នឹងប្រព្រឹត្ត|ដូច្នេះ|សូម|។|\n|$))/);
+  if (m) out.org = one(m[1]).slice(0, 150);
+  // សម្លៀកបំពាក់
+  m = t.match(/(?:សម្លៀកបំពាក់|ស្លៀកពាក់)\s*[៖:]?\s*([^\n។]+)/);
+  if (m) out.dress = one(m[1]).slice(0, 100);
+  ['title', 'place', 'org', 'dress'].forEach(f => out[f] = kh_(out[f]));   // លេខខ្មែរវិញ (ដូចអ្នកប្រើវាយ)
+  return out;
+}
+
 /* ───────── ចម្លងទុក Sheet (trigger ប្រចាំសប្តាហ៍ ថ្ងៃអាទិត្យ ម៉ោង ២ យប់) ───────── */
 function backupSheet() {
   const f = folder_('BACKUP_FOLDER', 'Kalvipheak backup');
