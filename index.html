@@ -158,6 +158,12 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .login input{font-size:1.1rem;letter-spacing:.05em}
 .urow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .urow div{flex:1;min-width:0}.urow b{display:block}.urow small{color:var(--mute)}
+.lhint{color:var(--mute);font-size:.85rem;margin:-4px 0 8px}
+.lrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.lrow .lh{display:flex;gap:8px;align-items:baseline;font-size:.82rem;color:var(--mute)}
+.lrow .la{font-weight:700;color:var(--ink);background:var(--soft);border-radius:6px;padding:0 8px}
+.lrow .lt{margin:3px 0 0;font-weight:600}
+.lrow .ld{margin:2px 0 0;font-size:.85rem;color:var(--mute);white-space:pre-line}
 .urow button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 12px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
 .err{color:var(--bad);min-height:1.6em;margin:10px 0 0}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--meet);outline-offset:2px}
@@ -224,6 +230,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <h2 id="mTitle">គណនី</h2>
     <p class="who" id="who"></p>
     <button id="usersBtn" hidden>គ្រប់គ្រងអ្នកប្រើ</button>
+    <button id="logBtn" hidden>កត់ត្រាការកែប្រែ</button>
     <p class="grp" style="margin:14px 0 0">រូបរាង</p>
     <div class="seg3" id="themeSeg" role="group" aria-label="រូបរាង">
       <button data-t="auto">តាមប្រព័ន្ធ</button>
@@ -312,6 +319,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <button class="cancel" id="uClose">បិទ</button>
   </div>
 </div>
+<div class="scrim" id="gScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h2 id="gTitle">កត់ត្រាការកែប្រែ</h2>
+    <p class="lhint">អ្នកណាបន្ថែម កែ លុប ឬប្តូរស្ថានភាពកម្មវិធី (៣០០ ចុងក្រោយ)</p>
+    <div id="gList"><div class="empty">កំពុងផ្ទុក...</div></div>
+    <button class="cancel" id="gClose">បិទ</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -398,7 +413,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ℹ️ មានកម្មវិធីក្នុងពេលល្ងាចដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same evening — check you can make both","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
   "✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on this day","✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on these days",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
-  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter","☰ បញ្ជី":"☰ List","📅 ប្រតិទិន":"📅 Calendar","របៀបមើល":"View","ខែមុន":"Previous month","ខែក្រោយ":"Next month","មិនមានកម្មវិធីនៅថ្ងៃនេះទេ។":"Nothing on this day.","＋ បន្ថែមកម្មវិធីនៅថ្ងៃដែលជ្រើស":"＋ Add on this day",
+  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","អានខ្លឹមសារលិខិតមិនបាន សូមបំពេញដោយដៃ":"Couldn’t read the letter. Please fill in by hand","ភ្ជាប់លិខិតនេះ":"Attach this letter","កត់ត្រាការកែប្រែ":"Change log","អ្នកណាបន្ថែម កែ លុប ឬប្តូរស្ថានភាពកម្មវិធី (៣០០ ចុងក្រោយ)":"Who added, edited, deleted or changed the status of items (last 300)","មិនទាន់មានការកែប្រែទេ។ រាល់ការបន្ថែម កែ លុប នឹងកត់ទុកនៅទីនេះ។":"No changes yet. Every add, edit and delete is recorded here.","បន្ថែម":"Added","ស្ថានភាព":"Status","☰ បញ្ជី":"☰ List","📅 ប្រតិទិន":"📅 Calendar","របៀបមើល":"View","ខែមុន":"Previous month","ខែក្រោយ":"Next month","មិនមានកម្មវិធីនៅថ្ងៃនេះទេ។":"Nothing on this day.","＋ បន្ថែមកម្មវិធីនៅថ្ងៃដែលជ្រើស":"＋ Add on this day",
   "ចុចម្តងទៀត":"Tap again","ចុចម្តងទៀតដើម្បីលុប":"Tap again to delete","ចុចម្តងទៀតដើម្បីចាកចេញ":"Tap again to sign out",
   "ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)":"Tap again (a copy stays on this phone)","សូមបញ្ចូលពាក្យសម្ងាត់":"Please enter your password",
   "សូមចូលម្តងទៀត":"Please sign in again","ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ":"Wrong username or password",
@@ -427,7 +442,7 @@ function tr(s){var t=s.trim();if(!t||!/[\u1780-\u17ff]/.test(t))return s;
   return e==null?s:s.replace(t,e)}
 function T(s){return LANG==="en"?tr(s):s}
 /* ទិន្នន័យអ្នកប្រើ៖ មិនបកប្រែ */
-var NOTR="#who,.t,.meta,.note,.inf,.urow b,.repl b,.meName,option,textarea,#fDay li:not(.g)";
+var NOTR=".lt,.ld,.lu,#who,.t,.meta,.note,.inf,.urow b,.repl b,.meName,option,textarea,#fDay li:not(.g)";
 function trNode(n){
   if(n.nodeType===3){var p=n.parentNode;if(p&&p.matches&&p.matches(NOTR))return;var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
   if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
@@ -472,10 +487,10 @@ function loadTrash(){
 /* ───────── ចូល / ចេញ ───────── */
 function showLogin(msg){me=null;$("#app").hidden=true;$("#nav").hidden=true;$("#login").hidden=false;
   $("#lErr").textContent=msg||(API?"":ERR.noapi);setTimeout(function(){$("#lUser").focus()},50)}
-function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#nav").hidden=false;$("#usersBtn").hidden=!isOwner();
+function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#nav").hidden=false;$("#usersBtn").hidden=$("#logBtn").hidden=!isOwner();
   if(!isOwner()&&view==="trash")view="list"}
 function logout(msg){code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];busyL=[];trash=null;view="list";
-  closeSheet();$("#mScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#lPass").value="";showLogin(msg)}
+  closeSheet();$("#mScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#gScrim").classList.remove("open");$("#lPass").value="";showLogin(msg)}
 function doLogin(){
   var u=$("#lUser").value.trim(),p=$("#lPass").value,b=$("#lGo");
   if(!p){$("#lErr").textContent="សូមបញ្ចូលពាក្យសម្ងាត់";$("#lPass").focus();return}
@@ -535,6 +550,18 @@ $("#mClose").onclick=function(){$("#mScrim").classList.remove("open")};
 $("#mScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#usersBtn").onclick=function(){$("#mScrim").classList.remove("open");uReset();$("#uList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#uScrim").classList.add("open");loadUsers()};
 $("#uClose").onclick=function(){$("#uScrim").classList.remove("open")};
+/* កត់ត្រាការកែប្រែ (ម្ចាស់)៖ ដាក់ក្រុមតាមថ្ងៃ ថ្មី→ចាស់ */
+$("#logBtn").onclick=function(){$("#mScrim").classList.remove("open");$("#gList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#gScrim").classList.add("open");
+  call({action:"log"}).then(function(r){
+    if(!r.ok){$("#gList").innerHTML='<div class="empty">'+esc(errText(r))+'</div>';return}
+    var h="",last="";
+    (r.items||[]).forEach(function(x){var d=String(x.at).slice(0,10);
+      if(d!==last){last=d;h+='<p class="grp">'+esc(fmtDate(d))+'</p>'}
+      h+='<div class="lrow"><div class="lh"><span class="la">'+esc(x.act)+'</span><span>'+kh(esc(String(x.at).slice(11)))+' · <span class="lu">'+esc(x.user)+'</span></span></div>'+
+        '<p class="lt">'+esc(x.title)+'</p>'+(x.detail?'<p class="ld">'+esc(x.detail)+'</p>':"")+'</div>'});
+    $("#gList").innerHTML=h||'<div class="empty">មិនទាន់មានការកែប្រែទេ។ រាល់ការបន្ថែម កែ លុប នឹងកត់ទុកនៅទីនេះ។</div>'})};
+$("#gClose").onclick=function(){$("#gScrim").classList.remove("open")};
+$("#gScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#uScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 $("#uReset").onclick=uReset;
 $("#uAdd").onclick=function(){uReset();uShow(true)};
@@ -738,7 +765,7 @@ function closeSheet(){if($("#scrim").classList.contains("open"))dropScans(true);
 $("#add").onclick=function(){openSheet()};
 $("#cancel").onclick=closeSheet;
 $("#scrim").onclick=function(e){if(e.target===this)closeSheet()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#mScrim").classList.remove("open")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#gScrim").classList.remove("open");$("#mScrim").classList.remove("open")}});
 $("#fDate").onchange=function(){$("#fEnd").min=this.value;if($("#fEnd").value&&$("#fEnd").value<this.value){$("#fEnd").value="";toast("បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម")}dayInfo()};
 $("#fFiles").onchange=function(e){var c=e.target.closest("input[data-c]");if(!c)return;formFiles[+c.dataset.c].on=c.checked;renderFiles()};
 $("#fFiles").onclick=function(e){var b=e.target.closest("button[data-n]");if(!b)return;formFiles.splice(+b.dataset.n,1);renderFiles()};

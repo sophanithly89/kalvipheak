@@ -163,6 +163,39 @@ function pub_(o) {
   return x;
 }
 
+/* ───────── កត់ត្រាការកែប្រែ (ផ្ទាំង Log; ម្ចាស់មើលក្នុង app) ───────── */
+const LOG_MAX = 3000;                                   // ទុកជួរចុងក្រោយ ៣០០០
+const LBL = { title: 'កម្មវត្ថុ', k: 'ប្រភេទ', date: 'ថ្ងៃ', end: 'ដល់ថ្ងៃ', time: 'ម៉ោង', endTime: 'ដល់ម៉ោង', place: 'ទីកន្លែង',
+  map: 'តំណផែនទី', org: 'អធិបតី', dress: 'សម្លៀកបំពាក់', people: 'អ្នកចូលរួម', agenda: 'របៀបវារៈ', team: 'លេខទំនាក់ទំនង',
+  link: 'តំណ Zoom/Meet', note: 'កំណត់ចំណាំ', secret: 'សម្ងាត់', att: 'ស្ថានភាព', rep: 'តំណាង', remind30: '🔔 មុន ១ ម៉ោង',
+  remind6: '🔔 ៦ ព្រឹក', files: 'លិខិត' };
+const LONG = ['title', 'agenda', 'note', 'people', 'team', 'map', 'link'];   // វាលវែង៖ កត់តែថាបានប្តូរ
+function val_(f, v) {
+  if (f === 'k') return v === 'event' ? 'កម្មវិធី' : 'ប្រជុំ';
+  if (f === 'att') return ATT[att_(v)];
+  if (f === 'secret' || f === 'remind30' || f === 'remind6') return v === 'Y' ? 'បើក' : 'បិទ';
+  if (f === 'files') return kh_(files_({ files: v }).length) + ' ឯកសារ';
+  return v ? (/date|end/.test(f) && /^\d{4}-/.test(v) ? fd_(v) : f === 'time' || f === 'endTime' ? kh_(v) : v) : '—';
+}
+function diff_(a, b) {
+  return Object.keys(LBL).filter(f => String(a[f] || '') !== String(b[f] || ''))
+    .map(f => LONG.indexOf(f) >= 0 ? 'ប្តូរ' + LBL[f] : LBL[f] + '៖ ' + val_(f, a[f] || '') + ' → ' + val_(f, b[f] || '')).join('\n');
+}
+function log_(u, act, o, detail) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let s = ss.getSheetByName('Log');
+    if (!s) {
+      s = ss.insertSheet('Log'); s.getRange('A:F').setNumberFormat('@');
+      s.appendRow(['ពេល', 'អ្នកប្រើ', 'សកម្មភាព', 'id', 'កម្មវត្ថុ', 'ព័ត៌មាន']); s.setFrozenRows(1);
+    }
+    s.appendRow([Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), u.name, act, String(o.id),
+                 String(o.title || '').split('\n')[0].slice(0, 150), String(detail || '').slice(0, 1500)]);
+    const n = s.getLastRow();
+    if (n > LOG_MAX + 200) s.deleteRows(2, n - 1 - LOG_MAX);
+  } catch (x) { Logger.log('log: ' + x); }
+}
+
 /* ───────── API សម្រាប់ app ───────── */
 function api_(b) {
   if (b.action === 'login') return login_(b);
@@ -183,6 +216,13 @@ function api_(b) {
 
   if (b.action === 'trash' && owner)
     return { ok: true, items: all.filter(o => o.deleted === 'Y').map(pub_) };
+  if (b.action === 'log' && owner) {                    // កត់ត្រាការកែប្រែ ៣០០ ចុងក្រោយ ថ្មី→ចាស់
+    const s = sheet_('Log');
+    if (!s || s.getLastRow() < 2) return { ok: true, items: [] };
+    const n = Math.min(300, s.getLastRow() - 1), st = s.getLastRow() - n + 1;
+    return { ok: true, items: s.getRange(st, 1, n, 6).getDisplayValues().reverse()
+      .map(r => ({ at: r[0], user: r[1], act: r[2], id: r[3], title: r[4], detail: r[5] })) };
+  }
 
   if (b.action === 'upload') return upload_(b);
   if (b.action === 'scan') return scan_(b);
@@ -204,7 +244,8 @@ function api_(b) {
     const cur = e.id ? find(e.id) : null;
     if (cur && cur.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
     const old = cur ? Object.assign({}, cur) : null;
-    const o = cur || { id: String(Date.now()), createdBy: u.name };
+    let nid = Date.now(); while (find(nid)) nid++;          // id មិនជាន់ (រក្សាទុកពីរក្នុង ms ដដែល)
+    const o = cur || { id: String(nid), createdBy: u.name };
     TEXT_FIELDS.forEach(f => o[f] = String(e[f] || '').trim());
     o.end = end;
     // ដល់ម៉ោង (មិនបង្ខំ)៖ ត្រូវមានម៉ោងចាប់ផ្តើម ហើយក្រោយម៉ោងចាប់ផ្តើម
@@ -232,6 +273,8 @@ function api_(b) {
     const s = sheet_('Events');
     const row = cur ? cur._row : s.getLastRow() + 1;
     s.getRange(row, 1, 1, COLS.length).setValues([COLS.map(c => o[c] || '')]);
+    if (!old) log_(u, 'បន្ថែម', o, fd_(o.date) + (o.time ? ' ម៉ោង ' + tm_(o) : ''));
+    else { const d = diff_(old, o); if (d) log_(u, 'កែ', o, d); }
     if (old && old.deleted !== 'Y' && ((old.end || old.date) >= today_() || (o.end || o.date) >= today_())) note = changeMsg_(old, o);
     return { ok: true, id: o.id };
   });
@@ -244,6 +287,7 @@ function api_(b) {
     const s = sheet_('Events');
     s.getRange(o._row, COLS.indexOf('att') + 1).setValue(v);
     s.getRange(o._row, COLS.indexOf('rep') + 1).setValue(rep);
+    if (att_(o.att) !== v || (o.rep || '') !== rep) log_(u, 'ស្ថានភាព', o, status_(o) + ' → ' + status_({ att: v, rep: rep }));
     // ចាត់តំណាងថ្មី/ប្តូរអ្នកតំណាង → ជូនដំណឹង group (មិនមែនសម្ងាត់ និងមិនទាន់កន្លងផុត)
     if (v === 'rep' && (att_(o.att) !== 'rep' || o.rep !== rep) && o.secret !== 'Y' && last_(o) >= today_())
       note = '👤 ចាត់តំណាង\n' + head_(o) + '\n👤 តំណាង៖ ' + rep;
@@ -260,6 +304,7 @@ function api_(b) {
     const s = sheet_('Events');
     s.getRange(o._row, COLS.indexOf('post') + 1).setValue(v);
     s.getRange(o._row, COLS.indexOf('updatedBy') + 1).setValue(u.name);
+    log_(u, v ? 'លើកពេល' : 'ប្រព្រឹត្តទៅវិញ', o, '');
     note = v ? '⏸ លើកពេល (មិនទាន់កំណត់ថ្ងៃថ្មី)\n' + head_(o) : '▶️ ប្រព្រឹត្តទៅតាមកាលវិភាគដើមវិញ\n' + head_(o);
     return { ok: true };
   });
@@ -271,6 +316,7 @@ function api_(b) {
     const s = sheet_('Events');
     s.getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['Y', u.name]]);
     s.getRange(o._row, COLS.indexOf('deletedAt') + 1).setValue(today_());
+    if (o.deleted !== 'Y') log_(u, 'លុប', o, '');
     if (o.deleted !== 'Y' && (o.end || o.date) >= today_()) note = '❌ លុបចោល\n' + head_(o);
     return { ok: true };
   });
@@ -281,6 +327,7 @@ function api_(b) {
     const s = sheet_('Events');
     s.getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['', '']]);
     s.getRange(o._row, COLS.indexOf('deletedAt') + 1).setValue('');
+    if (o.deleted === 'Y') log_(u, 'ស្តារវិញ', o, '');
     if (o.deleted === 'Y' && (o.end || o.date) >= today_()) note = '♻️ ស្តារវិញ\n\n' + body_(o);
     return { ok: true };
   });
