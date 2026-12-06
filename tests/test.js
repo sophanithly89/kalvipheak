@@ -1,0 +1,287 @@
+// តេស្ត API/Telegram របស់ Code.gs ក្នុង Node (stub ក្នុង gas.js)៖ node tests/test.js && node tests/ocr.js
+const { makeEnv } = require('./gas.js');
+const assert = require('assert');
+const CODE = require('path').join(__dirname, '..', 'Code.gs');
+const E = makeEnv(CODE), { gs, props, tg, sheets } = E;
+props.CHAT_ID = '-100123'; props.BOT_TOKEN = 'x';
+gs.setup();
+// owner + assistant codes
+const U = sheets.Users._d; U[1] = ['OWN', 'ម្ចាស់', 'owner']; U.push(['AST', 'ជំនួយ', 'assistant']);
+const own = b => gs.api_(Object.assign({ code: 'OWN' }, b)), ast = b => gs.api_(Object.assign({ code: 'AST' }, b));
+const iso = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Phnom_Penh' }).format(d);
+const today = iso(new Date());
+const KEEP = (m => m ? +m[1] : 365)(require('fs').readFileSync(CODE, 'utf8').match(/TRASH_DAYS = (\d+)/));
+const add = (s, n) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const sent = () => tg.filter(x => x.method === 'sendMessage').map(x => x.payload);
+const clear = () => tg.length = 0;
+let ok = 0; const SRC = require('fs').readFileSync(CODE, 'utf8'); const t = (n, f, need) => { if (need && !SRC.includes(need)) { console.log('- skip', n); return; } f(); ok++; console.log('✓', n); };
+
+t('badEnd rejected; end==date cleared', () => {
+  assert.equal(own({ action: 'save', item: { title: 'A', date: add(today, 3), end: add(today, 2) } }).error, 'badEnd');
+  const r = own({ action: 'save', item: { title: 'A', date: add(today, 3), end: add(today, 3), time: '09:00', place: 'X', remind30: true } });
+  assert.ok(r.ok); const it = own({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.end, ''); assert.equal(it.att, '');
+});
+let A = own({ action: 'list' }).items[0];
+t('att owner only; assistant save keeps att', () => {
+  assert.ok(own({ action: 'att', id: A.id, att: 'yes' }).ok);
+  assert.equal(ast({ action: 'att', id: A.id, att: 'no' }).error, 'forbidden');
+  const it = ast({ action: 'list' }).items[0]; assert.equal(it.att, 'yes');
+  clear(); assert.ok(ast({ action: 'save', item: Object.assign({}, it, { att: 'no', title: 'A2' }) }).ok);
+  assert.equal(own({ action: 'list' }).items[0].att, 'yes');
+  assert.equal(sent().length, 0, 'title-only change sends nothing');
+});
+t('change notification on time/place change', () => {
+  clear(); const it = own({ action: 'list' }).items[0];
+  own({ action: 'save', item: Object.assign({}, it, { time: '10:30', place: 'Y' }) });
+  const m = sent(); assert.equal(m.length, 1); assert.match(m[0].text, /✏️ ប្តូរកាលវិភាគ/); assert.match(m[0].text, /០៩:០០ → ១០:៣០/); assert.match(m[0].text, /X → Y/);
+  assert.equal(m[0].protect_content, true);
+});
+t('secret: hidden from assistant, busy list, masked change/delete msgs', () => {
+  const r = own({ action: 'save', item: { title: 'SECRET', date: add(today, 3), time: '09:30', place: 'P', secret: true } });
+  const L = ast({ action: 'list' }); assert.ok(!L.items.some(i => i.title === 'SECRET'));
+  assert.deepEqual(L.busy, [{ date: add(today, 3), end: '', time: '09:30', endTime: '' }]);
+  assert.equal(own({ action: 'list' }).busy, undefined);
+  clear(); const s = own({ action: 'list' }).items.find(i => i.id === r.id);
+  own({ action: 'save', item: Object.assign({}, s, { time: '11:00', place: 'Q' }) });
+  assert.ok(!/SECRET|Q/.test(sent()[0].text)); assert.match(sent()[0].text, /⛔ រវល់/);
+  clear(); own({ action: 'remove', id: r.id }); assert.match(sent()[0].text, /❌ លុបចោល/); assert.ok(!/SECRET/.test(sent()[0].text));
+});
+t('remove/restore notify, deletedAt set & cleared', () => {
+  clear(); own({ action: 'remove', id: A.id }); assert.match(sent()[0].text, /❌ លុបចោល\n📝 A2/);
+  const tr = own({ action: 'trash' }).items.find(i => i.id === A.id); assert.equal(tr.deletedAt, today);
+  clear(); own({ action: 'restore', id: A.id }); assert.match(sent()[0].text, /♻️ ស្តារវិញ/); assert.match(sent()[0].text, /📌 ស្ថានភាព៖ ✅ ចូលរួម/);
+  assert.equal(gs.rows_().find(o => o.id === A.id).deletedAt, '');
+});
+t('past item change/delete: no notification', () => {
+  const r = own({ action: 'save', item: { title: 'OLD', date: add(today, -5), time: '08:00' } });
+  clear(); const it = own({ action: 'list' }).items.find(i => i.id === r.id);
+  own({ action: 'save', item: Object.assign({}, it, { time: '09:00' }) }); own({ action: 'remove', id: r.id });
+  assert.equal(sent().length, 0);
+});
+t('upload + files + trash removed file only in our folder', () => {
+  const up = ast({ action: 'upload', name: 'inv.pdf', mime: 'application/pdf', data: Buffer.from('%PDF-1').toString('base64') });
+  assert.ok(up.ok, JSON.stringify(up)); assert.deepEqual(E.drive.files[up.file.id].sharing, ['ANYONE_WITH_LINK', 'VIEW']);
+  assert.equal(ast({ action: 'upload', name: 'x.exe', mime: 'application/x-msdownload', data: 'AA==' }).error, 'badfile');
+  assert.equal(ast({ action: 'upload', name: 'big.pdf', mime: 'application/pdf', data: Buffer.alloc(5 * 1024 * 1024 + 1).toString('base64') }).error, 'toolarge');
+  const r = ast({ action: 'save', item: { title: 'F', date: add(today, 1), files: [up.file, { id: 'bad id!' }] } });
+  let it = ast({ action: 'list' }).items.find(i => i.id === r.id);
+  assert.equal(it.files.length, 1); assert.equal(it.files[0].url, 'https://drive.google.com/file/d/' + up.file.id + '/view');
+  ast({ action: 'save', item: Object.assign({}, it, { files: [] }) });
+  assert.equal(E.drive.files[up.file.id].trashed, true);
+  // foreign id not in our folder: not trashed
+  const foreign = E.drive.folders[Object.keys(E.drive.folders)[0]]; // reuse helper: create a file in another folder
+  const other = E.ctx.DriveApp.createFolder('other').createFile({ name: 'o', bytes: [] });
+  it = ast({ action: 'list' }).items.find(i => i.id === r.id);
+  ast({ action: 'save', item: Object.assign({}, it, { files: [{ id: other.getId(), name: 'o' }] }) });
+  it = ast({ action: 'list' }).items.find(i => i.id === r.id);
+  ast({ action: 'save', item: Object.assign({}, it, { files: [] }) });
+  assert.equal(other.trashed, false);
+});
+t('telegram ranges: week/nextweek/month', () => {
+  const dow = new Date(today + 'T00:00:00Z').getUTCDay();
+  const ask = txt => { clear(); gs.tg_({ message: { chat: { id: '-100123' }, text: txt } }); return sent().map(x => x.text).join('\n'); };
+  // put an item on next week's monday and sunday
+  const mon = add(today, (8 - dow) % 7 || 7), sun = add(mon, 6);
+  own({ action: 'save', item: { title: 'NWMON', date: mon } }); own({ action: 'save', item: { title: 'NWSUN', date: sun } });
+  own({ action: 'save', item: { title: 'AFTER', date: add(sun, 1) } });
+  const nw = ask('សប្តាហ៍ក្រោយ'); assert.match(nw, /NWMON/); assert.match(nw, /NWSUN/); assert.ok(!/AFTER/.test(nw)); assert.match(nw, /សប្តាហ៍ក្រោយ/);
+  assert.equal(ask('/nextweek@kalvipheak_bot'), nw);
+  const wk = ask('/week'); assert.ok(!/NWMON/.test(wk) || mon === today);
+  assert.equal(ask('សប្តាហ៍ក្រោយ ok'), '', 'not exact');
+  const [y, m] = today.split('-').map(Number), last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  own({ action: 'save', item: { title: 'LASTDAY', date: last } }); own({ action: 'save', item: { title: 'NEXTMONTH', date: add(last, 1) } });
+  const mo = ask('ខែនេះ'); assert.match(mo, /LASTDAY/); assert.ok(!/NEXTMONTH/.test(mo));
+});
+t('reminders: 18:00 summary once, retry on failure, 1h mark only on success', () => {
+  const RealDate = Date; const fake = iso => { global.Date; };
+  // run with fake clock via ctx.Date override
+  const setNow = s => { const t0 = new RealDate(s).getTime(); E.ctx.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [t0])); } static now() { return t0; } }; };
+  const D = add(today, 10), T = add(D, 1);
+  own({ action: 'save', item: { title: 'TMR1', date: T, time: '08:00', remind30: true } });
+  own({ action: 'save', item: { title: 'MULTI', date: D, end: T } });
+  // Code.gs captured Date at load; re-run by evaluating with new ctx Date: functions use global Date of context
+  setNow(D + 'T17:59:00+07:00'); clear(); gs.checkReminders(); assert.equal(sent().length, 0, 'before 18:00');
+  setNow(D + 'T18:00:00+07:00'); E.setTgFail(true); clear(); gs.checkReminders(); assert.equal(sent().length, 1); assert.notEqual(props.SENT_TOMORROW, T);
+  E.setTgFail(false); setNow(D + 'T18:05:00+07:00'); clear(); gs.checkReminders();
+  const m = sent(); assert.equal(m.length, 1); assert.match(m[0].text, /🗓 កម្មវិធីថ្ងៃស្អែក/); assert.match(m[0].text, /TMR1/); assert.match(m[0].text, /MULTI/); assert.equal(props.SENT_TOMORROW, T);
+  setNow(D + 'T20:00:00+07:00'); clear(); gs.checkReminders(); assert.equal(sent().length, 0, 'once');
+  // empty tomorrow
+  const E2 = add(today, 40); setNow(E2 + 'T18:01:00+07:00'); clear(); gs.checkReminders(); assert.equal(sent()[0].text, '🗓 ថ្ងៃស្អែកគ្មានកម្មវិធី');
+  // 1 hour reminder: not yet at 06:59, failure at 07:01 then success
+  setNow(T + 'T06:59:00+07:00'); clear(); gs.checkReminders(); assert.ok(!sent().some(x => /មុន ១ ម៉ោង/.test(x.text)), 'too early');
+  setNow(T + 'T07:01:00+07:00'); E.setTgFail(true); clear(); gs.checkReminders();
+  assert.ok(sent().some(x => /⏰ ជូនដំណឹងមុន ១ ម៉ោង/.test(x.text))); assert.notEqual(gs.rows_().find(o => o.title === 'TMR1').sent30, 'Y');
+  E.setTgFail(false); setNow(T + 'T07:06:00+07:00'); clear(); gs.checkReminders(); assert.equal(gs.rows_().find(o => o.title === 'TMR1').sent30, 'Y ' + T);
+  setNow(T + 'T07:41:00+07:00'); clear(); gs.checkReminders(); assert.ok(!sent().some(x => /មុន ១ ម៉ោង/.test(x.text)));
+  E.ctx.Date = RealDate;
+});
+t('purge after 30 days; backup keeps 4', () => {
+  const r = own({ action: 'save', item: { title: 'GONE', date: add(today, 1) } }); own({ action: 'remove', id: r.id });
+  const row = gs.rows_().find(o => o.id === r.id); sheets.Events._d[row._row - 1][gs.COLS.indexOf('deletedAt')] = add(today, -KEEP - 1);
+  { const w = Date.now(); while (Date.now() < w + 3); } const r2 = own({ action: "save", item: { title: "KEEP", date: add(today, 1) } }); own({ action: 'remove', id: r2.id });
+  { const w2 = gs.rows_().find(o => o.id === r2.id); sheets.Events._d[w2._row - 1][gs.COLS.indexOf('deletedAt')] = add(today, -KEEP); }
+  const n = gs.rows_().length; gs.purgeTrash_(); assert.equal(gs.rows_().length, n - 1); assert.ok(gs.rows_().some(o => o.id === r2.id));
+  for (let i = 0; i < 6; i++) { gs.backupSheet(); const f = Object.values(E.drive.files).filter(x => /^backup/.test(x.name) && !x.trashed); f.forEach((x, j) => x.name = 'backup 2026-01-0' + (j + 1)); }
+  assert.equal(Object.values(E.drive.files).filter(x => /^backup/.test(x.name) && !x.trashed).length, 4);
+});
+t('setupBot keyboard & commands; installTrigger', () => {
+  clear(); gs.setupBot(); const c = tg.find(x => x.method === 'setMyCommands').payload.commands.map(x => x.command);
+  assert.deepEqual(c, ['today', 'tomorrow', 'week', 'nextweek', 'month', 'all']);
+  assert.equal(JSON.stringify(sent()[0].reply_markup.keyboard.map(r => r.map(b => b.text))), JSON.stringify([['ថ្ងៃនេះ', 'ថ្ងៃស្អែក'], ['សប្តាហ៍នេះ', 'សប្តាហ៍ក្រោយ'], ['ខែនេះ', 'ទាំងអស់']]));
+  gs.installTrigger(); assert.deepEqual(E.ctx._triggers, ['checkReminders', 'pollTelegram', 'backupSheet']);
+});
+t('multi-day: telegram groups under each day, short line later, daily 1h reminders', () => {
+  const RealDate = Date;
+  const setNow = x => { const t0 = new RealDate(x).getTime(); E.ctx.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [t0])); } static now() { return t0; } }; };
+  const D = add(today, 60), D2 = add(D, 1), D3 = add(D, 2);
+  const r = own({ action: 'save', item: { title: 'CONF\nline2', date: D, end: D3, time: '08:00', place: 'HALL', remind30: true } });
+  own({ action: 'save', item: { title: 'SEC3', date: D, end: D2, time: '13:00', secret: true } });
+  // tomorrow summary on evening of D (for D2): CONF under D2 header, full body, day 2 of 3
+  setNow(D + 'T18:01:00+07:00'); clear(); gs.checkReminders();
+  let m = sent().map(x => x.text).join('\n');
+  assert.match(m, new RegExp('📆 ' + gs.fd_(D2))); assert.ok(!m.includes('📆 ' + gs.fd_(D) + ' ('), 'no start-day header');
+  assert.match(m, /📝 CONF/); assert.match(m, /📝 CONF \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)\nline2/); assert.match(m, /📍 ទីកន្លែងប្រារព្ធពិធី៖ HALL/);
+  assert.match(m, /⛔ រវល់/); assert.ok(!/SEC3/.test(m));
+  // /week style range covering D..D3: full on D, short later
+  const bl = gs.blocks_(D, D3, 'H').join('\n');
+  assert.equal((bl.match(/📝 CONF/g) || []).length, 1); assert.match(bl, /🔁 បន្ត៖ CONF \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)/); assert.match(bl, /🔁 បន្ត៖ CONF \(ថ្ងៃទី៣ នៃ ៣ ថ្ងៃ\)/);
+  assert.ok(!/line2.*ថ្ងៃទី២/.test(bl)); assert.match(bl, /🔁 ⛔ រវល់ \(ថ្ងៃទី២ នៃ ២ ថ្ងៃ\)/);
+  // range starting mid-event: full body on first day in range
+  const bl2 = gs.blocks_(D2, D3, 'H').join('\n'); assert.match(bl2, /📝 CONF/); assert.match(bl2, /📝 CONF \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)/);
+  // 1h reminder each day
+  const cnt = () => sent().filter(x => /⏰ ជូនដំណឹងមុន ១ ម៉ោង/.test(x.text) && /CONF/.test(x.text));
+  setNow(D + 'T07:05:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 1); assert.match(cnt()[0].text, /📝 CONF \(ថ្ងៃទី១ នៃ ៣ ថ្ងៃ\)/);
+  setNow(D + 'T07:30:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 0, 'once per day');
+  setNow(D2 + 'T07:05:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 1); assert.match(cnt()[0].text, /ថ្ងៃទី២ នៃ ៣/);
+  assert.equal(gs.rows_().find(o => o.id === r.id).sent30, 'Y ' + D2);
+  setNow(D3 + 'T07:10:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 1);
+  setNow(add(D3, 1) + 'T07:10:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 0, 'after end');
+  // legacy 'Y' = sent on start day only
+  const L = gs.rows_().find(o => o.id === r.id); sheets.Events._d[L._row - 1][gs.COLS.indexOf('sent30')] = 'Y';
+  setNow(D2 + 'T07:20:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 1, 'legacy Y still reminds day 2');
+  E.ctx.Date = RealDate;
+});
+t('delegate (rep): owner only, name required, telegram status + note, not busy', () => {
+  const D = add(today, 70);
+  const r = own({ action: 'save', item: { title: 'DEL', date: D, time: '09:00' } });
+  assert.equal(own({ action: 'att', id: r.id, att: 'rep', rep: '  ' }).error, 'noRep');
+  assert.equal(ast({ action: 'att', id: r.id, att: 'rep', rep: 'X' }).error, 'forbidden');
+  clear(); assert.ok(own({ action: 'att', id: r.id, att: 'rep', rep: 'ឯកឧត្តម ក' }).ok);
+  assert.equal(sent().length, 1); assert.match(sent()[0].text, /^👤 ចាត់តំណាង\n📝 DEL/); assert.match(sent()[0].text, /👤 តំណាង៖ ឯកឧត្តម ក/);
+  clear(); own({ action: 'att', id: r.id, att: 'rep', rep: 'ឯកឧត្តម ក' }); assert.equal(sent().length, 0, 'same rep: no msg');
+  let it = ast({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.att, 'rep'); assert.equal(it.rep, 'ឯកឧត្តម ក');
+  // assistant edit keeps rep
+  ast({ action: 'save', item: Object.assign({}, it, { att: '', rep: '', title: 'DEL2' }) });
+  it = own({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.att, 'rep'); assert.equal(it.rep, 'ឯកឧត្តម ក');
+  assert.match(gs.blocks_(D, D, 'H').join('\n'), /📌 ស្ថានភាព៖ 👤 ចាត់តំណាង៖ ឯកឧត្តម ក/);
+  // owner save with att rep but empty name → error; switching away clears rep
+  assert.equal(own({ action: 'save', item: Object.assign({}, it, { rep: '' }) }).error, 'noRep');
+  own({ action: 'att', id: r.id, att: 'yes' }); assert.equal(gs.rows_().find(o => o.id === r.id).rep, '');
+  // secret delegated: no telegram note, not in assistant busy
+  const s2 = own({ action: 'save', item: { title: 'SDEL', date: D, time: '15:00', secret: true } });
+  clear(); own({ action: 'att', id: s2.id, att: 'rep', rep: 'Y' }); assert.equal(sent().length, 0);
+  assert.ok(!ast({ action: 'list' }).busy.some(b => b.date === D && b.time === '15:00'));
+});
+t('endTime: validation, display, change message', () => {
+  const D = add(today, 80);
+  assert.equal(own({ action: 'save', item: { title: 'ET', date: D, time: '10:00', endTime: '09:00' } }).error, 'badEndTime');
+  assert.equal(own({ action: 'save', item: { title: 'ET', date: D, time: '10:00', endTime: '10:00' } }).error, 'badEndTime');
+  const r0 = own({ action: 'save', item: { title: 'NOSTART', date: D, endTime: '11:00' } });
+  assert.equal(own({ action: 'list' }).items.find(i => i.id === r0.id).endTime, '', 'no start → cleared');
+  { const w = Date.now(); while (Date.now() < w + 3); }
+  const r = own({ action: 'save', item: { title: 'ET', date: D, time: '08:00', endTime: '11:00' } });
+  let it = own({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.endTime, '11:00');
+  assert.match(gs.blocks_(D, D, 'H').join('\n'), /⏰ ម៉ោង ០៨:០០ – ១១:០០/);
+  clear(); own({ action: 'save', item: Object.assign({}, it, { endTime: '12:00' }) });
+  assert.match(sent()[0].text, /⏰ ០៨:០០ – ១១:០០ → ០៨:០០ – ១២:០០/);
+  const sx = own({ action: 'save', item: { title: 'SX', date: D, time: '13:00', endTime: '15:00', secret: true } });
+  assert.ok(ast({ action: 'list' }).busy.some(b => b.date === D && b.endTime === '15:00'));
+});
+t('postpone: both roles, telegram note, excluded from lists/reminders/busy, new date resumes', () => {
+  const D = add(today, 1);
+  { const w = Date.now(); while (Date.now() < w + 3); }
+  const r = own({ action: 'save', item: { title: 'PP', date: D, time: '10:00', remind30: true } });
+  { const w = Date.now(); while (Date.now() < w + 3); }
+  const sx = own({ action: 'save', item: { title: 'PSX', date: D, time: '16:00', secret: true } });
+  clear(); assert.ok(ast({ action: 'post', id: r.id, on: true }).ok);
+  assert.match(sent()[0].text, /^⏸ លើកពេល/); assert.match(sent()[0].text, /PP/);
+  assert.equal(own({ action: 'list' }).items.find(i => i.id === r.id).post, true);
+  clear(); assert.ok(ast({ action: 'post', id: r.id, on: true }).ok); assert.equal(sent().length, 0, 'no repeat');
+  assert.equal(ast({ action: 'post', id: sx.id, on: true }).error, 'forbidden');
+  assert.ok(own({ action: 'post', id: sx.id, on: true }).ok);
+  assert.ok(!ast({ action: 'list' }).busy.some(b => b.date === D && b.time === '16:00'), 'postponed secret not busy');
+  const txt = gs.blocks_(D, D, 'H').join('\n'); assert.ok(!/PP/.test(txt), 'not in telegram lists');
+  // title-only edit keeps post; date change clears it and sends ✏️
+  const it = own({ action: 'list' }).items.find(i => i.id === r.id);
+  assert.ok(own({ action: 'save', item: Object.assign({}, it, { title: 'PP2' }) }).ok);
+  assert.equal(own({ action: 'list' }).items.find(i => i.id === r.id).post, true);
+  clear(); assert.ok(own({ action: 'save', item: Object.assign({}, it, { title: 'PP2', date: add(today, 4) }) }).ok);
+  assert.equal(own({ action: 'list' }).items.find(i => i.id === r.id).post, false);
+  assert.match(sent()[0].text, /✏️ ប្តូរកាលវិភាគ/);
+  { const z = gs.rows_().find(o => o.id === sx.id); sheets.Events._d[z._row - 1][gs.COLS.indexOf('date')] = add(today, -2);
+    clear(); assert.equal(own({ action: 'post', id: sx.id, on: false }).error, 'pastPost'); assert.equal(sent().length, 0);
+    sheets.Events._d[z._row - 1][gs.COLS.indexOf('date')] = D; }
+  clear(); assert.ok(own({ action: 'post', id: sx.id, on: false }).ok); assert.match(sent()[0].text, /^▶️/); assert.match(sent()[0].text, /⛔ រវល់/);
+});
+t('scan: upload + OCR fields; OCR failure keeps file; bad file rejected; no item saved', () => {
+  const n0 = gs.rows_().length;
+  E.ctx._ocrText = 'កម្មវត្ថុ៖ អញ្ជើញចូលរួមកិច្ចប្រជុំគំរូ\nយោង៖ x\nប្រព្រឹត្តទៅនៅថ្ងៃពុធ ទី៩ ខែធ្នូ ឆ្នាំ២០២៦ វេលាម៉ោង ៨:០០ ព្រឹក នៅសាលប្រជុំគំរូ។';
+  const r = ast({ action: 'scan', name: 'l.jpg', mime: 'image/jpeg', data: Buffer.from('jpg').toString('base64') });
+  assert.ok(r.ok && r.file.id && r.file.url); assert.equal(r.fields.date, '2026-12-09'); assert.equal(r.fields.time, '08:00');
+  assert.equal(r.fields.k, 'meet'); assert.equal(r.fields.title, 'អញ្ជើញចូលរួមកិច្ចប្រជុំគំរូ'); assert.equal(r.fields.place, 'សាលប្រជុំគំរូ');
+  assert.ok(E.ctx._ocrTrashed, 'temp OCR doc trashed'); assert.ok(E.ctx._ocr.some(u => /ocrLanguage=km/.test(u)));
+  E.ctx._ocrFail = true;
+  const f = own({ action: 'scan', name: 'l.pdf', mime: 'application/pdf', data: Buffer.from('%PDF').toString('base64') });
+  assert.ok(f.ok && f.file.id); assert.equal(f.fields, null); E.ctx._ocrFail = false;
+  assert.equal(own({ action: 'scan', name: 'x.exe', mime: 'application/x-msdownload', data: 'AA==' }).error, 'badfile');
+  assert.equal(gs.api_({ code: 'NOPE', action: 'scan', name: 'l.jpg', mime: 'image/jpeg', data: 'AA==' }).ok, false);
+  assert.equal(gs.rows_().length, n0);
+});
+t('drop: trashes unused scanned file only; file used by an item is kept', () => {
+  const a = ast({ action: 'scan', name: 'a.jpg', mime: 'image/jpeg', data: Buffer.from('a').toString('base64') }).file;
+  const b = ast({ action: 'scan', name: 'b.jpg', mime: 'image/jpeg', data: Buffer.from('b').toString('base64') }).file;
+  assert.ok(ast({ action: 'save', item: { title: 'S', date: add(today, 5), files: [b] } }).ok);
+  assert.ok(ast({ action: 'drop', ids: [a.id, b.id] }).ok);
+  assert.equal(E.drive.files[a.id].trashed, true); assert.equal(E.drive.files[b.id].trashed, false);
+});
+t('audit log: add/edit diff/att/post/remove/restore; owner only; no-op edit not logged', () => {
+  const r = ast({ action: 'save', item: { title: 'LOGME', date: add(today, 6), time: '08:00', place: 'A' } });
+  const it = own({ action: 'list' }).items.find(i => i.id === r.id);
+  own({ action: 'save', item: Object.assign({}, it) });                       // គ្មានការប្តូរ
+  own({ action: 'save', item: Object.assign({}, it, { time: '09:00', place: 'B', agenda: 'x' }) });
+  own({ action: 'att', id: r.id, att: 'rep', rep: 'លោក ក' });
+  ast({ action: 'post', id: r.id, on: true }); ast({ action: 'post', id: r.id, on: false });
+  ast({ action: 'remove', id: r.id }); own({ action: 'restore', id: r.id });
+  assert.equal(ast({ action: 'log' }).error, 'forbidden');
+  const L = own({ action: 'log' }).items.filter(x => x.id === r.id && x.title === 'LOGME');
+  assert.deepEqual(L.map(x => x.act), ['ស្តារវិញ', 'លុប', 'ប្រព្រឹត្តទៅវិញ', 'លើកពេល', 'ស្ថានភាព', 'កែ', 'បន្ថែម']);
+  assert.equal(L[6].user, 'ជំនួយ'); assert.equal(L[5].user, 'ម្ចាស់'); assert.equal(L[6].title, 'LOGME');
+  assert.match(L[5].detail, /ម៉ោង៖ ០៨:០០ → ០៩:០០/); assert.match(L[5].detail, /ទីកន្លែង៖ A → B/); assert.match(L[5].detail, /ប្តូររបៀបវារៈ/);
+  assert.match(L[4].detail, /⏳ រង់ចាំការសម្រេច → 👤 ចាត់តំណាង៖ លោក ក/);
+  assert.match(L[0].at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+}, 'function log_');
+t('bot health: triggers, stale runs, send failures, owner DM, reset on success', () => {
+  const trig = n => E.ctx.ScriptApp.getProjectTriggers = () => n.map(f => ({ getHandlerFunction: () => f }));
+  const cache = () => E.ctx.CacheService.getScriptCache().remove('TRIGGERS');
+  trig(['pollTelegram', 'checkReminders', 'backupSheet']); cache();
+  delete props.LAST_CHECK; delete props.LAST_POLL; props.TG_FAILS = '0';
+  assert.equal(own({ action: 'list' }).health, undefined);
+  assert.equal(ast({ action: 'list' }).health, undefined);
+  trig(['pollTelegram']); cache();
+  assert.match(own({ action: 'list' }).health.join(), /checkReminders/);
+  assert.equal(ast({ action: 'list' }).health, undefined, 'assistant never sees health');
+  trig(['pollTelegram', 'checkReminders']); cache();
+  gs.checkReminders(); assert.ok(Number(props.LAST_CHECK) > 0);
+  props.LAST_CHECK = String(Date.now() - 40 * 6e4); props.LAST_POLL = String(Date.now() - 20 * 6e4);
+  const h = own({ action: 'list' }).health.join('\n'); assert.match(h, /checkReminders\) មិនបានរត់/); assert.match(h, /មិនបានអានសារ/);
+  props.LAST_CHECK = props.LAST_POLL = String(Date.now());
+  props.OWNER_CHAT_ID = '555'; E.setTgFail(true); clear();
+  gs.send_('a'); gs.send_('b'); gs.send_('c'); gs.send_('d');
+  assert.equal(props.TG_FAILS, '4');
+  const dm = tg.filter(x => x.payload.chat_id === '555'); assert.equal(dm.length, 1, 'owner DM once at 3rd failure'); assert.match(dm[0].payload.text, /៣ ដង/);
+  assert.match(own({ action: 'list' }).health.join(), /មិនបាន ៤ ដងជាប់គ្នា/);
+  E.setTgFail(false); gs.send_('ok'); assert.equal(props.TG_FAILS, '0');
+  assert.equal(own({ action: 'list' }).health, undefined);
+  delete props.OWNER_CHAT_ID;
+}, 'function health_');
+console.log('ALL', ok, 'passed');

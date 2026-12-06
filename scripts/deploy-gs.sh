@@ -10,6 +10,8 @@ DEPLOY_ID=$(grep -o 'script.google.com/macros/s/[A-Za-z0-9_-]*/exec' index.html 
 
 DESC="${1:-git $(git rev-parse --short HEAD 2>/dev/null || echo local) $(date '+%Y-%m-%d %H:%M')}"
 
+echo "▶ តេស្ត Code.gs (tests/)"
+node tests/test.js >/dev/null && node tests/ocr.js >/dev/null || { echo "❌ តេស្តបរាជ័យ — មិន deploy (រត់ node tests/test.js មើលលម្អិត)" >&2; exit 1; }
 echo "▶ clasp push (Code.gs, appsscript.json)"
 clasp push --force
 echo "▶ New version → deployment ${DEPLOY_ID:0:12}…"
