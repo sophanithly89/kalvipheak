@@ -256,6 +256,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <label class="filebtn" for="fFile" id="fFileBtn">+ ថតរូប ឬភ្ជាប់ឯកសារ</label>
     <input id="fFile" type="file" accept="image/*,application/pdf" multiple hidden>
     <p class="grp">ជូនដំណឹងតាម Telegram (សារសរុបកម្មវិធីថ្ងៃស្អែក ផ្ញើម៉ោង ១៨:០០ ដោយស្វ័យប្រវត្តិ)</p>
+    <label class="chk"><input type="checkbox" id="fR6"> 🔔 ម៉ោង ៦ ព្រឹក ថ្ងៃកម្មវិធី (សារសរុបថ្ងៃនេះ)</label>
     <label class="chk"><input type="checkbox" id="fR30"> 🔔 មុន ១ ម៉ោង (ត្រូវមានម៉ោង)</label>
     <label class="chk" id="secretBox"><input type="checkbox" id="fSecret"> 🔒 សម្ងាត់ (ឃើញតែម្ចាស់)</label>
     <p class="warn" id="fWarn" role="alert" hidden></p>
@@ -292,7 +293,7 @@ var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIx
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
 var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
-var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","att","rep","files","endTime"];
+var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","remind6","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
 var ERR={unauthorized:"សូមចូលម្តងទៀត",pastPost:"ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
@@ -341,7 +342,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ឧ. 012 345 678 / 098 765 432":"e.g. 012 345 678 / 098 765 432","តំណ (Zoom, Google Meet ។ល។)":"Link (Zoom, Google Meet, etc.)","កំណត់ចំណាំ":"Notes",
   "📎 លិខិតអញ្ជើញ (រូបថត ឬ PDF មិនលើស ៥ MB)":"📎 Invitation letter (photo or PDF, max 5 MB)","+ ថតរូប ឬភ្ជាប់ឯកសារ":"+ Take a photo or attach a file",
   "ជូនដំណឹងតាម Telegram (សារសរុបកម្មវិធីថ្ងៃស្អែក ផ្ញើម៉ោង ១៨:០០ ដោយស្វ័យប្រវត្តិ)":"Telegram reminders (tomorrow's summary is sent automatically at 18:00)",
-  "🔔 មុន ១ ម៉ោង (ត្រូវមានម៉ោង)":"🔔 1 hour before (needs a time)","🔒 សម្ងាត់ (ឃើញតែម្ចាស់)":"🔒 Secret (owner only)",
+  "🔔 មុន ១ ម៉ោង (ត្រូវមានម៉ោង)":"🔔 1 hour before (needs a time)","🔔 ម៉ោង ៦ ព្រឹក ថ្ងៃកម្មវិធី (សារសរុបថ្ងៃនេះ)":"🔔 6 AM on the day (today’s summary)","🔒 សម្ងាត់ (ឃើញតែម្ចាស់)":"🔒 Secret (owner only)",
   "រក្សាទុក":"Save","បោះបង់":"Cancel","អ្នកប្រើ":"Users","កំពុងផ្ទុក...":"Loading...","＋ បន្ថែមអ្នកប្រើថ្មី":"＋ Add new user",
   "បន្ថែមអ្នកប្រើថ្មី":"Add new user","ឈ្មោះបង្ហាញ":"Display name","ឧ. សុខា":"e.g. Sokha","ឧ. sokha (a-z, 0-9, . _ -)":"e.g. sokha (a-z, 0-9, . _ -)",
   "យ៉ាងតិច ៦ តួ":"At least 6 characters","ទុកទទេ បើមិនប្តូរ":"Leave empty to keep","👑 ម្ចាស់ (គ្រប់គ្រងអ្នកប្រើ និងឃើញកម្មវិធីសម្ងាត់)":"👑 Owner (manages users and sees secret items)",
@@ -350,7 +351,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "✅ ចូលរួម":"✅ Attending","❌ មិនចូលរួម":"❌ Not attending","⏳ រង់ចាំការសម្រេច":"⏳ Pending","ចូលរួម":"Attending","មិនចូលរួម":"Not attending",
   "រង់ចាំការសម្រេច":"Pending","⏸ លើកពេល":"⏸ Postponed","លើកពេល":"Postpone","ប្រព្រឹត្តទៅវិញ":"Resume","⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី":"⏸ Postponed · new date not set","បានលើកពេល":"Postponed","បានដាក់ឱ្យប្រព្រឹត្តទៅវិញ":"Resumed","ថ្ងៃដើម":"Original date","ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី":"The original date has passed. Tap “Edit” to set a new date.","ចាត់តំណាង":"Delegated","👤 ចាត់តំណាង":"👤 Delegated","👤 តំណាង៖":"👤 Representative:",
   "ឈ្មោះអ្នកតំណាង":"Representative's name","ដល់ម៉ោង":"Until","ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម":"End time must be after the start time",
-  "សូមបញ្ចូលម៉ោងចាប់ផ្តើមសិន":"Please enter the start time first","សូមបញ្ចូលឈ្មោះអ្នកតំណាង":"Please enter the representative's name","ចាត់តំណាងឱ្យអ្នកណា?":"Who will represent?","🔔 មុន ១ ម៉ោង":"🔔 1 hour before",
+  "សូមបញ្ចូលម៉ោងចាប់ផ្តើមសិន":"Please enter the start time first","សូមបញ្ចូលឈ្មោះអ្នកតំណាង":"Please enter the representative's name","ចាត់តំណាងឱ្យអ្នកណា?":"Who will represent?","🔔 មុន ១ ម៉ោង":"🔔 1 hour before","🔔 ៦ ព្រឹក":"🔔 6 AM",
   "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
@@ -552,6 +553,7 @@ function info(i){var s="";
 function byLine(i){var a=[];
   if(i.createdBy)a.push("បង្កើតដោយ "+esc(i.createdBy));
   if(i.updatedBy&&i.updatedBy!==i.createdBy)a.push("កែដោយ "+esc(i.updatedBy));
+  if(i.remind6)a.push("🔔 ៦ ព្រឹក");
   if(i.remind30&&i.time)a.push("🔔 មុន ១ ម៉ោង");
   return a.length?'<p class="by">'+a.join(" · ")+'</p>':""}
 /* ស្ថានភាពចូលរួម៖ ម្ចាស់ចុចកំណត់បាន, ជំនួយការឃើញតែស្លាក */
@@ -654,7 +656,7 @@ function openSheet(i,copy){
   $("#fPlace").value=i&&i.place||"";$("#fNote").value=i&&i.note||"";
   $("#fOrg").value=i&&i.org||"";$("#fLink").value=i&&i.link||"";$("#fPeople").value=i&&i.people||"";$("#fAgenda").value=i&&i.agenda||"";
   $("#fMap").value=i&&i.map||"";$("#fTeam").value=i&&i.team||"";$("#fDress").value=i&&i.dress||"";
-  $("#fR30").checked=i?!!i.remind30:true;
+  $("#fR6").checked=i?!!i.remind6:true;$("#fR30").checked=i?!!i.remind30:true;
   $("#fSecret").checked=!!(i&&i.secret);$("#secretBox").hidden=!isOwner();
   formAtt=i&&!copy?(i.att||""):"";formRep=i&&!copy?(i.rep||""):"";formFiles=i&&!copy?(i.files||[]).slice():[];uploading=0;scanning=0;renderFiles();$("#fScanBtn").hidden=!!editId;
   [].forEach.call(document.querySelectorAll(".scanned"),function(e){e.classList.remove("scanned")});
@@ -751,7 +753,7 @@ $("#save").onclick=function(){
   if(uploading){toast("សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន");return}
   var cur=editId?find(editId):null;
   var o={id:editId||"",k:kind,title:title,date:$("#fDate").value,end:$("#fEnd").value===$("#fDate").value?"":$("#fEnd").value,time:$("#fTime").value,endTime:$("#fEndTime").value,place:$("#fPlace").value.trim(),note:$("#fNote").value.trim(),org:$("#fOrg").value.trim(),link:$("#fLink").value.trim(),people:$("#fPeople").value.trim(),agenda:$("#fAgenda").value.trim(),map:$("#fMap").value.trim(),dress:$("#fDress").value.trim(),team:$("#fTeam").value.trim(),
-    remind30:$("#fR30").checked,att:isOwner()?formAtt:(cur&&cur.att||""),rep:isOwner()?formRep:(cur&&cur.rep||""),files:formFiles.filter(function(f){return !f.scan||f.on}),
+    remind30:$("#fR30").checked,remind6:$("#fR6").checked,att:isOwner()?formAtt:(cur&&cur.att||""),rep:isOwner()?formRep:(cur&&cur.rep||""),files:formFiles.filter(function(f){return !f.scan||f.on}),
     secret:isOwner()?$("#fSecret").checked:!!(cur&&cur.secret)};
   var c=clash(o),key=o.date+"|"+o.end+"|"+o.time+"|"+o.endTime;
   if(c.length&&warned!==key){warned=key;

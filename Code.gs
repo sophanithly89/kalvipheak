@@ -8,7 +8,8 @@ const TZ = 'Asia/Phnom_Penh';
 const P = PropertiesService.getScriptProperties();
 const COLS = ['id','k','title','date','end','time','place','map','org','dress','people','agenda','team','link','note',
   'secret','done','deleted','deletedBy','createdBy','updatedBy','remind1d','remind30','sent1d','sent30','remind6','sent6','att','deletedAt','files','rep','endTime','post'];
-// remind1d/sent1d/remind6/sent6/done លែងប្រើហើយ (ជំនួសដោយសារសរុប ១៨:០០ និង att) តែទុកជួរ កុំឱ្យខូចលំដាប់
+// remind1d/sent1d/sent6/done លែងប្រើហើយ (ជំនួសដោយសារសរុប ១៨:០០ និង att) តែទុកជួរ កុំឱ្យខូចលំដាប់
+// remind6៖ «on» = ដាក់ក្នុងសារសរុប ៦ ព្រឹក (តម្លៃចាស់ «Y» ពីមុខងារមុន = បិទ ដើម្បីកុំផ្ញើដោយគ្មានអ្នកធីក)
 const FMT = 'A:AG';                                     // ជួរទាំងអស់ជាអក្សរ (ថ្ងៃ/ម៉ោង កុំឱ្យ Sheets បំប្លែង)
 const ATT = { yes: '✅ ចូលរួម', rep: '👤 ចាត់តំណាង', no: '❌ មិនចូលរួម', '': '⏳ រង់ចាំការសម្រេច' };
 const att_ = v => (v === 'yes' || v === 'rep' || v === 'no') ? v : '';
@@ -157,6 +158,7 @@ function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); t
 function pub_(o) {
   const x = {}; COLS.forEach(c => x[c] = o[c]);
   ['secret', 'done', 'remind1d', 'remind30', 'post'].forEach(c => x[c] = o[c] === 'Y');
+  x.remind6 = o.remind6 === 'on';
   x.att = att_(o.att);
   x.files = files_(o);
   return x;
@@ -212,6 +214,7 @@ function api_(b) {
     if (et && hm_(et) <= hm_(o.time)) return { ok: false, error: 'badEndTime' };
     o.endTime = et;
     o.remind30 = e.remind30 ? 'Y' : '';
+    o.remind6 = e.remind6 ? 'on' : '';
     o.secret = owner ? (e.secret ? 'Y' : '') : (cur ? cur.secret : '');
     o.att = owner ? att_(e.att) : (cur ? att_(cur.att) : '');
     o.rep = o.att !== 'rep' ? '' : owner ? String(e.rep || '').trim().slice(0, 200) : (cur ? cur.rep : '');
@@ -520,8 +523,8 @@ function short_(o, seq, dn) {
   if (o.secret === 'Y') return '🔁 ⛔ រវល់' + d + ' ' + seq + tm;
   return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
 }
-function blocks_(from, to, head, empty) {
-  const ev = rows_().filter(o => o.deleted !== 'Y' && o.post !== 'Y' && o.date && last_(o) >= from && o.date <= to);
+function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោះបន្ថែម (មិនបង្ខំ)
+  const ev = rows_().filter(o => o.deleted !== 'Y' && o.post !== 'Y' && o.date && last_(o) >= from && o.date <= to && (!pick || pick(o)));
   if (!ev.length) return [empty || head + '\n\n📭 មិនមានកម្មវិធី'];
   const byDay = {};
   ev.forEach(o => {
@@ -638,6 +641,13 @@ function checkReminders() {
   const tmr = add_(today, 1);
   if (hour >= 18 && P.getProperty('SENT_TOMORROW') !== tmr) {
     if (sendBlocks_(blocks_(tmr, tmr, '🗓 កម្មវិធីថ្ងៃស្អែក', '🗓 ថ្ងៃស្អែកគ្មានកម្មវិធី'))) P.setProperty('SENT_TOMORROW', tmr);
+  }
+  // សារសរុប ៦ ព្រឹក៖ កម្មវិធីថ្ងៃនេះដែលធីក «ម៉ោង ៦ ព្រឹក» (រួមទាំងគ្មានម៉ោង ចាប់ផ្តើមមុន ៦ ព្រឹក និងថ្ងៃនីមួយៗនៃកម្មវិធីច្រើនថ្ងៃ)
+  // ម្តងក្នុងមួយថ្ងៃ ចន្លោះ ០៦:០០-១១:៥៩ (កុំផ្ញើរសៀល បើ trigger ខកខាន); គ្មានកម្មវិធីធីក → មិនផ្ញើ; កត់ SENT_MORNING តែពេលផ្ញើបាន
+  if (hour >= 6 && hour < 12 && P.getProperty('SENT_MORNING') !== today) {
+    const pick = o => o.remind6 === 'on';
+    const bl = blocks_(today, today, '☀️ កម្មវិធីថ្ងៃនេះ', '', pick);
+    if (bl.length < 2 || sendBlocks_(bl)) P.setProperty('SENT_MORNING', today);   // bl = [ក្បាល] តែមួយ = គ្មានកម្មវិធី
   }
   // មុន ១ ម៉ោង (ត្រូវមានម៉ោង) រៀងរាល់ថ្ងៃនៃកម្មវិធីច្រើនថ្ងៃ (ម៉ោងដដែល); កត់ «Y ថ្ងៃ» ក្នុង sent30 តែពេលផ្ញើបាន
   // បើបរាជ័យ សាកម្តងទៀតក្នុង ៥ នាទីបន្ទាប់; ពិនិត្យថ្ងៃនេះ និងថ្ងៃស្អែក (កម្មវិធីម៉ោង ០០:៣០ ជូនដំណឹងពីយប់មុន)
