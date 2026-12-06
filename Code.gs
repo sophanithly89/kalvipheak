@@ -318,9 +318,10 @@ function backupSheet() {
   list.sort((a, b) => b.getName().localeCompare(a.getName())).slice(4).forEach(x => x.setTrashed(true));   // ទុក ៤ ច្បាប់
 }
 
-/* ───────── សម្អាតធុងសំរាម (លុបជាស្ថាពរ ក្រោយ ១ ឆ្នាំ) ───────── */
+/* ───────── សម្អាតធុងសំរាម (លុបជាស្ថាពរ ក្រោយ ៣០ ថ្ងៃ) ───────── */
+const TRASH_DAYS = 30;                                  // រក្សាទុកក្នុងធុងសំរាម ៣០ ថ្ងៃ
 function purgeTrash_() {
-  const limit = add_(today_(), -365), s = sheet_('Events');
+  const limit = add_(today_(), -TRASH_DAYS), s = sheet_('Events');
   rows_().filter(o => o.deleted === 'Y' && o.deletedAt && o.deletedAt < limit)
     .sort((a, b) => b._row - a._row)                    // លុបពីក្រោមឡើងលើ កុំឱ្យលេខជួររំកិល
     .forEach(o => { files_(o).forEach(f => trashFile_(f.id)); s.deleteRow(o._row); });

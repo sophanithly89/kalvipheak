@@ -350,7 +350,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
   "មិនមានកម្មវិធីក្នុងរយៈពេលនេះទេ។ ជ្រើស «ទាំងអស់» ឬចុច «បន្ថែមថ្មី»។":"Nothing in this period. Choose “All” or tap “Add new”.",
   "ផ្ទុកឡើង server":"Upload to server","មិនយក":"Discard","កំពុងផ្ទុកធុងសំរាម...":"Loading trash...",
-  "ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ១ ឆ្នាំ)។":"Trash is empty. Deleted items come here and can be restored (removed permanently after 1 year).",
+  "ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។":"Trash is empty. Deleted items come here and can be restored (removed permanently after 30 days).",
   "បានលុប":"Deleted","បានរក្សាទុក":"Saved","បានស្តារវិញ":"Restored","ទិន្នន័យថ្មីបំផុត":"Data is up to date",
   "បានផ្លាស់ទៅធុងសំរាម (ស្តារវិញបាន)":"Moved to trash (can be restored)","បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម":"Cleared the end date because it was before the start date",
   "សូមបញ្ចូលកម្មវត្ថុ":"Please enter a subject","សូមជ្រើសរើសថ្ងៃ":"Please choose a date","សូមរង់ចាំការផ្ទុកឯកសារឡើងឱ្យចប់សិន":"Please wait for the upload to finish",
@@ -612,7 +612,7 @@ function renderTrash(){
     '<p class="meta">'+esc(fmtDate(i.date))+(i.time?" · "+kh(esc(i.time)):"")+'</p></div></div>'+
     '<p class="by">'+(i.deletedBy?"លុបដោយ "+esc(i.deletedBy):"បានលុប")+(i.deletedAt?" ("+esc(fmtDate(i.deletedAt))+")":"")+(i.createdBy?" · បង្កើតដោយ "+esc(i.createdBy):"")+'</p>'+
     '<div class="acts"><button class="ok" data-a="restore" data-id="'+esc(i.id)+'">ស្តារវិញ</button></div></article>'}).join("");
-  $("#list").innerHTML=h||'<div class="empty">ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ១ ឆ្នាំ)។</div>';
+  $("#list").innerHTML=h||'<div class="empty">ធុងសំរាមទទេ។ កម្មវិធីដែលបានលុប នឹងមកនៅទីនេះ ហើយអ្នកអាចស្តារវិញបាន (លុបជាស្ថាពរក្រោយ ៣០ ថ្ងៃ)។</div>';
 }
 $("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;
   view=b.dataset.v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)};
