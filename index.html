@@ -76,6 +76,8 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .files{list-style:none;padding:0;margin:6px 0 0}.files li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem}
 .files li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--meet)}
 .files li button{border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:8px;padding:2px 10px;font:inherit;cursor:pointer}
+.filebtn.scanbtn{display:block;text-align:center;font-weight:600;color:var(--meet);border-color:var(--meet);background:var(--meett);margin:0 0 6px}
+.scanned{background:var(--eventt)!important}
 .filebtn{display:inline-block;margin-top:4px;border:1px dashed var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .t{font-weight:700;font-size:1.06rem;line-height:1.45;margin:8px 0 0;white-space:pre-line}
@@ -215,6 +217,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button type="button" data-k="meet" aria-pressed="true">ប្រជុំ</button>
       <button type="button" data-k="event" aria-pressed="false">កម្មវិធី</button>
     </div>
+    <label class="filebtn scanbtn" for="fScan" id="fScanBtn">📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)</label>
+    <input id="fScan" type="file" accept="image/*,application/pdf" hidden>
     <label for="fTitle">កម្មវត្ថុ</label>
     <textarea id="fTitle" rows="2" placeholder="ឧ. ប្រជុំគណៈកម្មការ"></textarea>
     <label for="fDate">ថ្ងៃ</label>
@@ -297,7 +301,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",pastPost:"ថ្
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
 var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],trash=null,view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
-  kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0;
+  kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
@@ -362,7 +366,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ℹ️ មានកម្មវិធីក្នុងពេលល្ងាចដដែល — សូមពិនិត្យថាទាន់ពេល":"ℹ️ Something else is on the same evening — check you can make both","📅 មានកម្មវិធីរួចហើយ៖":"📅 Already scheduled:",
   "✅ ថ្ងៃដែលជ្រើសមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on this day","✅ ថ្ងៃទាំងនេះមិនទាន់មានកម្មវិធី":"✅ Nothing scheduled on these days",
   "។ ចុចប៊ូតុងខាងក្រោមម្តងទៀត ដើម្បីរក្សាទុកដដែល។":". Tap the button below again to save anyway.",
-  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...",
+  "កំពុងពិនិត្យ...":"Checking...","កំពុងរក្សាទុក...":"Saving...","កំពុងលុប...":"Deleting...","កំពុងស្តារ...":"Restoring...","កំពុងផ្ទុកឡើង...":"Uploading...","📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)":"📷 Scan invitation letter (auto-fill)","កំពុងអានលិខិត... (សូមរង់ចាំ)":"Reading the letter... (please wait)","បានភ្ជាប់លិខិត តែអានខ្លឹមសារមិនបាន សូមបំពេញដោយដៃ":"Letter attached, but its content couldn't be read. Please fill in by hand",
   "ចុចម្តងទៀត":"Tap again","ចុចម្តងទៀតដើម្បីលុប":"Tap again to delete","ចុចម្តងទៀតដើម្បីចាកចេញ":"Tap again to sign out",
   "ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)":"Tap again (a copy stays on this phone)","សូមបញ្ចូលពាក្យសម្ងាត់":"Please enter your password",
   "សូមចូលម្តងទៀត":"Please sign in again","ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ":"Wrong username or password",
@@ -376,7 +380,7 @@ var EN={"កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្
   "ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ":"End date can't be before the start date","ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)":"Wrong file type (photos or PDF only)",
   "ឯកសារធំពេក (មិនលើស ៥ MB)":"File too large (max 5 MB)","មិនស្គាល់":"unknown"};
 /* អត្ថបទផ្សំ (មានឈ្មោះ ឬលេខ) */
-var ENP=[[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
+var ENP=[[/^បានបំពេញ (\d+) វាល \(ពណ៌លឿង\) សូមពិនិត្យមុនរក្សាទុក$/,"Filled $1 fields (yellow). Please check before saving"],[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
   [/^បង្កើតដោយ (.+)$/,"Created by $1"],[/^កែដោយ (.+)$/,"Edited by $1"],[/^លុបដោយ (.+)$/,"Deleted by $1"],[/^(\d+) ថ្ងៃ$/,function(m,n){return n+(n>1?" days":" day")}],
   [/^ស្ថានភាព៖ (.+)$/,function(m,a){return "Status: "+tr(a)}],[/^ចាត់តំណាង៖ (.+)$/,"Delegated: $1"],[/^👤 ចាត់តំណាង៖ (.+)$/,"👤 Delegated: $1"],
   [/^ថ្ងៃទី (\d+)\/(\d+)$/,"Day $1/$2"],[/^មានបញ្ហា៖ (.+)$/,function(m,a){return "Error: "+tr(a)}],
@@ -629,7 +633,8 @@ function fillLists(){[["#dlOrg","org"],["#dlPlace","place"],["#dlDress","dress"]
   $(x[0]).innerHTML=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,50).map(function(v){return '<option value="'+esc(v)+'">'}).join("")})}
 function renderFiles(){
   $("#fFiles").innerHTML=formFiles.map(function(f,n){return '<li><a href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.name)+'</a><button type="button" data-n="'+n+'">ដក</button></li>'}).join("");
-  $("#fFileBtn").textContent=uploading?"កំពុងផ្ទុកឡើង... ("+kh(uploading)+")":"+ ថតរូប ឬភ្ជាប់ឯកសារ"}
+  $("#fFileBtn").textContent=uploading?"កំពុងផ្ទុកឡើង... ("+kh(uploading)+")":"+ ថតរូប ឬភ្ជាប់ឯកសារ";
+  $("#fScanBtn").textContent=scanning?"កំពុងអានលិខិត... (សូមរង់ចាំ)":"📷 ស្កេនលិខិតអញ្ជើញ (បំពេញស្វ័យប្រវត្តិ)"}
 /* i = កម្មវិធីដែលត្រូវកែ; copy = ចម្លងទៅថ្ងៃថ្មី (បង្កើតថ្មី) */
 function openSheet(i,copy){
   editId=i&&!copy?i.id:null;$("#sheetTitle").textContent=copy?"ចម្លងកម្មវិធី (ជ្រើសថ្ងៃថ្មី)":i?"កែកម្មវិធី":"បន្ថែមកម្មវិធី";
@@ -641,7 +646,8 @@ function openSheet(i,copy){
   $("#fMap").value=i&&i.map||"";$("#fTeam").value=i&&i.team||"";$("#fDress").value=i&&i.dress||"";
   $("#fR30").checked=i?!!i.remind30:true;
   $("#fSecret").checked=!!(i&&i.secret);$("#secretBox").hidden=!isOwner();
-  formAtt=i&&!copy?(i.att||""):"";formRep=i&&!copy?(i.rep||""):"";formFiles=i&&!copy?(i.files||[]).slice():[];uploading=0;renderFiles();
+  formAtt=i&&!copy?(i.att||""):"";formRep=i&&!copy?(i.rep||""):"";formFiles=i&&!copy?(i.files||[]).slice():[];uploading=0;scanning=0;renderFiles();$("#fScanBtn").hidden=!!editId;
+  [].forEach.call(document.querySelectorAll(".scanned"),function(e){e.classList.remove("scanned")});
   warned="";$("#fWarn").hidden=true;fillLists();dayInfo();
   var b=$("#save");unbusy(b);b.textContent="រក្សាទុក";b.dataset.t="";
   $("#scrim").classList.add("open");setTimeout(function(){(copy?$("#fDate"):$("#fTitle")).focus()},50)
@@ -669,6 +675,24 @@ function uploadOne(f){
   }).then(function(r){if(r.ok)formFiles.push(r.file);else toast(f.name+"៖ "+errText(r))},function(){toast("មិនអាចអានឯកសារ "+f.name)})}
 $("#fFile").onchange=function(){var fs=[].slice.call(this.files);this.value="";uploading+=fs.length;renderFiles();
   fs.reduce(function(p,f){return p.then(function(){return uploadOne(f)}).then(function(){uploading--;renderFiles()})},Promise.resolve())};
+/* ស្កេនលិខិតអញ្ជើញ៖ ផ្ទុកឡើង (ភ្ជាប់ 📎) → server អាន OCR → បំពេញតែវាលទទេ (ពណ៌លឿង) មិនរក្សាទុកស្វ័យប្រវត្តិ */
+function fillScan(f){var n=0;
+  function put(sel,v){var e=$(sel);if(!v||e.value)return;e.value=v;e.classList.add("scanned");n++}
+  if(!editId&&f.k&&f.k!==kind){setKind(f.k)}
+  if(!editId&&f.date){$("#fDate").value=f.date;$("#fDate").classList.add("scanned");n++;$("#fEnd").min=f.date}
+  put("#fTitle",f.title);put("#fTime",f.time);put("#fEndTime",f.endTime);if(f.end>$("#fDate").value)put("#fEnd",f.end);
+  put("#fPlace",f.place);put("#fOrg",f.org);put("#fDress",f.dress);dayInfo();return n}
+$("#scrim").addEventListener("input",function(e){e.target.classList.remove("scanned")});
+$("#fScan").onchange=function(){var f=this.files[0];this.value="";if(!f||scanning)return;scanning=1;uploading++;renderFiles();
+  shrink(f).then(function(g){
+    if(g.size>5*1024*1024)return{ok:false,error:"toolarge"};
+    return b64(g).then(function(d){return call({action:"scan",name:g.name||f.name,mime:g.type||f.type,data:d})})
+  }).then(function(r){
+    if(!r.ok){toast(f.name+"៖ "+errText(r));return}
+    formFiles.push(r.file);
+    var n=r.fields?fillScan(r.fields):0;
+    toast(n?"បានបំពេញ "+kh(n)+" វាល (ពណ៌លឿង) សូមពិនិត្យមុនរក្សាទុក":"បានភ្ជាប់លិខិត តែអានខ្លឹមសារមិនបាន សូមបំពេញដោយដៃ")
+  },function(){toast("មិនអាចអានឯកសារ "+f.name)}).then(function(){scanning=0;uploading--;renderFiles()})};
 /* ម៉ោងជាន់គ្នា (កម្រិត ២)៖ ⚠️ ជាន់ម៉ោង = ថ្ងៃគ្របដណ្តប់គ្នា ហើយម៉ោងចាប់ផ្តើមឃ្លាតតិចជាង ៦០ នាទី;
    ℹ️ ពេលដដែល = ថ្ងៃគ្របគ្នា ពេលដដែល (ព្រឹក < ១២:០០ ≤ រសៀល < ១៧:០០ ≤ ល្ងាច) តែមិនជាន់ម៉ោង (រំលឹកប៉ុណ្ណោះ មិនរារាំង) */
 function mins(t){var a=String(t).split(":");return +a[0]*60+ +a[1]}
