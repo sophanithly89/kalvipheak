@@ -311,7 +311,8 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function kh(s){if(LANG==="en")return String(s);return String(s).replace(/\d/g,function(d){return "០១២៣៤៥៦៧៨៩"[d]})}
-function fmtDate(s){try{return new Date(s+"T00:00").toLocaleDateString(LANG==="en"?"en-GB":"km-KH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return kh(s)}}
+var KDAY=["អាទិត្យ","ច័ន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"],KMON=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+function fmtDate(s){try{var d=new Date(s+"T00:00");if(isNaN(d))return kh(s);if(LANG==="en")return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return "ថ្ងៃ"+KDAY[d.getDay()]+" ទី"+kh(d.getDate())+" ខែ"+KMON[d.getMonth()]+" ឆ្នាំ"+kh(d.getFullYear())}catch(e){return kh(s)}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},2600)}
 function errText(r){return ERR[r&&r.error]||("មានបញ្ហា៖ "+((r&&r.error)||"មិនស្គាល់"))}
