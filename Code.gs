@@ -535,7 +535,7 @@ function holClean_(a) {                                 // ផ្ទៀងផ្
   if (!Array.isArray(a)) return null;
   const seen = {}, out = [];
   for (const x of a.slice(0, HOL_MAX)) {
-    const date = String((x && x.date) || '').trim(), name = String((x && x.name) || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    const date = String((x && x.date) || '').trim(), name = String((x && x.name) || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     let end = String((x && x.end) || '').trim();
     if (!ISO.test(date) || !name) return null;
     if (end && (!ISO.test(end) || end < date)) return null;
@@ -573,7 +573,11 @@ function parseHolidays_(raw) {
     .replace(/[ \t\u00a0]+/g, ' ');
   const td = today_(), y0 = String(Number(td.slice(0, 4)) + (td.slice(5, 7) === '12' ? 1 : 0));
   // ឆ្នាំ៖ «ប្រចាំឆ្នាំ២០២៦» / «ឈប់សម្រាក…ឆ្នាំ២០២៦» មុន (អនុក្រឹត្យមានឆ្នាំផ្សេងក្នុង «បានឃើញ…»)
-  const ym = t.match(/(?:ប្រចាំ|ការងារ|សម្រាក)\s*ឆ្នាំ\s*(20\d\d)/) || t.match(/ឆ្នាំ\s*(20\d\d)/), yDef = ym ? ym[1] : y0;
+  // គ្មានឆ្នាំជាលេខ → ឈ្មោះឆ្នាំសត្វក្នុងបន្ទាត់ចូលឆ្នាំ «ឆ្នាំមមី» (មមី = ២០២៦, វដ្ត ១២ ឆ្នាំ, ជិតឆ្នាំបច្ចុប្បន្នបំផុត)
+  const ZOD = ['ជូត', 'ឆ្លូវ', 'ខាល', 'ថោះ', 'រោង', 'ម្សាញ់', 'មមី', 'មមែ', 'វក', 'រកា', 'ច', 'កុរ'];
+  const zm = t.match(new RegExp('ឆ្នាំ\\s*(' + ZOD.join('|') + ')(?=[\\s,។]|$)'));
+  const zy = zm ? (c => { const y = 2020 + ZOD.indexOf(zm[1]); return String(y + 12 * Math.round((c - y) / 12)); })(Number(td.slice(0, 4))) : '';
+  const ym = t.match(/(?:ប្រចាំ|ការងារ|សម្រាក)\s*ឆ្នាំ\s*(20\d\d)/) || t.match(/ឆ្នាំ\s*(20\d\d)/), yDef = ym ? ym[1] : zy || y0;
   const pad = n => ('0' + n).slice(-2), ok = (y, m, d) => { const s = y + '-' + pad(m) + '-' + pad(d);
     return m >= 1 && m <= 12 && d >= 1 && d <= 31 && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s ? s : ''; };
   const MON = '(' + KH_MONTHS.join('|') + ')';
@@ -582,6 +586,8 @@ function parseHolidays_(raw) {
   const reK = new RegExp('(?:ថ្ងៃ(?:ច័ន្ទ|អង្គារ|ពុធ|ព្រហស្បតិ៍|សុក្រ|សៅរ៍|អាទិត្យ)\\s*)?(?:ពី\\s*)?(?:ថ្ងៃ\\s*)?(?:ទី\\s*)?' + NUMS + '\\s*ខែ\\s*' + MON + '(?:\\s*ឆ្នាំ\\s*(\\d{4}))?');
   // អនុក្រឹត្យ៖ «ថ្ងៃទី១៤-១៥-១៦ មេសា …» (គ្មាន «ខែ»; ត្រូវមាន «ថ្ងៃទី» នៅមុខ កុំឱ្យយកលេខផ្សេងខុស)
   const reK2 = new RegExp('(?:ពី\\s*)?ថ្ងៃ\\s*ទី\\s*' + NUMS + '\\s*' + MON + '(?:\\s*ឆ្នាំ\\s*(\\d{4}))?');
+  // តារាងចម្លង៖ «១៤-១៥-១៦ មេសា<Tab>ឈ្មោះ» (ដើមបន្ទាត់ គ្មាន «ថ្ងៃទី»/«ខែ»)
+  const reK3 = new RegExp('^[-–•·*]?\\s*' + NUMS + '\\s*' + MON + '(?:\\s*(\\d{4}))?(?=[\\s,៖:]|$)');
   const clean = s => s.replace(/សម្រាក\s*\d+\s*ថ្ងៃ\s*។?/g, ' ').replace(/(?:^|\s)(?:ថ្ងៃ)?(?:ច័ន្ទ|អង្គារ|ពុធ|ព្រហស្បតិ៍|សុក្រ|សៅរ៍|អាទិត្យ)(?=\s|$)/g, ' ')
     .replace(/^[\s\-–•·*.)(\d]+[.)]?\s*/, '').replace(/^[\s៖:ៈ,\-–]+|[\s៖:ៈ,។\-–]+$/g, '').replace(/\s+/g, ' ').trim();
   const lines = t.split('\n').map(l => l.trim()), out = [];
@@ -594,7 +600,7 @@ function parseHolidays_(raw) {
       const a = ok(m[3], +m[2], +m[1]), e = m[4] ? ok(m[6], +m[5], +m[4]) : '';
       if (a) runs.push([a, e > a ? e : '']);
       name = l.replace(m[0], ' ');
-    } else if ((m = l.match(reK) || l.match(reK2))) {
+    } else if ((m = l.match(reK) || l.match(reK2) || l.match(reK3))) {
       const y = m[3] || yDef, mo = KH_MONTHS.indexOf(m[2]) + 1, nums = (m[1].match(/\d{1,2}/g) || []).map(Number);
       const range = /ដល់|-|–/.test(m[1]) && nums.length === 2;
       if (range) { const a = ok(y, mo, nums[0]), e = ok(y, mo, nums[1]); if (a) runs.push([a, e > a ? e : '']); }
@@ -604,11 +610,11 @@ function parseHolidays_(raw) {
       name = l.replace(m[0], ' ').replace(/ឆ្នាំ\s*\d{4}/g, ' ');
     } else { prev = clean(l); return; }
     name = clean(name);
-    if (!name) { const nx = lines[i + 1] && !reN.test(lines[i + 1]) && !reK.test(lines[i + 1]) && !reK2.test(lines[i + 1]) ? clean(lines[i + 1]) : '';
+    if (!name) { const nx = lines[i + 1] && !reN.test(lines[i + 1]) && !reK.test(lines[i + 1]) && !reK2.test(lines[i + 1]) && !reK3.test(lines[i + 1]) ? clean(lines[i + 1]) : '';
       name = prev || nx; }
     prev = '';
     if (!name) name = 'ថ្ងៃឈប់សម្រាក';
-    runs.forEach(r => out.push({ date: r[0], end: r[1], name: kh_(name).slice(0, 100) }));
+    runs.forEach(r => out.push({ date: r[0], end: r[1], name: kh_(name).slice(0, 200) }));
   });
   return holClean_(out) || [];
 }

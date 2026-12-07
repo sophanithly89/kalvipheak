@@ -370,7 +370,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <p class="grp">បន្ថែមម្តងមួយ</p>
     <div class="hpair"><div><label for="hDate">ថ្ងៃ</label><input type="date" id="hDate"></div><div><label for="hEnd">ដល់ថ្ងៃ (បើច្រើនថ្ងៃ)</label><input type="date" id="hEnd"></div></div>
     <label for="hName">ឈ្មោះបុណ្យ</label>
-    <input id="hName" maxlength="100" placeholder="ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ">
+    <input id="hName" maxlength="200" placeholder="ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ">
     <div class="hbtns"><button class="filebtn" id="hAdd">＋ បន្ថែមក្នុងបញ្ជី</button></div>
     <p class="grp">បិទភ្ជាប់បញ្ជីទាំងឆ្នាំ</p>
     <textarea id="hPaste" rows="4" placeholder="មួយបន្ទាត់មួយបុណ្យ ឧ. 14/04/2027-16/04/2027 ពិធីបុណ្យចូលឆ្នាំខ្មែរ"></textarea>
@@ -662,7 +662,7 @@ function hSort(){hWork.sort(function(a,b){return (a.date+a.name).localeCompare(b
 function hRender(){var h="",last="";hSort();
   hWork.forEach(function(x,n){var y=x.date.slice(0,4);
     if(y!==last){last=y;h+='<p class="grp">ឆ្នាំ '+kh(y)+'</p>'}
-    h+='<div class="hrow'+(x.nw?" nw":"")+(x.lu?" lu":"")+'">'+(x.lu?'<p class="hwarn">⚠️ បុណ្យចន្ទគតិ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ</p>':"")+'<input data-n="'+n+'" data-f="name" value="'+esc(x.name)+'" maxlength="100" aria-label="ឈ្មោះបុណ្យ">'+
+    h+='<div class="hrow'+(x.nw?" nw":"")+(x.lu?" lu":"")+'">'+(x.lu?'<p class="hwarn">⚠️ បុណ្យចន្ទគតិ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ</p>':"")+'<input data-n="'+n+'" data-f="name" value="'+esc(x.name)+'" maxlength="200" aria-label="ឈ្មោះបុណ្យ">'+
       '<div class="hd2"><input type="date" data-n="'+n+'" data-f="date" value="'+esc(x.date)+'" aria-label="ថ្ងៃ"><span>ដល់</span>'+
       '<input type="date" data-n="'+n+'" data-f="end" value="'+esc(x.end||"")+'" min="'+esc(x.date)+'" aria-label="ដល់ថ្ងៃ">'+
       '<button data-n="'+n+'" aria-label="ដកចេញ">ដក</button></div></div>'});
