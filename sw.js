@@ -4,7 +4,7 @@
  * API (Apps Script) មិន cache ទេ (POST ហើយទិន្នន័យ cache ដោយ app ក្នុង localStorage រួចហើយ)
  * ពេលកែឯកសារ app ត្រូវដំឡើង VERSION
  */
-const VERSION = 'v40';
+const VERSION = 'v41';
 const CACHE = 'schedule-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];

@@ -817,7 +817,7 @@ function tg_(u) {
   if (r) sendBlocks_(blocks_(r[0], r[1], '📅 កម្មវិធី' + title));
 }
 /* ───────── ថ្ងៃឈប់សម្រាកតាម Telegram ─────────
-   ម្ចាស់ forward អនុក្រឹត្យ (PDF ឬរូបថត) ទៅ bot ក្នុងសារឯកជន → OCR (Drive ដដែល, លុបក្រោយអាន) → បញ្ជីព្រាង HOL_DRAFT
+   ម្ចាស់ផ្ញើទៅ bot ក្នុងសារឯកជន៖ អត្ថបទ (parseHolidays_), Excel/CSV (tableHols_), ឬអនុក្រឹត្យ PDF/រូបថត (OCR, លុបក្រោយអាន) → បញ្ជីព្រាង HOL_DRAFT
    → bot ឆ្លើយបញ្ជី + ប៊ូតុង «✅ រក្សាទុក» (បញ្ចូលក្នុងផ្ទាំង Holidays) / «✏️ កែក្នុង app» (app បើកបញ្ជីព្រាងពណ៌លឿង)
    តែ OWNER_CHAT_ID ប៉ុណ្ណោះ; អ្នកផ្សេងដែលផ្ញើសារឯកជនទៅ bot ទទួលបានតែ id chat របស់ខ្លួន (សម្រាប់កំណត់ OWNER_CHAT_ID) */
 const APP_URL = 'https://kalvipheak-2026.web.app';
@@ -825,38 +825,102 @@ const isOwnerChat_ = id => { const o = String(P.getProperty('OWNER_CHAT_ID') || 
 function dm_(chat, text, markup) {
   return tgApi_('sendMessage', Object.assign({ chat_id: String(chat), text: text, disable_web_page_preview: true }, markup ? { reply_markup: markup } : {}));
 }
+const HOL_HELP = '🎉 ថ្ងៃឈប់សម្រាកបុណ្យជាតិ — ផ្ញើមកទីនេះមួយក្នុងចំណោម៖\n' +
+  '• អត្ថបទបញ្ជី (ចម្លងពីគេហទំព័រ ឬ Telegram) ឧ.\n   14/04/2026-16/04/2026 ពិធីបុណ្យចូលឆ្នាំខ្មែរ\n   ថ្ងៃទី១៤ ១៥ និង ១៦ ខែមេសា ពិធីបុណ្យចូលឆ្នាំខ្មែរ\n' +
+  '• ឯកសារ Excel ឬ CSV (ជួរ៖ ថ្ងៃ · ដល់ថ្ងៃ · ឈ្មោះ)\n• អនុក្រឹត្យ PDF ឬរូបថត\n' +
+  'bot អានថ្ងៃខែ រួចផ្ញើបញ្ជីឱ្យពិនិត្យ។ ផ្ញើបន្ថែមក្នុង ៣០ នាទី បញ្ចូលជាបញ្ជីតែមួយ។';
+const XLS_MIME = /^application\/(vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.ms-excel|vnd\.oasis\.opendocument\.spreadsheet)$/;
+function holDocKind_(d) {                               // ប្រភេទឯកសារដែល bot អានបាន
+  const mt = d.mime_type || '', fn = d.file_name || '';
+  if (/^(application\/pdf|image\/(jpeg|png|webp))$/.test(mt)) return 'ocr';
+  if (XLS_MIME.test(mt) || /\.(xlsx?|ods)$/i.test(fn)) return 'xls';
+  if (/^text\/(csv|comma-separated-values)$/.test(mt) || /\.csv$/i.test(fn)) return 'csv';
+  if (mt === 'text/plain' || /\.txt$/i.test(fn)) return 'txt';
+  return '';
+}
+function sheetCsv_(fileId) {                            // Excel → Google Sheets (Drive REST copy) → CSV ផ្ទាំងទីមួយ; គ្មានសិទ្ធិថ្មី (ដូច ocrText_)
+  const api = 'https://www.googleapis.com/drive/v3/files/', h = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+  const r = UrlFetchApp.fetch(api + fileId + '/copy?fields=id', { method: 'post', contentType: 'application/json', headers: h,
+    payload: JSON.stringify({ name: 'kalvipheak-xls-tmp', mimeType: 'application/vnd.google-apps.spreadsheet' }), muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('XLS ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+  const id = JSON.parse(r.getContentText()).id;
+  try { return UrlFetchApp.fetch(api + id + '/export?mimeType=text/csv', { headers: h }).getContentText('UTF-8'); }
+  finally { DriveApp.getFileById(id).setTrashed(true); }
+}
+/* តារាង (CSV) → ថ្ងៃឈប់សម្រាក៖ ជួរនីមួយៗ ក្រឡាថ្ងៃទីមួយ = ថ្ងៃ, ទីពីរ = ដល់ថ្ងៃ, ក្រឡាអក្សរទីមួយ = ឈ្មោះ;
+   ថ្ងៃ d/m/yyyy ឬ m/d/yyyy (Sheets ភាសាអង់គ្លេស) — សម្រេចតាមឯកសារទាំងមូល (លេខ > ១២); គ្មានជួរណាអានបាន → parseHolidays_ */
+function tableHols_(csv) {
+  const t = String(csv || '').replace(/^﻿/, '');
+  let rows;
+  try { rows = Utilities.parseCsv(t); } catch (x) { rows = t.split(/\r?\n/).map(l => l.split(/\t|,/)); }
+  rows = rows.map(r => r.length === 1 && /\t/.test(r[0]) ? r[0].split('\t') : r);
+  const kd = c => String(c == null ? '' : c).trim().replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+  const dmy = /^(\d{1,2})([\/.\-])(\d{1,2})\2(\d{4})$/, cells = [].concat.apply([], rows).map(kd);
+  const md = cells.some(c => { const m = dmy.exec(c); return m && +m[3] > 12; }) && !cells.some(c => { const m = dmy.exec(c); return m && +m[1] > 12; });
+  const dt = c => { const v = kd(c); return holDate_(md ? v.replace(dmy, '$3$2$1$2$4') : v); };
+  const out = [];
+  rows.forEach(r => {
+    const ds = r.map(dt), i = ds.findIndex(Boolean);
+    if (i < 0) return;
+    const j = ds.findIndex((x, k) => k > i && x);
+    const name = r.map(c => String(c == null ? '' : c).replace(/\s+/g, ' ').trim())   // ឈ្មោះដើម (លេខខ្មែរនៅដដែល)
+      .filter((c, k) => !ds[k] && /[A-Za-zក-៿]/.test(c) && !/^(សម្រាក\s*)?\d+\s*ថ្ងៃ\s*។?$/.test(kd(c)))[0];
+    if (!name) return;
+    const end = j >= 0 && ds[j] > ds[i] ? ds[j] : '';
+    out.push({ date: ds[i], end: end, name: name });
+  });
+  return out.length ? (holClean_(out) || []) : parseHolidays_(rows.map(r => r.join(' ')).join('\n'));
+}
 function tgPrivate_(m) {
   if (!isOwnerChat_(m.chat.id)) {
-    dm_(m.chat.id, 'ℹ️ bot នេះផ្ញើកាលវិភាគទៅ group ប៉ុណ្ណោះ។\nid chat របស់អ្នក៖ ' + m.chat.id + '\n(ម្ចាស់ app ដាក់លេខនេះជា OWNER_CHAT_ID ក្នុង Script Properties ដើម្បី forward អនុក្រឹត្យថ្ងៃឈប់សម្រាកមក bot)');
+    dm_(m.chat.id, 'ℹ️ bot នេះផ្ញើកាលវិភាគទៅ group ប៉ុណ្ណោះ។\nid chat របស់អ្នក៖ ' + m.chat.id + '\n(ម្ចាស់ app ដាក់លេខនេះជា OWNER_CHAT_ID ក្នុង Script Properties ដើម្បីផ្ញើបញ្ជីថ្ងៃឈប់សម្រាកមក bot)');
     return;
   }
-  const doc = m.document && /^(application\/pdf|image\/(jpeg|png|webp))$/.test(m.document.mime_type || '') ? m.document : null;
+  if (m.text) {                                         // អត្ថបទបញ្ជី (ចម្លងពីគេហទំព័រ/Telegram)
+    const t = m.text.trim();
+    if (t[0] === '/') { dm_(m.chat.id, HOL_HELP); return; }
+    const items = parseHolidays_(t);
+    if (!items.length) { dm_(m.chat.id, '⚠️ រកមិនឃើញថ្ងៃខែក្នុងសារនេះ\n\n' + HOL_HELP); return; }
+    holDraftAdd_(m.chat.id, items);
+    return;
+  }
+  const doc = m.document && holDocKind_(m.document) ? m.document : null;
   const ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : null;   // រូបធំបំផុត
-  if (!doc && !ph) {
-    dm_(m.chat.id, '🎉 ថ្ងៃឈប់សម្រាកបុណ្យជាតិ៖ forward អនុក្រឹត្យ (PDF ឬរូបថត) មកទីនេះ ហើយ bot នឹងអានថ្ងៃខែ រួចផ្ញើបញ្ជីឱ្យពិនិត្យ។\nអនុក្រឹត្យច្រើនទំព័រ៖ ផ្ញើរូបទំព័រនីមួយៗ (ក្នុង ៣០ នាទី បញ្ចូលជាបញ្ជីតែមួយ)។');
-    return;
-  }
-  const f = doc || ph, name = doc ? (doc.file_name || 'prakas.pdf') : 'prakas.jpg', mime = doc ? doc.mime_type : 'image/jpeg';
-  if (Number(f.file_size || 0) > MAX_FILE) { dm_(m.chat.id, '⚠️ ឯកសារធំពេក (មិនលើស ៥ MB) សូមផ្ញើជារូបថតទំព័រនីមួយៗ'); return; }
+  if (!doc && !ph) { dm_(m.chat.id, HOL_HELP); return; }
+  const kind = doc ? holDocKind_(doc) : 'ocr', f = doc || ph;
+  const name = doc ? (doc.file_name || 'prakas') : 'prakas.jpg', mime = doc ? (doc.mime_type || 'application/octet-stream') : 'image/jpeg';
+  if (Number(f.file_size || 0) > MAX_FILE) { dm_(m.chat.id, '⚠️ ឯកសារធំពេក (មិនលើស ៥ MB) សូមផ្ញើជារូបថតទំព័រនីមួយៗ ឬជាអត្ថបទ'); return; }
   let items, fileId = '';
   try {
     const g = tgApi_('getFile', { file_id: f.file_id });
     if (!g.ok || !g.result || !g.result.file_path) throw new Error('getFile ' + JSON.stringify(g).slice(0, 200));
     const r = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + P.getProperty('BOT_TOKEN') + '/' + g.result.file_path, { muteHttpExceptions: true });
     if (r.getResponseCode() !== 200) throw new Error('download ' + r.getResponseCode());
-    fileId = folder_('FILES_FOLDER', 'Kalvipheak files').createFile(Utilities.newBlob(r.getContent(), mime, name)).getId();
-    items = parseHolidays_(ocrText_(fileId));
+    if (kind === 'csv' || kind === 'txt') {
+      const txt = r.getContentText('UTF-8').replace(/^﻿/, '');
+      items = kind === 'csv' ? tableHols_(txt) : parseHolidays_(txt);
+    } else {
+      fileId = folder_('FILES_FOLDER', 'Kalvipheak files').createFile(Utilities.newBlob(r.getContent(), mime, name)).getId();
+      items = kind === 'xls' ? tableHols_(sheetCsv_(fileId)) : parseHolidays_(ocrText_(fileId));
+    }
   } catch (x) {
     Logger.log('holTg: ' + x);
-    dm_(m.chat.id, '⚠️ អានឯកសារមិនបាន សូមសាកម្តងទៀត ឬបិទភ្ជាប់បញ្ជីក្នុង app (ការកំណត់ → ថ្ងៃឈប់សម្រាកបុណ្យជាតិ)');
+    dm_(m.chat.id, '⚠️ អានឯកសារមិនបាន សូមសាកម្តងទៀត ឬផ្ញើបញ្ជីជាអត្ថបទ');
     return;
   } finally { if (fileId) trashFile_(fileId); }
-  if (!items.length) { dm_(m.chat.id, '⚠️ រកមិនឃើញថ្ងៃខែក្នុងឯកសារនេះ — ថតរូបឱ្យច្បាស់ និងត្រង់ ឬបិទភ្ជាប់បញ្ជីក្នុង app'); return; }
+  if (!items.length) {
+    dm_(m.chat.id, kind === 'ocr' ? '⚠️ រកមិនឃើញថ្ងៃខែក្នុងឯកសារនេះ — ថតរូបឱ្យច្បាស់ និងត្រង់ ឬផ្ញើបញ្ជីជាអត្ថបទ\n\n' + HOL_HELP
+      : '⚠️ រកមិនឃើញថ្ងៃខែក្នុងឯកសារនេះ\n\n' + HOL_HELP);
+    return;
+  }
+  holDraftAdd_(m.chat.id, items);
+}
+function holDraftAdd_(chat, items) {                    // បញ្ចូលក្នុងបញ្ជីព្រាង (៣០ នាទី) រួចផ្ញើបញ្ជី + ប៊ូតុង
   const old = holDraft_(), base = old && Date.now() - old.at < DRAFT_MS ? old.items : [];
   const all = holClean_(base.concat(items)) || items;
   P.setProperty('HOL_DRAFT', JSON.stringify({ at: Date.now(), items: all }));
-  dm_(m.chat.id, holList_(all, base.length ? '🎉 បញ្ជីថ្ងៃឈប់សម្រាក (បញ្ចូលទំព័រថ្មី · សរុប ' + kh_(all.length) + ')' : '🎉 ថ្ងៃឈប់សម្រាកដែលអានបាន (' + kh_(all.length) + ')') +
-      '\n\nសូមពិនិត្យជាមួយអនុក្រឹត្យ។ ទំព័របន្ទាប់៖ ផ្ញើបន្ថែម (ក្នុង ៣០ នាទី)។',
+  dm_(chat, holList_(all, base.length ? '🎉 បញ្ជីថ្ងៃឈប់សម្រាក (បញ្ចូលបន្ថែម · សរុប ' + kh_(all.length) + ')' : '🎉 ថ្ងៃឈប់សម្រាកដែលអានបាន (' + kh_(all.length) + ')') +
+      '\n\nសូមពិនិត្យជាមួយអនុក្រឹត្យ។ មានបន្ថែម៖ ផ្ញើមកទៀត (ក្នុង ៣០ នាទី)។',
     { inline_keyboard: [[{ text: '✅ រក្សាទុក', callback_data: 'hol_save' }], [{ text: '✏️ កែក្នុង app', url: APP_URL + '/#hol' }]] });
 }
 function holList_(a, title) {

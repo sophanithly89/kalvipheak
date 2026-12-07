@@ -350,4 +350,28 @@ t('holidays input: sheet dates, telegram forward → draft → save, app draft',
   assert.ok(own({ action: 'holSave', items: [], clearDraft: true }).ok); assert.ok(!props.HOL_DRAFT);
   delete props.OWNER_CHAT_ID;
 }, 'function tgPrivate_');
+t('holidays to bot: text, CSV, Excel (fictional)', () => {
+  props.OWNER_CHAT_ID = '555'; delete props.HOL_DRAFT; clear();
+  const pm = x => gs.tg_({ message: Object.assign({ chat: { id: 555, type: 'private' } }, x) });
+  pm({ text: '/start' }); assert.match(sent()[0].text, /Excel/); assert.ok(!props.HOL_DRAFT);
+  clear(); pm({ text: 'សួស្តី' }); assert.match(sent()[0].text, /រកមិនឃើញ/); assert.ok(!props.HOL_DRAFT);
+  clear(); pm({ text: 'ថ្ងៃឈប់សម្រាកប្រចាំឆ្នាំ២០២៧\n08/03/2027 ទិវាគំរូ\nថ្ងៃទី១៤ ១៥ និង ១៦ ខែមេសា ពិធីបុណ្យគំរូ' });
+  assert.ok(sent()[0].reply_markup.inline_keyboard);
+  assert.deepEqual(JSON.parse(props.HOL_DRAFT).items, [{ date: '2027-03-08', end: '', name: 'ទិវាគំរូ' }, { date: '2027-04-14', end: '2027-04-16', name: 'ពិធីបុណ្យគំរូ' }]);
+  // CSV (ថ្ងៃ dd/mm, លេខខ្មែរ, ក្បាល, ជួរ «សម្រាក ៣ថ្ងៃ») → បញ្ចូលក្នុងព្រាងដដែល
+  E.ctx._tgFileText = '\uFEFFថ្ងៃ,ដល់ថ្ងៃ,ឈ្មោះ\n01/05/2027,,ទិវាការងារគំរូ\n"១៣/១០/២០២៧","១៥/១០/២០២៧","ពិធីគំរូ, ថ្ងៃទី ១",សម្រាក ៣ថ្ងៃ\n'; clear();
+  pm({ document: { file_id: 'C', mime_type: 'text/csv', file_name: 'h.csv', file_size: 10 } });
+  const d = JSON.parse(props.HOL_DRAFT).items;
+  assert.equal(d.length, 4); assert.ok(d.some(h => h.date === '2027-10-13' && h.end === '2027-10-15' && h.name === 'ពិធីគំរូ, ថ្ងៃទី ១'));
+  assert.match(sent()[0].text, /សរុប ៤/);
+  // Excel → Drive copy (Sheets) → CSV; ថ្ងៃ m/d/yyyy (Sheets អង់គ្លេស)
+  delete props.HOL_DRAFT; E.ctx._ocr.length = 0; E.ctx._ocrTrashed = false;
+  E.ctx._ocrText = 'date,end,name\n4/14/2027,4/16/2027,ពិធីបុណ្យគំរូ\n1/7/2027,,ទិវាគំរូ\n'; clear();
+  pm({ document: { file_id: 'X', mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', file_name: 'h.xlsx', file_size: 10 } });
+  assert.ok(E.ctx._ocr.some(u => /\/copy\?fields=id/.test(u)) && E.ctx._ocr.some(u => /text\/csv/.test(u)) && E.ctx._ocrTrashed);
+  assert.deepEqual(JSON.parse(props.HOL_DRAFT).items, [{ date: '2027-01-07', end: '', name: 'ទិវាគំរូ' }, { date: '2027-04-14', end: '2027-04-16', name: 'ពិធីបុណ្យគំរូ' }]);
+  // ឯកសារមិនស្គាល់ → ណែនាំ
+  clear(); pm({ document: { file_id: 'Z', mime_type: 'application/zip', file_name: 'a.zip', file_size: 10 } }); assert.match(sent()[0].text, /CSV/);
+  delete props.HOL_DRAFT; delete props.OWNER_CHAT_ID;
+}, 'function tableHols_');
 console.log('ALL', ok, 'passed');
