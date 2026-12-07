@@ -131,7 +131,7 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .caladd{width:100%;min-height:48px;border:1.5px dashed var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;cursor:pointer;margin:2px 0 8px}
 .banner{background:var(--card);border:1px dashed var(--event);border-radius:12px;padding:12px;margin-bottom:12px;font-size:.92rem}
 .banner.bad{border:1.5px solid var(--bad);background:var(--badt)}
-.banner.bad b{color:var(--bad)}.banner.bad ul{margin:6px 0 0;padding-left:18px}
+.banner.bad b{color:var(--bad)}.banner.bad .hlo{margin:6px 0 0;font-weight:600}.banner.bad ul{margin:6px 0 0;padding-left:18px}
 /* ម៉ឺនុយខាងក្រោម */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .nav>div{max-width:560px;margin:0 auto;display:flex;align-items:flex-end}
@@ -385,7 +385,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <button class="save" id="hSave" hidden>រក្សាទុក</button>
     <div id="hTools" hidden>
     <div class="hbtns"><button class="filebtn" id="hCopy">📋 ចម្លងពីឆ្នាំមុន</button></div>
-    <p class="lhint">បុណ្យថ្ងៃថេរចម្លងទៅឆ្នាំបន្ទាប់; បុណ្យចន្ទគតិ (⚠️) ត្រូវដាក់ថ្ងៃតាមអនុក្រឹត្យ។ ឬផ្ញើបញ្ជី (អត្ថបទ Excel ឬអនុក្រឹត្យ) ទៅ @kalvipheak_bot ក្នុង Telegram។</p>
+    <p class="lhint"><span>បុណ្យថ្ងៃថេរចម្លងទៅឆ្នាំបន្ទាប់; បុណ្យចន្ទគតិ (⚠️) ត្រូវដាក់ថ្ងៃតាមអនុក្រឹត្យ។</span> <span id="hBotHint">ឬផ្ញើបញ្ជី (អត្ថបទ Excel ឬអនុក្រឹត្យ) ទៅ @kalvipheak_bot ក្នុង Telegram។</span></p>
     <p class="grp">បន្ថែមម្តងមួយ</p>
     <div class="hpair"><div><label for="hDate">ថ្ងៃ</label><input type="date" id="hDate"></div><div><label for="hEnd">ដល់ថ្ងៃ (បើច្រើនថ្ងៃ)</label><input type="date" id="hEnd"></div></div>
     <label for="hName">ឈ្មោះបុណ្យ</label>
@@ -410,7 +410,7 @@ var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang"
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","remind6","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
-var ERR={unauthorized:"សូមចូលម្តងទៀត",ocr:"អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ",badHol:"សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ",pastPost:"ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
+var ERR={unauthorized:"សូមចូលម្តងទៀត",staleHol:"បញ្ជីថ្ងៃឈប់សម្រាកត្រូវបានកែដោយអ្នកផ្សេង — បានផ្ទុកបញ្ជីថ្មី សូមកែម្តងទៀត",ocr:"អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ",badHol:"សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ",pastPost:"ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
   nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",badold:"ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ",nousername:"គណនីនេះមិនទាន់មានឈ្មោះអ្នកប្រើ សូមសុំម្ចាស់កំណត់",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
@@ -418,7 +418,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",ocr:"អាន�
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
-var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hDirty=false,hEdit=false,holDraft=[],hFromDraft=false,openHol=location.hash==="#hol",trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
+var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hBase=[],hDirty=false,hEdit=false,holDraft=[],hFromDraft=false,openHol=location.hash==="#hol",trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -443,7 +443,7 @@ function sure(b,ask,fn){if(b.dataset.sure){b.dataset.sure="";fn();return}
  * អត្ថបទក្នុង app សរសេរជាខ្មែរ; ពេលជ្រើស English បកប្រែតាមវចនានុក្រម EN ពេលបង្ហាញ (MutationObserver)
  * ទិន្នន័យអ្នកប្រើ (ឈ្មោះកម្មវិធី ទីកន្លែង ...) មិនបកប្រែទេ; សារ Telegram នៅតែខ្មែរ */
 var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from last year","⚠️ បុណ្យចន្ទគតិ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ":"⚠️ Lunar holiday — set the date from the sub-decree",
-  "បុណ្យថ្ងៃថេរចម្លងទៅឆ្នាំបន្ទាប់; បុណ្យចន្ទគតិ (⚠️) ត្រូវដាក់ថ្ងៃតាមអនុក្រឹត្យ។ ឬផ្ញើបញ្ជី (អត្ថបទ Excel ឬអនុក្រឹត្យ) ទៅ @kalvipheak_bot ក្នុង Telegram។":"Fixed-date holidays are copied to next year; lunar holidays (⚠️) need dates from the sub-decree. Or send the list (text, Excel or the sub-decree) to @kalvipheak_bot in Telegram.",
+  "បុណ្យថ្ងៃថេរចម្លងទៅឆ្នាំបន្ទាប់; បុណ្យចន្ទគតិ (⚠️) ត្រូវដាក់ថ្ងៃតាមអនុក្រឹត្យ។":"Fixed-date holidays are copied to next year; lunar holidays (⚠️) need dates from the sub-decree.","ឬផ្ញើបញ្ជី (អត្ថបទ Excel ឬអនុក្រឹត្យ) ទៅ @kalvipheak_bot ក្នុង Telegram។":"Or send the list (text, Excel or the sub-decree) to @kalvipheak_bot in Telegram.","បញ្ជីថ្ងៃឈប់សម្រាកត្រូវបានកែដោយអ្នកផ្សេង — បានផ្ទុកបញ្ជីថ្មី សូមកែម្តងទៀត":"The holiday list was changed by someone else — the new list is loaded, please edit again","សូមប្រាប់ម្ចាស់ ដើម្បីដោះស្រាយ។":"Please tell the owner so they can fix it.",
   "ពិនិត្យ":"Review","មិនទាន់មានថ្ងៃឈប់សម្រាកឆ្នាំណាមួយ សម្រាប់ចម្លងទេ":"No holidays yet to copy from",
   "ថ្ងៃឈប់សម្រាកបុណ្យជាតិ":"National holidays",
   "បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ (ថ្ងៃបុណ្យចន្ទគតិប្តូររៀងរាល់ឆ្នាំ)។ អ្នកប្រើទាំងអស់ឃើញក្នុងប្រតិទិន កាលវិភាគ និង Telegram។":"Enter them from the government announcement each year (lunar holidays change every year). Everyone sees them in the calendar, schedule and Telegram.",
@@ -674,7 +674,7 @@ function dDiff(a,b){return Math.round((new Date(b+"T00:00")-new Date(a+"T00:00")
 function holsOn(d){return holidays.filter(function(h){return h.date<=d&&d<=holLast(h)})}
 function holHtml(d){return holsOn(d).map(function(h){var N=dDiff(h.date,holLast(h))+1;
   return '🎉 <span class="hn">'+esc(h.name)+'</span>'+(N>1?' (<span>ថ្ងៃទី '+kh(dDiff(h.date,d)+1)+"/"+kh(N)+'</span>)':"")}).join(" · ")}
-function holOpen(){hWork=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hMark(false);hFromDraft=false;
+function holOpen(){$("#hBotHint").hidden=!isOwner();hBase=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hWork=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hMark(false);hFromDraft=false;
   if(holDraft.length){var have={};hWork.forEach(function(x){have[x.date+"|"+x.name]=1});
     holDraft.forEach(function(x){if(!have[x.date+"|"+x.name])hWork.push({date:x.date,end:x.end||"",name:x.name,nw:1})});hFromDraft=true;hMark(true)}
   hMode(hFromDraft);
@@ -737,9 +737,11 @@ $("#hSave").onclick=function(){var b=this;if(b.disabled)return;
     if(!x.date||!x.name){toast(ERR.badHol);return}
     if(x.end&&x.end<x.date){toast(ERR.badEnd);return}}
   b.disabled=true;
-  call({action:"holSave",clearDraft:hFromDraft,items:hWork.map(function(x){return{date:x.date,end:x.end>x.date?x.end:"",name:x.name}})}).then(function(r){b.disabled=false;
-    if(!r.ok){toast(errText(r));return}
-    holidays=r.holidays||[];if(hFromDraft){holDraft=[];hFromDraft=false}lsSet(CACHE_KEY,JSON.stringify({me:me,items:items,busy:busyL,holidays:holidays}));
+  call({action:"holSave",clearDraft:hFromDraft,base:hBase,items:hWork.map(function(x){return{date:x.date,end:x.end>x.date?x.end:"",name:x.name}})}).then(function(r){b.disabled=false;
+    if(!r.ok){toast(errText(r));
+      if(r.error==="staleHol"){holidays=r.holidays||[];lsSet(CACHE_KEY,JSON.stringify({me:me,items:items,busy:busyL,holidays:holidays}));render();holOpen()}   /* អ្នកផ្សេងបានកែ៖ ផ្ទុកបញ្ជីថ្មី */
+      return}
+    holidays=r.holidays||[];hBase=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});if(hFromDraft){holDraft=[];hFromDraft=false}lsSet(CACHE_KEY,JSON.stringify({me:me,items:items,busy:busyL,holidays:holidays}));
     hWork=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hMark(false);hMode(false);render();toast("បានរក្សាទុកថ្ងៃឈប់សម្រាក")})};
 $("#hClose").onclick=function(){hClose()};
 $("#hScrim").onclick=function(e){if(e.target===this)hClose()};
@@ -898,7 +900,7 @@ function render(){
 }
 /* ផ្ទាំងព្រមាន bot ខូច (តែម្ចាស់ ក្នុងផ្ទាំងកាលវិភាគ និងប្រតិទិន) */
 function healthHtml(){return (view==="list"||view==="cal")&&health.length?'<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
-  health.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':""}
+  health.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'+(isOwner()?'':'<p class="hlo">សូមប្រាប់ម្ចាស់ ដើម្បីដោះស្រាយ។</p>')+'</div>':""}
 function renderTrash(){
   if(trash===null){$("#list").innerHTML='<div class="empty">កំពុងផ្ទុកកម្មវិធីដែលបានលុប...</div>';return}
   var h=trash.slice().sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(trashCard).join("");
