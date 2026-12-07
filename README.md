@@ -8,6 +8,8 @@ App កត់ត្រាកិច្ចប្រជុំ និងកម្ម
 
 📖 **សៀវភៅណែនាំប្រើប្រាស់** (មុខងារទាំងអស់ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការ)៖ **[USER_GUIDE.md](USER_GUIDE.md)** · **[PDF](docs/USER_GUIDE.pdf)** (មានច្បាប់ដើមជា [Claude Docs](https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN) ផងដែរ)
 
+🛠 **ការដំឡើងសម្រាប់អ្នកចាប់ផ្តើមដំបូង** (ពីសូន្យ ម្តងមួយជំហាន មិនចាំបាច់ចេះកូដ មានរូបពន្យល់)៖ **[SETUP_GUIDE.md](SETUP_GUIDE.md)** · **[PDF](docs/SETUP_GUIDE.pdf)** (ច្បាប់ដើម [Claude Docs](https://claude.ai/artifact/BJEEa23mtjnbYKAhkmiqR6)) · ការណែនាំលម្អិតបច្ចេកទេស៖ [INSTALL.md](INSTALL.md)
+
 🎤 **បទបង្ហាញ** (១៦ ស្លាយ៖ មុខងារ app និង Telegram bot ជាមួយរូបអេក្រង់)៖ **[បទបង្ហាញ «កាលវិភាគ»](https://claude.ai/artifact/DJmJSQfy38wFja9a58txCX)** (Claude Slides; ទាញយកជា .pptx ឬ PDF បានពី Share › Export)
 
 ## មុខងារ
@@ -80,6 +82,7 @@ GitHub (main) ──Actions──▶ Firebase Hosting (index.html …)
 | `.clasp.json`, `.claspignore`, `appsscript.json`, `scripts/deploy-gs.sh` | Deploy `Code.gs` ទៅ Apps Script ដោយ clasp |
 | `USER_GUIDE.md` | សៀវភៅណែនាំប្រើប្រាស់ (មុខងារ និងរបៀបប្រើ) |
 | `docs/img/` | រូបអេក្រង់ក្នុង USER_GUIDE.md (ទិន្នន័យគំរូ; មិន deploy ទៅ Firebase) |
+| `SETUP_GUIDE.md`, `docs/SETUP_GUIDE.pdf`, `docs/setup/` | សៀវភៅដំឡើងសម្រាប់អ្នកចាប់ផ្តើមដំបូង + PDF (`./scripts/setup-pdf.sh`) + រូបគំនូរពន្យល់ |
 | `docs/USER_GUIDE.pdf` | សៀវភៅណែនាំជា PDF (A4) បង្កើតដោយ `./scripts/guide-pdf.sh` |
 | `scripts/guide-pdf.sh`, `scripts/guide-pdf/` | បង្កើត PDF ពី USER_GUIDE.md ដោយ Chrome headless |
 | `INSTALL.md` | សៀវភៅដំឡើងលម្អិតគ្រប់ជំហាន |
