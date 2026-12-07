@@ -436,7 +436,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "មានការប្តូរមិនទាន់រក្សាទុក — ចុច «បិទ» ម្តងទៀត ដើម្បីបោះបង់":"You have unsaved changes — tap “Close” again to discard them",
   "សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ":"Please check: each holiday needs a date and a name","សូមបញ្ចូលឈ្មោះបុណ្យ":"Please enter the holiday name",
   "សូមបិទភ្ជាប់បញ្ជីថ្ងៃឈប់សម្រាកសិន":"Please paste the holiday list first","រកមិនឃើញថ្ងៃបុណ្យថ្មីទេ សូមបញ្ចូលដោយដៃ":"No new holidays found. Please add them by hand",
-  "បានរក្សាទុកថ្ងៃឈប់សម្រាក":"Holidays saved","បញ្ចូលឥឡូវ":"Add now","ថ្ងៃឈប់សម្រាក៖":"Holiday:",
+  "បានរក្សាទុកថ្ងៃឈប់សម្រាក":"Holidays saved","ថ្ងៃឈប់សម្រាក៖":"Holiday:",
   "អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ":"Couldn't read the announcement. Please paste or add by hand",
   "កាលវិភាគ":"Schedule","សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់":"Enter your username and password",
   "ឈ្មោះអ្នកប្រើ (username)":"Username","ពាក្យសម្ងាត់ (password)":"Password","ចូល":"Sign in",
@@ -499,7 +499,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
 var ENP=[
   [/^បានចម្លង (\d+) ថ្ងៃបុណ្យទៅឆ្នាំ (\d+)(?: · ⚠️ បុណ្យចន្ទគតិ (\d+) ត្រូវកែថ្ងៃតាមអនុក្រឹត្យ)?$/,function(m,a,y,l){return "Copied "+a+" holidays to "+y+(l?" · ⚠️ "+l+" lunar holidays need dates from the sub-decree":"")}],
   [/^⚠️ បុណ្យចន្ទគតិ (\d+) មិនទាន់កែថ្ងៃ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ ឬចុច «ដក»$/,"⚠️ $1 lunar holidays still need dates — set them from the sub-decree or tap “Remove”"],[/^បានរកឃើញ (\d+) ថ្ងៃបុណ្យ \(ពណ៌លឿង\) សូមពិនិត្យ រួចចុច «រក្សាទុក»$/,"Found $1 holidays (yellow). Please check, then tap “Save”"],
-  [/^🎉 សូមបញ្ចូលថ្ងៃឈប់សម្រាកឆ្នាំ (\d+) តាមប្រកាសរាជរដ្ឋាភិបាល$/,"🎉 Please add the $1 national holidays from the government announcement"],[/^ឆ្នាំ (\d+)$/,"Year $1"],[/^បានបំពេញ (\d+) វាល \(ពណ៌លឿង\) សូមពិនិត្យមុនរក្សាទុក$/,"Filled $1 fields (yellow). Please check before saving"],[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
+  [/^ឆ្នាំ (\d+)$/,"Year $1"],[/^បានបំពេញ (\d+) វាល \(ពណ៌លឿង\) សូមពិនិត្យមុនរក្សាទុក$/,"Filled $1 fields (yellow). Please check before saving"],[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
   [/^បង្កើតដោយ (.+)$/,"Created by $1"],[/^កែដោយ (.+)$/,"Edited by $1"],[/^លុបដោយ (.+)$/,"Deleted by $1"],[/^(\d+) ថ្ងៃ$/,function(m,n){return n+(n>1?" days":" day")}],
   [/^ស្ថានភាព៖ (.+)$/,function(m,a){return "Status: "+tr(a)}],[/^ចាត់តំណាង៖ (.+)$/,"Delegated: $1"],[/^👤 ចាត់តំណាង៖ (.+)$/,"👤 Delegated: $1"],
   [/^ថ្ងៃទី (\d+)\/(\d+)$/,"Day $1/$2"],[/^មានបញ្ហា៖ (.+)$/,function(m,a){return "Error: "+tr(a)}],
@@ -644,11 +644,6 @@ function dDiff(a,b){return Math.round((new Date(b+"T00:00")-new Date(a+"T00:00")
 function holsOn(d){return holidays.filter(function(h){return h.date<=d&&d<=holLast(h)})}
 function holHtml(d){return holsOn(d).map(function(h){var N=dDiff(h.date,holLast(h))+1;
   return '🎉 <span class="hn">'+esc(h.name)+'</span>'+(N>1?' (<span>ថ្ងៃទី '+kh(dDiff(h.date,d)+1)+"/"+kh(N)+'</span>)':"")}).join(" · ")}
-/* ខែធ្នូ៖ ឆ្នាំក្រោយមិនទាន់មានថ្ងៃឈប់សម្រាក → រំលឹកម្ចាស់ */
-function holRemind(){if(!isOwner()||(view!=="list"&&view!=="cal"))return "";
-  if(td.slice(5,7)!=="12")return "";
-  var y=String(+td.slice(0,4)+1);if(holidays.some(function(h){return h.date.slice(0,4)===y}))return "";
-  return '<div class="banner">🎉 សូមបញ្ចូលថ្ងៃឈប់សម្រាកឆ្នាំ '+kh(y)+' តាមប្រកាសរាជរដ្ឋាភិបាល<div class="acts"><button class="ok" data-a="holOpen">បញ្ចូលឥឡូវ</button></div></div>'}
 function holOpen(){hWork=holidays.map(function(h){return{date:h.date,end:h.end||"",name:h.name}});hMark(false);hFromDraft=false;
   if(holDraft.length){var have={};hWork.forEach(function(x){have[x.date+"|"+x.name]=1});
     holDraft.forEach(function(x){if(!have[x.date+"|"+x.name])hWork.push({date:x.date,end:x.end||"",name:x.name,nw:1})});hFromDraft=true;hMark(true)}
@@ -838,7 +833,7 @@ function render(){
     items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
       if(!n)pre+='<div class="day">⏸ លើកពេល · មិនទាន់កំណត់ថ្ងៃថ្មី</div>';pre+=card(i)});
     var its=items.filter(function(i){return !(i.post&&(i.end||i.date)>=td)&&kOk(i)&&match(i)});
-    $("#list").innerHTML=healthHtml()+holRemind()+pre+calHtml(its,card,busyL,true);return}
+    $("#list").innerHTML=healthHtml()+pre+calHtml(its,card,busyL,true);return}
   if(view==="history"){   /* កម្មវិធីកន្លងផុត ពីថ្មីទៅចាស់ */
     v=items.filter(function(i){return (i.end||i.date)<td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?1:-1}).map(function(i){return{i:i,k:i.date}})}
   else{                    /* ថ្ងៃនេះ និងថ្ងៃបន្តបន្ទាប់ តាមរយៈពេលដែលជ្រើស (កម្មវិធីកន្លងផុតលាក់) */
@@ -863,7 +858,7 @@ function render(){
   var n=isOwner()&&view==="list"?oldItems().length:0;
   if(n)h='<div class="banner">មានកម្មវិធី '+kh(n)+' ដែលរក្សាទុកតែក្នុងទូរសព្ទនេះ (ពីកំណែមុន)។ ផ្ទុកឡើង server ដើម្បីឱ្យជំនួយការ និង Telegram ឃើញ។'+
     '<div class="acts"><button class="ok" data-a="upload">ផ្ទុកឡើង server</button><button data-a="skipold">មិនយក</button></div></div>'+h;
-  $("#list").innerHTML=healthHtml()+holRemind()+h;
+  $("#list").innerHTML=healthHtml()+h;
 }
 /* ផ្ទាំងព្រមាន bot ខូច (តែម្ចាស់ ក្នុងផ្ទាំងកាលវិភាគ និងប្រតិទិន) */
 function healthHtml(){return isOwner()&&(view==="list"||view==="cal")&&health.length?'<div class="banner bad" role="alert"><b>⚠️ Telegram bot មានបញ្ហា</b><ul class="hl">'+
@@ -1028,7 +1023,6 @@ $("#list").onclick=function(e){
   if(a==="calMove"){var cs=calState(),cm=new Date(+cs.m.slice(0,4),+cs.m.slice(5,7)-1+(+b.dataset.n),1);cs.m=iso(cm);
     cs.sel=cs.m.slice(0,7)===td.slice(0,7)?td:cs.m;render();return}
   if(a==="calAdd"){var sd=calState().sel;openSheet();$("#fDate").value=sd;$("#fEnd").min=sd;dayInfo();return}
-  if(a==="holOpen"){holOpen();return}
   if(a==="upload"){upload(b);return}
   if(a==="skipold"){sure(b,"ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)",function(){
     lsSet(OLD_KEY+".backup",lsGet(OLD_KEY));lsSet(OLD_KEY,null);render()});return}
