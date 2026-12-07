@@ -425,7 +425,7 @@ function sure(b,ask,fn){if(b.dataset.sure){b.dataset.sure="";fn();return}
  * ទិន្នន័យអ្នកប្រើ (ឈ្មោះកម្មវិធី ទីកន្លែង ...) មិនបកប្រែទេ; សារ Telegram នៅតែខ្មែរ */
 var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from last year","⚠️ បុណ្យចន្ទគតិ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ":"⚠️ Lunar holiday — set the date from the sub-decree",
   "បុណ្យថ្ងៃថេរចម្លងទៅឆ្នាំបន្ទាប់; បុណ្យចន្ទគតិ (⚠️) ត្រូវដាក់ថ្ងៃតាមអនុក្រឹត្យ។ ឬផ្ញើបញ្ជី (អត្ថបទ Excel ឬអនុក្រឹត្យ) ទៅ @kalvipheak_bot ក្នុង Telegram។":"Fixed-date holidays are copied to next year; lunar holidays (⚠️) need dates from the sub-decree. Or send the list (text, Excel or the sub-decree) to @kalvipheak_bot in Telegram.",
-  "ពិនិត្យ":"Review","បានបោះបង់បញ្ជីពី Telegram":"Telegram list discarded","មិនទាន់មានថ្ងៃឈប់សម្រាកឆ្នាំណាមួយ សម្រាប់ចម្លងទេ":"No holidays yet to copy from",
+  "ពិនិត្យ":"Review","មិនទាន់មានថ្ងៃឈប់សម្រាកឆ្នាំណាមួយ សម្រាប់ចម្លងទេ":"No holidays yet to copy from",
   "ថ្ងៃឈប់សម្រាកបុណ្យជាតិ":"National holidays",
   "បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ (ថ្ងៃបុណ្យចន្ទគតិប្តូររៀងរាល់ឆ្នាំ)។ អ្នកប្រើទាំងអស់ឃើញក្នុងប្រតិទិន កាលវិភាគ និង Telegram។":"Enter them from the government announcement each year (lunar holidays change every year). Everyone sees them in the calendar, schedule and Telegram.",
   "បន្ថែមម្តងមួយ":"Add one at a time","ដល់ថ្ងៃ (បើច្រើនថ្ងៃ)":"To (if several days)","ឈ្មោះបុណ្យ":"Holiday name","ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ":"e.g. Khmer New Year",
@@ -496,7 +496,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ":"End date can't be before the start date","ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)":"Wrong file type (photos or PDF only)",
   "ឯកសារធំពេក (មិនលើស ៥ MB)":"File too large (max 5 MB)","មិនស្គាល់":"unknown"};
 /* អត្ថបទផ្សំ (មានឈ្មោះ ឬលេខ) */
-var ENP=[[/^🎉 មានបញ្ជីថ្ងៃឈប់សម្រាកពី Telegram \((\d+)\) រង់ចាំពិនិត្យ$/,"🎉 Holiday list from Telegram ($1) waiting for review"],
+var ENP=[
   [/^បានចម្លង (\d+) ថ្ងៃបុណ្យទៅឆ្នាំ (\d+)(?: · ⚠️ បុណ្យចន្ទគតិ (\d+) ត្រូវកែថ្ងៃតាមអនុក្រឹត្យ)?$/,function(m,a,y,l){return "Copied "+a+" holidays to "+y+(l?" · ⚠️ "+l+" lunar holidays need dates from the sub-decree":"")}],
   [/^⚠️ បុណ្យចន្ទគតិ (\d+) មិនទាន់កែថ្ងៃ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ ឬចុច «ដក»$/,"⚠️ $1 lunar holidays still need dates — set them from the sub-decree or tap “Remove”"],[/^បានរកឃើញ (\d+) ថ្ងៃបុណ្យ \(ពណ៌លឿង\) សូមពិនិត្យ រួចចុច «រក្សាទុក»$/,"Found $1 holidays (yellow). Please check, then tap “Save”"],
   [/^🎉 សូមបញ្ចូលថ្ងៃឈប់សម្រាកឆ្នាំ (\d+) តាមប្រកាសរាជរដ្ឋាភិបាល$/,"🎉 Please add the $1 national holidays from the government announcement"],[/^ឆ្នាំ (\d+)$/,"Year $1"],[/^បានបំពេញ (\d+) វាល \(ពណ៌លឿង\) សូមពិនិត្យមុនរក្សាទុក$/,"Filled $1 fields (yellow). Please check before saving"],[/^សួស្តី (.+)$/,"Hello $1"],[/^បានលុប (.+)$/,"Deleted $1"],[/^បានបន្ថែម (.+)$/,"Added $1"],[/^កែអ្នកប្រើ៖ (.+)$/,"Edit user: $1"],
@@ -646,7 +646,6 @@ function holHtml(d){return holsOn(d).map(function(h){var N=dDiff(h.date,holLast(
   return '🎉 <span class="hn">'+esc(h.name)+'</span>'+(N>1?' (<span>ថ្ងៃទី '+kh(dDiff(h.date,d)+1)+"/"+kh(N)+'</span>)':"")}).join(" · ")}
 /* ខែធ្នូ៖ ឆ្នាំក្រោយមិនទាន់មានថ្ងៃឈប់សម្រាក → រំលឹកម្ចាស់ */
 function holRemind(){if(!isOwner()||(view!=="list"&&view!=="cal"))return "";
-  if(holDraft.length)return '<div class="banner">🎉 មានបញ្ជីថ្ងៃឈប់សម្រាកពី Telegram ('+kh(holDraft.length)+') រង់ចាំពិនិត្យ<div class="acts"><button class="ok" data-a="holOpen">ពិនិត្យ</button><button data-a="holDrop">បោះបង់</button></div></div>';
   if(td.slice(5,7)!=="12")return "";
   var y=String(+td.slice(0,4)+1);if(holidays.some(function(h){return h.date.slice(0,4)===y}))return "";
   return '<div class="banner">🎉 សូមបញ្ចូលថ្ងៃឈប់សម្រាកឆ្នាំ '+kh(y)+' តាមប្រកាសរាជរដ្ឋាភិបាល<div class="acts"><button class="ok" data-a="holOpen">បញ្ចូលឥឡូវ</button></div></div>'}
@@ -1030,7 +1029,6 @@ $("#list").onclick=function(e){
     cs.sel=cs.m.slice(0,7)===td.slice(0,7)?td:cs.m;render();return}
   if(a==="calAdd"){var sd=calState().sel;openSheet();$("#fDate").value=sd;$("#fEnd").min=sd;dayInfo();return}
   if(a==="holOpen"){holOpen();return}
-  if(a==="holDrop"){call({action:"holDraftDrop"}).then(function(r){if(r.ok){holDraft=[];render();toast("បានបោះបង់បញ្ជីពី Telegram")}else toast(errText(r))});return}
   if(a==="upload"){upload(b);return}
   if(a==="skipold"){sure(b,"ចុចម្តងទៀត (ទុកច្បាប់ចម្លងក្នុងទូរសព្ទ)",function(){
     lsSet(OLD_KEY+".backup",lsGet(OLD_KEY));lsSet(OLD_KEY,null);render()});return}
