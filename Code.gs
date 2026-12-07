@@ -155,6 +155,25 @@ function users_api_(b, u) {
   });
   return null;
 }
+/* ប្តូរពាក្យសម្ងាត់ខ្លួនឯង (គ្រប់តួនាទី)៖ ពាក្យចាស់ត្រូវ → hash ថ្មី + code ថ្មី (ឧបករណ៍ផ្សេងត្រូវចូលម្តងទៀត)
+ * ខុស ៥ ដង → ចាក់សោ ១០ នាទី ដូច login */
+function passwd_(b, code) {
+  const old = String(b.old || ''), pw = String(b.password || '');
+  const cache = CacheService.getScriptCache();
+  return lock_(() => {
+    const cur = users_().find(o => o.code && o.code === String(code));
+    if (!cur) return { ok: false, error: 'unauthorized' };
+    if (!cur.username) return { ok: false, error: 'nousername' };
+    const key = 'fail:pw:' + cur.username.toLowerCase(), n = Number(cache.get(key) || 0);
+    if (n >= 5) return { ok: false, error: 'locked' };
+    if (!(cur.hash ? hash_(old, cur.salt) === cur.hash : old.trim() === cur.code)) { cache.put(key, String(n + 1), 600); return { ok: false, error: 'badold' }; }
+    cache.remove(key);
+    if (pw.length < 6) return { ok: false, error: 'shortpw' };
+    cur.salt = Utilities.getUuid(); cur.hash = hash_(pw, cur.salt); cur.code = Utilities.getUuid();
+    sheet_('Users').getRange(cur._row, 1, 1, UCOLS.length).setValues([UCOLS.map(c => cur[c] || '')]);
+    return { ok: true, code: cur.code };
+  });
+}
 function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function pub_(o) {
   const x = {}; COLS.forEach(c => x[c] = o[c]);
@@ -212,14 +231,15 @@ function api_(b) {
                 items: all.filter(o => o.deleted !== 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
     // ជំនួយការ៖ ឃើញតែ ថ្ងៃ/ម៉ោង របស់កម្មវិធីសម្ងាត់ (សម្រាប់ព្រមានម៉ោងជាន់គ្នា) គ្មានឈ្មោះ ឬព័ត៌មានផ្សេង
     r.holidays = hols_();                               // ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (សាធារណៈ គ្រប់តួនាទី)
-    if (owner) { const h = health_(); if (h.length) r.health = h;
-                 const d = holDraft_(); if (d && d.items.length) r.holDraft = d.items; }
+    const h = health_(); if (h.length) r.health = h;   // ផ្ទាំង «⚠️ Telegram bot មានបញ្ហា» គ្រប់តួនាទី (ម្ចាស់សម្រេច ៧ ធ្នូ ២០២៦)
+    if (owner) { const d = holDraft_(); if (d && d.items.length) r.holDraft = d.items; }
     if (!owner) r.busy = all.filter(o => o.deleted !== 'Y' && o.secret === 'Y' && !free_(o)).map(o => ({ date: o.date, end: o.end, time: o.time, endTime: o.endTime }));
     return r;
   }
 
-  if (b.action === 'trash' && owner)
-    return { ok: true, items: all.filter(o => o.deleted === 'Y').map(pub_) };
+  if (b.action === 'trash')                             // «បានលុប»៖ គ្រប់តួនាទី (សម្ងាត់ = តែម្ចាស់)
+    return { ok: true, items: all.filter(o => o.deleted === 'Y' && (owner || o.secret !== 'Y')).map(pub_) };
+  if (b.action === 'passwd') return passwd_(b, b.code);
   if (b.action === 'log' && owner) {                    // កត់ត្រាការកែប្រែ ៣០០ ចុងក្រោយ ថ្មី→ចាស់
     const s = sheet_('Log');
     if (!s || s.getLastRow() < 2) return { ok: true, items: [] };
@@ -228,7 +248,7 @@ function api_(b) {
       .map(r => ({ at: r[0], user: r[1], act: r[2], id: r[3], title: r[4], detail: r[5] })) };
   }
 
-  if (/^hol/.test(b.action || '')) return owner ? holApi_(b, u) : { ok: false, error: 'forbidden' };
+  if (/^hol/.test(b.action || '')) return holApi_(b, u, owner);   // ថ្ងៃឈប់សម្រាក៖ គ្រប់តួនាទី
   if (b.action === 'upload') return upload_(b);
   if (b.action === 'scan') return scan_(b);
   if (b.action === 'drop') {                            // លិខិតស្កេនដែលមិនភ្ជាប់៖ លុបពី Drive តែបើគ្មានកម្មវិធីណាប្រើ
@@ -284,9 +304,10 @@ function api_(b) {
     return { ok: true, id: o.id };
   });
 
-  if (b.action === 'att' && owner) return lock_(() => {   // ស្ថានភាពចូលរួម (តែម្ចាស់)
+  if (b.action === 'att') return lock_(() => {          // ស្ថានភាពចូលរួម៖ ម្ចាស់ និងជំនួយការ (សម្ងាត់ = តែម្ចាស់)
     const o = find(b.id);
     if (!o || o.deleted === 'Y') return { ok: false, error: 'notfound' };
+    if (o.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
     const v = att_(b.att), rep = v === 'rep' ? String(b.rep || '').trim().slice(0, 200) : '';
     if (v === 'rep' && !rep) return { ok: false, error: 'noRep' };
     const s = sheet_('Events');
@@ -326,9 +347,10 @@ function api_(b) {
     return { ok: true };
   });
 
-  if (b.action === 'restore' && owner) return lock_(() => {
+  if (b.action === 'restore') return lock_(() => {      // ស្តារវិញ៖ ម្ចាស់ និងជំនួយការ (សម្ងាត់ = តែម្ចាស់)
     const o = find(b.id);
     if (!o) return { ok: false, error: 'notfound' };
+    if (o.secret === 'Y' && !owner) return { ok: false, error: 'forbidden' };
     const s = sheet_('Events');
     s.getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['', '']]);
     s.getRange(o._row, COLS.indexOf('deletedAt') + 1).setValue('');
@@ -549,12 +571,12 @@ function holClean_(a) {                                 // ផ្ទៀងផ្
   }
   return out.sort((x, y) => x.date.localeCompare(y.date));
 }
-function holApi_(b, u) {
+function holApi_(b, u, owner) {
   if (b.action === 'holSave') return lock_(() => {     // ជំនួសបញ្ជីទាំងមូល
     const a = holClean_(b.items);
     if (!a) return { ok: false, error: 'badHol' };
     holWrite_(a, u);
-    if (b.clearDraft) P.deleteProperty('HOL_DRAFT');   // បញ្ជីពី Telegram ត្រូវបានពិនិត្យក្នុង app រួច
+    if (b.clearDraft && owner) P.deleteProperty('HOL_DRAFT');   // បញ្ជីពី Telegram ត្រូវបានពិនិត្យក្នុង app រួច
     return { ok: true, holidays: a };
   });
   if (b.action === 'holParse') return { ok: true, items: parseHolidays_(b.text) };

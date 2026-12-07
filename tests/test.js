@@ -22,9 +22,9 @@ t('badEnd rejected; end==date cleared', () => {
   assert.ok(r.ok); const it = own({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.end, ''); assert.equal(it.att, '');
 });
 let A = own({ action: 'list' }).items[0];
-t('att owner only; assistant save keeps att', () => {
+t('att owner + assistant; assistant save keeps att', () => {
+  assert.ok(ast({ action: 'att', id: A.id, att: 'no' }).ok);
   assert.ok(own({ action: 'att', id: A.id, att: 'yes' }).ok);
-  assert.equal(ast({ action: 'att', id: A.id, att: 'no' }).error, 'forbidden');
   const it = ast({ action: 'list' }).items[0]; assert.equal(it.att, 'yes');
   clear(); assert.ok(ast({ action: 'save', item: Object.assign({}, it, { att: 'no', title: 'A2' }) }).ok);
   assert.equal(own({ action: 'list' }).items[0].att, 'yes');
@@ -161,11 +161,11 @@ t('multi-day: telegram groups under each day, short line later, daily 1h reminde
   setNow(D2 + 'T07:20:00+07:00'); clear(); gs.checkReminders(); assert.equal(cnt().length, 1, 'legacy Y still reminds day 2');
   E.ctx.Date = RealDate;
 });
-t('delegate (rep): owner only, name required, telegram status + note, not busy', () => {
+t('delegate (rep): owner + assistant, name required, telegram status + note, not busy', () => {
   const D = add(today, 70);
   const r = own({ action: 'save', item: { title: 'DEL', date: D, time: '09:00' } });
   assert.equal(own({ action: 'att', id: r.id, att: 'rep', rep: '  ' }).error, 'noRep');
-  assert.equal(ast({ action: 'att', id: r.id, att: 'rep', rep: 'X' }).error, 'forbidden');
+  assert.ok(ast({ action: 'att', id: r.id, att: 'rep', rep: 'X' }).ok);
   clear(); assert.ok(own({ action: 'att', id: r.id, att: 'rep', rep: 'ឯកឧត្តម ក' }).ok);
   assert.equal(sent().length, 1); assert.match(sent()[0].text, /^👤 ចាត់តំណាង\n📝 DEL/); assert.match(sent()[0].text, /👤 តំណាង៖ ឯកឧត្តម ក/);
   clear(); own({ action: 'att', id: r.id, att: 'rep', rep: 'ឯកឧត្តម ក' }); assert.equal(sent().length, 0, 'same rep: no msg');
@@ -269,7 +269,7 @@ t('bot health: triggers, stale runs, send failures, owner DM, reset on success',
   assert.equal(ast({ action: 'list' }).health, undefined);
   trig(['pollTelegram']); cache();
   assert.match(own({ action: 'list' }).health.join(), /checkReminders/);
-  assert.equal(ast({ action: 'list' }).health, undefined, 'assistant never sees health');
+  assert.match(ast({ action: 'list' }).health.join(), /checkReminders/, 'assistant sees health too');
   trig(['pollTelegram', 'checkReminders']); cache();
   gs.checkReminders(); assert.ok(Number(props.LAST_CHECK) > 0);
   props.LAST_CHECK = String(Date.now() - 40 * 6e4); props.LAST_POLL = String(Date.now() - 20 * 6e4);
@@ -286,7 +286,7 @@ t('bot health: triggers, stale runs, send failures, owner DM, reset on success',
 }, 'function health_');
 t('holidays: owner save/validate, list for all, parse paste + OCR scan, telegram header & 18:00 note', () => {
   const H = add(today, 20), H2 = add(H, 2);
-  assert.equal(ast({ action: 'holSave', items: [] }).error, 'forbidden');
+  assert.ok(ast({ action: 'holSave', items: [] }).ok, 'assistant may edit holidays');
   assert.equal(own({ action: 'holSave', items: [{ date: H, name: '' }] }).error, 'badHol');
   assert.equal(own({ action: 'holSave', items: [{ date: H, end: add(H, -1), name: 'X' }] }).error, 'badHol');
   const r = own({ action: 'holSave', items: [{ date: H, end: H2, name: 'ពិធីបុណ្យគំរូ' }, { date: add(today, 300), end: add(today, 300), name: 'ទិវាគំរូ' }, { date: H, end: H2, name: 'ពិធីបុណ្យគំរូ' }] });
@@ -385,4 +385,36 @@ t('holidays to bot: text, CSV, Excel (fictional)', () => {
   clear(); pm({ document: { file_id: 'Z', mime_type: 'application/zip', file_name: 'a.zip', file_size: 10 } }); assert.match(sent()[0].text, /CSV/);
   delete props.HOL_DRAFT; delete props.OWNER_CHAT_ID;
 }, 'function tableHols_');
+t('assistant permissions: att/trash/restore (not secret), holidays, change own password', () => {
+  const D = add(today, 40);
+  const p = own({ action: 'save', item: { title: 'PUBX', date: D, time: '09:00' } }), sx = own({ action: 'save', item: { title: 'SECX', date: D, time: '10:00', secret: true } });
+  assert.equal(ast({ action: 'att', id: sx.id, att: 'yes' }).error, 'forbidden');
+  own({ action: 'remove', id: p.id }); own({ action: 'remove', id: sx.id });
+  const tr = ast({ action: 'trash' }).items.map(i => i.title);
+  assert.ok(tr.includes('PUBX')); assert.ok(!tr.includes('SECX'), 'deleted secret hidden from assistant');
+  assert.ok(own({ action: 'trash' }).items.some(i => i.title === 'SECX'));
+  assert.equal(ast({ action: 'restore', id: sx.id }).error, 'forbidden');
+  clear(); assert.ok(ast({ action: 'restore', id: p.id }).ok); assert.match(sent()[0].text, /♻️ ស្តារវិញ/);
+  assert.ok(ast({ action: 'list' }).items.some(i => i.id === p.id));
+  own({ action: 'restore', id: sx.id });
+  // ព្រាង Telegram៖ ជំនួយការមិនឃើញ ហើយ clearDraft មិនលុប
+  props.HOL_DRAFT = JSON.stringify({ at: Date.now(), items: [{ date: add(today, 9), end: '', name: 'x' }] });
+  assert.equal(ast({ action: 'list' }).holDraft, undefined);
+  assert.ok(ast({ action: 'holSave', items: [], clearDraft: true }).ok); assert.ok(props.HOL_DRAFT); delete props.HOL_DRAFT;
+  assert.ok(ast({ action: 'holParse', text: '៨ មីនា ២០២៨ ទិវាគំរូ' }).items.length === 1);
+  // ប្តូរពាក្យសម្ងាត់ខ្លួនឯង
+  assert.ok(own({ action: 'userSave', user: { username: 'pwast', name: 'ជំនួយ PW', role: 'assistant', password: 'oldpass1' } }).ok);
+  const c1 = gs.api_({ action: 'login', username: 'pwast', password: 'oldpass1' }).code; assert.ok(c1);
+  const me = b => gs.api_(Object.assign({ code: c1 }, b));
+  assert.equal(me({ action: 'passwd', old: 'wrong', password: 'newpass1' }).error, 'badold');
+  assert.equal(me({ action: 'passwd', old: 'oldpass1', password: '123' }).error, 'shortpw');
+  const r = me({ action: 'passwd', old: 'oldpass1', password: 'newpass1' }); assert.ok(r.ok && r.code && r.code !== c1);
+  assert.equal(me({ action: 'list' }).error, 'unauthorized', 'old code logged out');
+  assert.equal(gs.api_({ action: 'login', username: 'pwast', password: 'oldpass1' }).error, 'badlogin');
+  assert.equal(gs.api_({ action: 'login', username: 'pwast', password: 'newpass1' }).code, r.code);
+  assert.equal(ast({ action: 'passwd', old: 'AST', password: 'newpass1' }).error, 'nousername');
+  const c2 = r.code; for (let i = 0; i < 5; i++) gs.api_({ code: c2, action: 'passwd', old: 'bad', password: 'xxxxxx' });
+  assert.equal(gs.api_({ code: c2, action: 'passwd', old: 'newpass1', password: 'another1' }).error, 'locked');
+  assert.equal(ast({ action: 'users' }).error, 'forbidden'); assert.equal(ast({ action: 'log' }).error, 'forbidden');
+}, 'function passwd_');
 console.log('ALL', ok, 'passed');
