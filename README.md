@@ -8,6 +8,8 @@ App កត់ត្រាកិច្ចប្រជុំ និងកម្ម
 
 📖 **សៀវភៅណែនាំប្រើប្រាស់** (មុខងារទាំងអស់ និងរបៀបប្រើ សម្រាប់ម្ចាស់ និងជំនួយការ)៖ **[USER_GUIDE.md](USER_GUIDE.md)** · **[PDF](docs/USER_GUIDE.pdf)** (មានច្បាប់ដើមជា [Claude Docs](https://claude.ai/artifact/HjnYkeh4fGP9jmqePUuPnN) ផងដែរ)
 
+🛠 **ការដំឡើងសម្រាប់អ្នកចាប់ផ្តើមដំបូង** (ពីសូន្យ ម្តងមួយជំហាន មិនចាំបាច់ចេះកូដ)៖ **[Claude Docs](https://claude.ai/artifact/BJEEa23mtjnbYKAhkmiqR6)** · ការណែនាំលម្អិតបច្ចេកទេស៖ [INSTALL.md](INSTALL.md)
+
 🎤 **បទបង្ហាញ** (១៦ ស្លាយ៖ មុខងារ app និង Telegram bot ជាមួយរូបអេក្រង់)៖ **[បទបង្ហាញ «កាលវិភាគ»](https://claude.ai/artifact/DJmJSQfy38wFja9a58txCX)** (Claude Slides; ទាញយកជា .pptx ឬ PDF បានពី Share › Export)
 
 ## មុខងារ
