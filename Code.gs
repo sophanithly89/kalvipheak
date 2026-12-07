@@ -523,9 +523,13 @@ function holWrite_(a, u) {                              // សរសេរបញ
   log_(u, 'ថ្ងៃឈប់សម្រាក', { id: '', title: '' }, kh_(a.length) + ' ថ្ងៃបុណ្យ');
 }
 /* បញ្ជីព្រាងពី Telegram (ម្ចាស់ forward អនុក្រឹត្យទៅ bot)៖ HOL_DRAFT = {at, items}; ច្រើនទំព័រក្នុង ៣០ នាទី បញ្ចូលគ្នា */
-const DRAFT_MS = 30 * 6e4;
+const DRAFT_MS = 30 * 6e4, DRAFT_TTL = 7 * 864e5;   // បញ្ចូលគ្នាក្នុង ៣០ នាទី; បញ្ជីមិនរក្សាទុក ផុតកំណត់ក្រោយ ៧ ថ្ងៃ
 function holDraft_() {
-  try { const d = JSON.parse(P.getProperty('HOL_DRAFT') || 'null'); return d && Array.isArray(d.items) ? d : null; } catch (x) { return null; }
+  let d = null;
+  try { d = JSON.parse(P.getProperty('HOL_DRAFT') || 'null'); } catch (x) {}
+  if (!d || !Array.isArray(d.items)) return null;
+  if (!(Date.now() - Number(d.at) < DRAFT_TTL)) { P.deleteProperty('HOL_DRAFT'); return null; }   // ផុតកំណត់ ៧ ថ្ងៃ → បោះបង់ដោយខ្លួនឯង
+  return d;
 }
 function holOn_(d, hs) {                                // ថ្ងៃឈប់សម្រាកនៅថ្ងៃ d → «ឈ្មោះ (ថ្ងៃទី១ នៃ ៣ ថ្ងៃ)» ឬ ''
   return hs.filter(h => h.date <= d && d <= holLast_(h))
@@ -553,7 +557,6 @@ function holApi_(b, u) {
     if (b.clearDraft) P.deleteProperty('HOL_DRAFT');   // បញ្ជីពី Telegram ត្រូវបានពិនិត្យក្នុង app រួច
     return { ok: true, holidays: a };
   });
-  if (b.action === 'holDraftDrop') { P.deleteProperty('HOL_DRAFT'); return { ok: true }; }
   if (b.action === 'holParse') return { ok: true, items: parseHolidays_(b.text) };
   return { ok: false, error: 'forbidden' };
 }
@@ -919,7 +922,7 @@ function holDraftAdd_(chat, items) {                    // បញ្ចូលក
   const all = holClean_(base.concat(items)) || items;
   P.setProperty('HOL_DRAFT', JSON.stringify({ at: Date.now(), items: all }));
   dm_(chat, holList_(all, base.length ? '🎉 បញ្ជីថ្ងៃឈប់សម្រាក (បញ្ចូលបន្ថែម · សរុប ' + kh_(all.length) + ')' : '🎉 ថ្ងៃឈប់សម្រាកដែលអានបាន (' + kh_(all.length) + ')') +
-      '\n\nសូមពិនិត្យជាមួយអនុក្រឹត្យ។ មានបន្ថែម៖ ផ្ញើមកទៀត (ក្នុង ៣០ នាទី)។',
+      '\n\nសូមពិនិត្យជាមួយអនុក្រឹត្យ។ មានបន្ថែម៖ ផ្ញើមកទៀត (ក្នុង ៣០ នាទី)។ បញ្ជីនេះរង់ចាំ ៧ ថ្ងៃ — មិនរក្សាទុក នឹងបោះបង់ដោយខ្លួនឯង។',
     { inline_keyboard: [[{ text: '✅ រក្សាទុក', callback_data: 'hol_save' }], [{ text: '✏️ កែក្នុង app', url: APP_URL + '/#hol' }]] });
 }
 function holList_(a, title) {

@@ -344,6 +344,12 @@ t('holidays input: sheet dates, telegram forward → draft → save, app draft',
   assert.ok(!props.HOL_DRAFT); assert.ok(own({ action: 'list' }).holidays.some(h => h.date === '2027-03-08'));
   props.HOL_DRAFT = JSON.stringify({ at: Date.now(), items: [{ date: '2027-05-05', end: '', name: 'x' }] });
   assert.ok(own({ action: 'holSave', items: [], clearDraft: true }).ok); assert.ok(!props.HOL_DRAFT);
+  // ព្រាងផុតកំណត់ ៧ ថ្ងៃ → បោះបង់; holDraftDrop លែងមាន
+  props.HOL_DRAFT = JSON.stringify({ at: Date.now() - 8 * 864e5, items: [{ date: '2027-05-05', end: '', name: 'x' }] });
+  assert.equal(own({ action: 'list' }).holDraft, undefined); assert.ok(!props.HOL_DRAFT);
+  props.HOL_DRAFT = JSON.stringify({ at: Date.now() - 6 * 864e5, items: [{ date: '2027-05-05', end: '', name: 'x' }] });
+  assert.equal(own({ action: 'list' }).holDraft.length, 1); delete props.HOL_DRAFT;
+  assert.equal(own({ action: 'holDraftDrop' }).error, 'forbidden');
   delete props.OWNER_CHAT_ID;
 }, 'function tgPrivate_');
 t('holidays to bot: text, CSV, Excel (fictional)', () => {
