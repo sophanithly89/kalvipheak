@@ -49,8 +49,9 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 /* ប្រភេទ៖ ប៊ូតុងទទឹងស្មើគ្នា ពេញជួរ; រយៈពេល៖ តូចបន្តិច ឱ្យនៅក្នុងអេក្រង់ (ម្ចាស់ ៧ ធ្នូ ២០២៦) */
 #kinds button{flex:1 1 0;padding:0 8px}
-#ranges{gap:3px}
-#ranges button{flex:1 1 auto;padding:0 5px;font-size:.76rem;min-height:34px}
+#ranges,#atts{gap:3px}
+#ranges button,#atts button{flex:1 1 auto;padding:0 5px;font-size:.76rem;min-height:34px}
+#atts{gap:2px}#atts button{padding:0 4px}   /* ប្រវត្តិ៖ ស្ថានភាពចូលរួម ៥ ប៊ូតុង */
 .day{margin:22px 0 10px;padding:7px 14px;border-radius:12px;background:var(--btn);color:var(--btnink);font-size:.92rem;font-weight:700;letter-spacing:.01em}
 #list>.day:first-child{margin-top:6px}
 .item{background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
@@ -233,8 +234,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-k="all">ប្រជុំ និងកម្មវិធី</button>
       <button data-k="meet">ប្រជុំ</button>
       <button data-k="event">កម្មវិធី</button>
-      <button data-k="yes" id="attOnly" hidden>✅ បានចូលរួម</button>
-      <button data-k="rep" id="repOnly" hidden>👤 ចាត់តំណាង</button>
     </div>
     <div class="tabs" id="ranges" role="group" aria-label="រយៈពេល">
       <button data-r="all">ទាំងអស់</button>
@@ -243,6 +242,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-r="week">សប្តាហ៍នេះ</button>
       <button data-r="nextweek">សប្តាហ៍ក្រោយ</button>
       <button data-r="month">ខែនេះ</button>
+    </div>
+    <div class="tabs" id="atts" role="group" aria-label="ស្ថានភាពចូលរួម" hidden>
+      <button data-a="all">ទាំងអស់</button>
+      <button data-a="yes">✅ ចូលរួម</button>
+      <button data-a="rep">👤 ចាត់តំណាង</button>
+      <button data-a="no">❌ មិនចូលរួម</button>
+      <button data-a="pend">⏳ រង់ចាំ</button>
     </div>
     <input class="search" id="q" type="search" placeholder="🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម..." aria-label="ស្វែងរក">
     <div id="list"></div>
@@ -410,7 +416,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* ← ដាក់តំណ Web App (/exec) របស់ Apps Script នៅទីនេះ */
 var API="https://script.google.com/macros/s/AKfycbxYNpcwK2j5tMjGp8OncCMtOBP8IyIxegrDLDPT8wvh-_5E1FBMm6_qgCknXdtnmikZ/exec";
 var CODE_KEY="schedule.code",CACHE_KEY="schedule.cache",OLD_KEY="schedule.v1";
-var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",LANG_KEY="schedule.lang";
+var RANGE_KEY="schedule.range",KIND_KEY="schedule.kind",ATT_KEY="schedule.att",LANG_KEY="schedule.lang";
 var LANG=(function(){try{return localStorage.getItem(LANG_KEY)==="en"?"en":"km"}catch(e){return "km"}})();
 var FIELDS=["id","k","title","date","end","time","place","map","org","dress","people","agenda","team","link","note","secret","remind30","remind6","att","rep","files","endTime"];
 var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:"❌ មិនចូលរួម","":"⏳ រង់ចាំការសម្រេច"},ATTB={yes:"ចូលរួម",rep:"ចាត់តំណាង",no:"មិនចូលរួម","":"រង់ចាំការសម្រេច"};
@@ -422,12 +428,13 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",staleHol:"បញ
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
-var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hBase=[],hDirty=false,hEdit=false,holDraft=[],hFromDraft=false,openHol=location.hash==="#hol",trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
+var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hBase=[],hDirty=false,hEdit=false,holDraft=[],hFromDraft=false,openHol=location.hash==="#hol",trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",attF=lsGet(ATT_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 lsSet("schedule.cal",null);   /* key ចាស់ (ប៊ូតុង បញ្ជី/ប្រតិទិន) លែងប្រើ */
+if(kindF==="yes"||kindF==="rep"){attF=kindF;kindF="all";lsSet(ATT_KEY,attF);lsSet(KIND_KEY,kindF)}   /* ពីមុន ✅/👤 នៅជួរប្រភេទ */
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function kh(s){if(LANG==="en")return String(s);return String(s).replace(/\d/g,function(d){return "០១២៣៤៥៦៧៨៩"[d]})}
 var KDAY=["អាទិត្យ","ច័ន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"],KMON=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
@@ -465,7 +472,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "ឈ្មោះអ្នកប្រើ (username)":"Username","ពាក្យសម្ងាត់ (password)":"Password","ចូល":"Sign in",
   "ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ":"Refresh data","ប្រជុំនឹងមកដល់":"Upcoming meetings","កម្មវិធីនឹងមកដល់":"Upcoming events",
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
-  "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended",
+  "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended","⏳ រង់ចាំ":"⏳ Pending","ស្ថានភាពចូលរួម":"Attendance",
   "🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search subject, venue, chair, participants...","កម្មវត្ថុ":"Subject","ទីកន្លែងប្រារព្ធពិធី":"Venue","ស្វែងរក":"Search",
   "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","គណនី":"Accounts","ការកំណត់":"Settings",
   "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
@@ -864,12 +871,12 @@ function render(){
   var up=items.filter(function(i){return !i.post&&(i.end||i.date)>=td});
   $("#nMeet").textContent=kh(up.filter(function(i){return i.k==="meet"}).length);
   $("#nEvent").textContent=kh(up.filter(function(i){return i.k==="event"}).length);
-  var kf=((kindF==="yes"||kindF==="rep")&&view!=="history")?"all":kindF;
-  var nv=view==="trash"?"history":view;document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===nv?"page":"false")});pressed("#hseg","v",view);pressed("#ranges","r",range);pressed("#kinds","k",kf);
-  $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#attOnly").hidden=$("#repOnly").hidden=view!=="history";
+  var kf=kindF,af=view==="history"?attF:"all";
+  var nv=view==="trash"?"history":view;document.querySelectorAll("#nav [data-v]").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===nv?"page":"false")});pressed("#hseg","v",view);pressed("#ranges","r",range);pressed("#kinds","k",kf);pressed("#atts","a",af);
+  $("#ranges").hidden=view!=="list";$("#kinds").hidden=view==="trash";$("#q").hidden=view==="trash";$("#atts").hidden=view!=="history";
   if(view==="trash"){renderTrash();return}
   var v,h="",last="";
-  var kOk=function(i){return kf==="all"||(kf==="yes"||kf==="rep"?i.att===kf:i.k===kf)};
+  var kOk=function(i){return (kf==="all"||i.k===kf)&&(af==="all"||(af==="pend"?!i.att:i.att===af))};   /* ប្រភេទ × ស្ថានភាព (ស្ថានភាពតែក្នុងប្រវត្តិ) */
   if(view==="cal"){   /* ប្រតិទិន៖ កម្មវិធីទាំងអស់ (នឹងមកដល់ + កន្លងផុត); លើកពេលដែលមិនទាន់ហួសថ្ងៃដើម នៅខាងលើ */
     var pre="";
     items.filter(function(i){return i.post&&(i.end||i.date)>=td&&kOk(i)&&match(i)}).sort(function(a,b){return sortKey(a)<sortKey(b)?-1:1}).forEach(function(i,n){
@@ -918,6 +925,7 @@ function trashCard(i){
 function go(v){view=v;if(view==="trash"){trash=null;loadTrash()}render();window.scrollTo(0,0)}
 $("#nav").onclick=function(e){var b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)};
 $("#hseg").onclick=function(e){var b=e.target.closest("button[data-v]");if(b&&b.dataset.v!==view)go(b.dataset.v)};
+$("#atts").onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;attF=b.dataset.a;lsSet(ATT_KEY,attF);render()};
 $("#ranges").onclick=function(e){var b=e.target.closest("button[data-r]");if(!b)return;range=b.dataset.r;lsSet(RANGE_KEY,range);render()};
 $("#kinds").onclick=function(e){var b=e.target.closest("button[data-k]");if(!b)return;kindF=b.dataset.k;lsSet(KIND_KEY,kindF);render()};
 $("#q").oninput=function(){q=this.value.trim().toLowerCase();render()};
