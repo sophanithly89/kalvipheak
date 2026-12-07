@@ -1,7 +1,7 @@
 # Deploy ទៅ Firebase Hosting (project kalvipheak-2026) ដោយស្វ័យប្រវត្តិ
 # ពេល merge/push ចូល main ឬចុច «Run workflow» ក្នុងផ្ទាំង Actions
 # ត្រូវការ secret: FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026 (បង្កើតដោយ `firebase init hosting:github`)
-# ចំណាំ៖ Code.gs មិនត្រូវបាន deploy ទេ ត្រូវដាក់ក្នុង Apps Script ដោយដៃ (New version)
+# ចំណាំ៖ Code.gs មិន deploy ទីនេះទេ — apps-script-deploy.yml deploy ដោយ clasp (New version)
 name: Deploy ទៅ Firebase Hosting
 
 on:
