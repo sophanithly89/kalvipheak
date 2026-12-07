@@ -319,11 +319,7 @@ t('holidays: owner save/validate, list for all, parse paste + OCR scan, telegram
     { date: '2027-04-14', end: '2027-04-16', name: 'ពិធីបុណ្យគំរូ ប្រពៃណីជាតិ' },
     { date: '2027-05-05', end: '', name: 'ព្រះរាជពិធីគំរូ' },
     { date: '2027-12-29', end: '', name: 'ទិវាគំរូចុងឆ្នាំ' }]);
-  E.ctx._ocrText = 'ថ្ងៃទី៧ ខែមករា ឆ្នាំ២០២៧ ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍'; E.ctx._ocrTrashed = false;
-  const s = own({ action: 'holScan', name: 'p.jpg', mime: 'image/jpeg', data: Buffer.from('jpg').toString('base64') });
-  assert.ok(s.ok); assert.deepEqual(s.items, [{ date: '2027-01-07', end: '', name: 'ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍' }]);
-  assert.ok(!Object.values(gs.rows_()).some(o => /p\.jpg/.test(o.files || '')));
-  assert.equal(ast({ action: 'holScan', name: 'p.jpg', mime: 'image/jpeg', data: 'AA==' }).error, 'forbidden');
+  assert.equal(own({ action: 'holScan', name: 'p.jpg', mime: 'image/jpeg', data: 'AA==' }).error, 'forbidden');   // ស្កេនប្រកាសក្នុង app ដកចេញ
   // Telegram៖ ក្បាលថ្ងៃ និងសារគ្មានកម្មវិធី
   own({ action: 'save', item: { title: 'HOLEV', date: add(H, 1), time: '09:00' } });
   const bl = gs.blocks_(H, H2, 'h').join('\n'); assert.match(bl, /📆 [^\n]+\n🎉 ពិធីបុណ្យគំរូ \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)/);
@@ -370,6 +366,15 @@ t('holidays to bot: text, CSV, Excel (fictional)', () => {
   pm({ document: { file_id: 'X', mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', file_name: 'h.xlsx', file_size: 10 } });
   assert.ok(E.ctx._ocr.some(u => /\/copy\?fields=id/.test(u)) && E.ctx._ocr.some(u => /text\/csv/.test(u)) && E.ctx._ocrTrashed);
   assert.deepEqual(JSON.parse(props.HOL_DRAFT).items, [{ date: '2027-01-07', end: '', name: 'ទិវាគំរូ' }, { date: '2027-04-14', end: '2027-04-16', name: 'ពិធីបុណ្យគំរូ' }]);
+  // តារាងចម្លង «ថ្ងៃ ខែ<Tab>ឈ្មោះ» គ្មានឆ្នាំ → ឆ្នាំពីឈ្មោះឆ្នាំសត្វ (មមែ = ២០២៧); ឈ្មោះវែង ≤ ២០០
+  delete props.HOL_DRAFT; clear();
+  const long = 'ព្រះរាជពិធីគំរូ '.repeat(8).trim();
+  pm({ text: '១ មករា\tទិវាគំរូ\n១៤-១៥-១៦ មេសា\tពិធីបុណ្យគំរូ ឆ្នាំមមែ\n- ២៩ ធ្នូ\t' + long + '\nលេខ ១២៣ មិនមែនថ្ងៃ' });
+  const tb = JSON.parse(props.HOL_DRAFT).items;
+  assert.deepEqual(tb.map(h => h.date + '|' + h.end), ['2027-01-01|', '2027-04-14|2027-04-16', '2027-12-29|']);
+  assert.equal(tb[2].name, long);
+  delete props.HOL_DRAFT; clear(); pm({ text: '៨ មីនា ២០២៨\tទិវាគំរូ\n១០-១១-១២ តុលា ២០២៨\tពិធីបុណ្យគំរូ' });
+  assert.deepEqual(JSON.parse(props.HOL_DRAFT).items.map(h => h.date + '|' + h.end), ['2028-03-08|', '2028-10-10|2028-10-12']);
   // ឯកសារមិនស្គាល់ → ណែនាំ
   clear(); pm({ document: { file_id: 'Z', mime_type: 'application/zip', file_name: 'a.zip', file_size: 10 } }); assert.match(sent()[0].text, /CSV/);
   delete props.HOL_DRAFT; delete props.OWNER_CHAT_ID;
