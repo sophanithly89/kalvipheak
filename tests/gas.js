@@ -57,6 +57,11 @@ function makeEnv(codePath) {
       computeDigest: (alg, s) => [...crypto.createHash('sha256').update(String(s)).digest()],
       newBlob: (bytes, mime, name) => ({ bytes, mime, name }),
       getUuid: () => crypto.randomUUID(),
+      parseCsv: t => String(t).split(/\r?\n/).filter(l => l !== '').map(l => { const r = []; let c = '', q = false;
+        for (let i = 0; i < l.length; i++) { const ch = l[i];
+          if (q) { if (ch === '"' && l[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
+          else if (ch === '"') q = true; else if (ch === ',') { r.push(c); c = ''; } else c += ch; }
+        r.push(c); return r; }),
       DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }
     },
     UrlFetchApp: { fetch(url, o) {
@@ -64,7 +69,7 @@ function makeEnv(codePath) {
         if (ctx._ocrFail) return { getResponseCode: () => 403, getContentText: () => 'denied' };
         if (/\/copy\?/.test(url)) { drive.files.ocrtmp = { setTrashed(v) { ctx._ocrTrashed = v; } }; return { getResponseCode: () => 200, getContentText: () => '{"id":"ocrtmp"}' }; }
         return { getResponseCode: () => 200, getContentText: () => ctx._ocrText }; }
-      if (/api\.telegram\.org\/file\//.test(url)) { ctx._tgFiles.push(url); return { getResponseCode: () => 200, getContent: () => [37, 80, 68, 70] }; }
+      if (/api\.telegram\.org\/file\//.test(url)) { ctx._tgFiles.push(url); return { getResponseCode: () => 200, getContent: () => [37, 80, 68, 70], getContentText: () => ctx._tgFileText }; }
       const m = url.split('/').pop(), payload = JSON.parse((o && o.payload) || '{}');
       tg.push({ method: m, payload });
       const body = tgFail && m === 'sendMessage' ? { ok: false, error_code: 500, description: 'fail' }
@@ -82,7 +87,7 @@ function makeEnv(codePath) {
     },
     ScriptApp: { getOAuthToken: () => 'tok', getProjectTriggers: () => [], deleteTrigger() {}, WeekDay: { SUNDAY: 'SUNDAY' },
       newTrigger: n => { const t = { timeBased: () => t, everyMinutes: () => t, onWeekDay: () => t, atHour: () => t, create: () => (ctx._triggers.push(n), t) }; return t; } },
-    _triggers: [], _ocr: [], _updates: [], _tgFiles: [], _ocrText: '', _ocrFail: false, _ocrTrashed: false,
+    _triggers: [], _ocr: [], _updates: [], _tgFiles: [], _tgFileText: '', _ocrText: '', _ocrFail: false, _ocrTrashed: false,
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ content: s, setMimeType() { return this; } }) }
   };
   vm.createContext(ctx);
