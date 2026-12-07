@@ -555,13 +555,6 @@ function holApi_(b, u) {
   });
   if (b.action === 'holDraftDrop') { P.deleteProperty('HOL_DRAFT'); return { ok: true }; }
   if (b.action === 'holParse') return { ok: true, items: parseHolidays_(b.text) };
-  if (b.action === 'holScan') {                         // ស្កេនប្រកាស៖ OCR → ស្រង់ → លុបឯកសារពី Drive វិញ (មិនរក្សាទុក)
-    const r = upload_(b);
-    if (!r.ok) return r;
-    try { return { ok: true, items: parseHolidays_(ocrText_(r.file.id)) }; }
-    catch (x) { Logger.log('holScan: ' + x); return { ok: false, error: 'ocr' }; }
-    finally { trashFile_(r.file.id); }
-  }
   return { ok: false, error: 'forbidden' };
 }
 /* ស្រង់ថ្ងៃឈប់សម្រាកពីអត្ថបទ (បិទភ្ជាប់ ឬ OCR ប្រកាស); មួយបន្ទាត់អាចមាន៖
@@ -832,7 +825,7 @@ function dm_(chat, text, markup) {
   return tgApi_('sendMessage', Object.assign({ chat_id: String(chat), text: text, disable_web_page_preview: true }, markup ? { reply_markup: markup } : {}));
 }
 const HOL_HELP = '🎉 ថ្ងៃឈប់សម្រាកបុណ្យជាតិ — ផ្ញើមកទីនេះមួយក្នុងចំណោម៖\n' +
-  '• អត្ថបទបញ្ជី (ចម្លងពីគេហទំព័រ ឬ Telegram) ឧ.\n   14/04/2026-16/04/2026 ពិធីបុណ្យចូលឆ្នាំខ្មែរ\n   ថ្ងៃទី១៤ ១៥ និង ១៦ ខែមេសា ពិធីបុណ្យចូលឆ្នាំខ្មែរ\n' +
+  '• អត្ថបទបញ្ជី មួយបន្ទាត់មួយបុណ្យ ឧ.\n   ១ មករា ២០២៦ ទិវាចូលឆ្នាំសកល\n   ១៤-១៥-១៦ មេសា ២០២៦ ពិធីបុណ្យចូលឆ្នាំថ្មី\n' +
   '• ឯកសារ Excel ឬ CSV (ជួរ៖ ថ្ងៃ · ដល់ថ្ងៃ · ឈ្មោះ)\n• អនុក្រឹត្យ PDF ឬរូបថត\n' +
   'bot អានថ្ងៃខែ រួចផ្ញើបញ្ជីឱ្យពិនិត្យ។ ផ្ញើបន្ថែមក្នុង ៣០ នាទី បញ្ចូលជាបញ្ជីតែមួយ។';
 const XLS_MIME = /^application\/(vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.ms-excel|vnd\.oasis\.opendocument\.spreadsheet)$/;

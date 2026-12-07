@@ -139,7 +139,8 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .nav button[aria-current="page"]{color:var(--ink);font-weight:700}
 .nav .add{flex:0 0 auto;width:58px;height:58px;min-height:0;border-radius:29px;background:var(--btn);color:var(--btnink);margin:0 4px 12px;box-shadow:0 6px 16px rgba(20,38,58,.25);padding:0}
 .nav .add svg{width:28px;height:28px}
-.menu>button{display:block;width:100%;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0 4px}
+.menu>button{display:block;width:100%;text-align:center;min-height:48px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.menu>button:active{background:var(--bg)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .scrim.open{display:flex}
 body.lock{position:fixed;left:0;right:0;overflow:hidden}   /* ទម្រង់/សន្លឹកបើក៖ ចាក់សោផ្ទៃខាងក្រោយ កុំឱ្យរំកិលតាម (iOS) */
@@ -373,10 +374,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <input id="hName" maxlength="200" placeholder="ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ">
     <div class="hbtns"><button class="filebtn" id="hAdd">＋ បន្ថែមក្នុងបញ្ជី</button></div>
     <p class="grp">បិទភ្ជាប់បញ្ជីទាំងឆ្នាំ</p>
-    <textarea id="hPaste" rows="4" placeholder="មួយបន្ទាត់មួយបុណ្យ ឧ. 14/04/2027-16/04/2027 ពិធីបុណ្យចូលឆ្នាំខ្មែរ"></textarea>
+    <textarea id="hPaste" rows="4" placeholder="មួយបន្ទាត់មួយបុណ្យ ឧ.&#10;១ មករា ២០២៦ ទិវាចូលឆ្នាំសកល&#10;១៤-១៥-១៦ មេសា ២០២៦ ពិធីបុណ្យចូលឆ្នាំថ្មី"></textarea>
     <div class="hbtns"><button class="filebtn" id="hParse">អានបញ្ជី</button></div>
-    <label class="filebtn scanbtn" for="hScan" id="hScanBtn">📷 ស្កេនប្រកាស</label>
-    <input id="hScan" type="file" accept="image/*,application/pdf" hidden>
     <p class="lhint">ថ្ងៃដែលអានបាន (ពណ៌លឿង) មិនទាន់រក្សាទុកទេ — សូមពិនិត្យ កែ ឬលុប រួចចុច «រក្សាទុក»។</p>
     <button class="closeb" id="hClose">បិទ</button>
   </div>
@@ -400,7 +399,7 @@ var ERR={unauthorized:"សូមចូលម្តងទៀត",ocr:"អាន�
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
   badfile:"ប្រភេទឯកសារមិនត្រឹមត្រូវ (ទទួលតែរូបថត ឬ PDF)",toolarge:"ឯកសារធំពេក (មិនលើស ៥ MB)"};
-var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hDirty=false,hScanning=0,holDraft=[],hFromDraft=false,openHol=location.hash==="#hol",trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
+var code=lsGet(CODE_KEY)||"",me=null,items=[],busyL=[],health=[],holidays=[],hWork=[],hDirty=false,holDraft=[],hFromDraft=false,openHol=location.hash==="#hol",trash=null,calS={},view="list",range=lsGet(RANGE_KEY)||"all",kindF=lsGet(KIND_KEY)||"all",q="",
   kind="meet",editId=null,formFiles=[],formAtt="",formRep="",repEdit=null,warned="",uploading=0,scanning=0;
 var $=function(s){return document.querySelector(s)};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -430,10 +429,10 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "ថ្ងៃឈប់សម្រាកបុណ្យជាតិ":"National holidays",
   "បញ្ចូលតាមប្រកាសរាជរដ្ឋាភិបាលរៀងរាល់ឆ្នាំ (ថ្ងៃបុណ្យចន្ទគតិប្តូររៀងរាល់ឆ្នាំ)។ អ្នកប្រើទាំងអស់ឃើញក្នុងប្រតិទិន កាលវិភាគ និង Telegram។":"Enter them from the government announcement each year (lunar holidays change every year). Everyone sees them in the calendar, schedule and Telegram.",
   "បន្ថែមម្តងមួយ":"Add one at a time","ដល់ថ្ងៃ (បើច្រើនថ្ងៃ)":"To (if several days)","ឈ្មោះបុណ្យ":"Holiday name","ឧ. ពិធីបុណ្យចូលឆ្នាំខ្មែរ":"e.g. Khmer New Year",
-  "＋ បន្ថែមក្នុងបញ្ជី":"＋ Add to list","បិទភ្ជាប់បញ្ជីទាំងឆ្នាំ":"Paste the whole year","អានបញ្ជី":"Read list","📷 ស្កេនប្រកាស":"📷 Scan announcement","កំពុងអានប្រកាស...":"Reading announcement...",
-  "មួយបន្ទាត់មួយបុណ្យ ឧ. 14/04/2027-16/04/2027 ពិធីបុណ្យចូលឆ្នាំខ្មែរ":"One holiday per line, e.g. 14/04/2027-16/04/2027 Khmer New Year",
+  "＋ បន្ថែមក្នុងបញ្ជី":"＋ Add to list","បិទភ្ជាប់បញ្ជីទាំងឆ្នាំ":"Paste the whole year","អានបញ្ជី":"Read list",
+  "មួយបន្ទាត់មួយបុណ្យ ឧ.\n១ មករា ២០២៦ ទិវាចូលឆ្នាំសកល\n១៤-១៥-១៦ មេសា ២០២៦ ពិធីបុណ្យចូលឆ្នាំថ្មី":"One holiday per line, e.g.\n1 January 2026 International New Year\n14-15-16 April 2026 Khmer New Year",
   "ថ្ងៃដែលអានបាន (ពណ៌លឿង) មិនទាន់រក្សាទុកទេ — សូមពិនិត្យ កែ ឬលុប រួចចុច «រក្សាទុក»។":"Dates that were read (yellow) are not saved yet — check, edit or remove them, then tap “Save”.",
-  "ដល់":"to","ដល់ថ្ងៃ":"To","ដកចេញ":"Remove","មិនទាន់មានថ្ងៃឈប់សម្រាកទេ។ បន្ថែមម្តងមួយ បិទភ្ជាប់បញ្ជី ឬស្កេនប្រកាស ខាងក្រោម។":"No holidays yet. Add one at a time, paste a list or scan the announcement below.",
+  "ដល់":"to","ដល់ថ្ងៃ":"To","ដកចេញ":"Remove","មិនទាន់មានថ្ងៃឈប់សម្រាកទេ។ បន្ថែមម្តងមួយ ឬបិទភ្ជាប់បញ្ជី ខាងក្រោម។":"No holidays yet. Add one at a time or paste a list below.",
   "មានការប្តូរមិនទាន់រក្សាទុក — ចុច «បិទ» ម្តងទៀត ដើម្បីបោះបង់":"You have unsaved changes — tap “Close” again to discard them",
   "សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ":"Please check: each holiday needs a date and a name","សូមបញ្ចូលឈ្មោះបុណ្យ":"Please enter the holiday name",
   "សូមបិទភ្ជាប់បញ្ជីថ្ងៃឈប់សម្រាកសិន":"Please paste the holiday list first","រកមិនឃើញថ្ងៃបុណ្យថ្មីទេ សូមបញ្ចូលដោយដៃ":"No new holidays found. Please add them by hand",
@@ -639,7 +638,7 @@ $("#gClose").onclick=function(){$("#gScrim").classList.remove("open")};
 $("#gScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 /* ───────── ថ្ងៃឈប់សម្រាកបុណ្យជាតិ (៥៥) ─────────
    ទិន្នន័យពីផ្ទាំង Holidays (list → holidays [{date,end,name}]); ម្ចាស់កែក្នុងសន្លឹក #hScrim ជាបញ្ជីព្រាង (hWork)
-   ហើយចុច «រក្សាទុក» → holSave ជំនួសបញ្ជីទាំងមូល; បិទភ្ជាប់ (holParse) និងស្កេនប្រកាស (holScan) គ្រាន់តែបន្ថែមក្នុងព្រាង (ពណ៌លឿង) មិនរក្សាទុកស្វ័យប្រវត្តិ */
+   ហើយចុច «រក្សាទុក» → holSave ជំនួសបញ្ជីទាំងមូល; បិទភ្ជាប់ (holParse) និងបញ្ជីពី Telegram គ្រាន់តែបន្ថែមក្នុងព្រាង (ពណ៌លឿង) មិនរក្សាទុកស្វ័យប្រវត្តិ */
 function holLast(h){return h.end&&h.end>h.date?h.end:h.date}
 function dDiff(a,b){return Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5)}
 function holsOn(d){return holidays.filter(function(h){return h.date<=d&&d<=holLast(h)})}
@@ -666,7 +665,7 @@ function hRender(){var h="",last="";hSort();
       '<div class="hd2"><input type="date" data-n="'+n+'" data-f="date" value="'+esc(x.date)+'" aria-label="ថ្ងៃ"><span>ដល់</span>'+
       '<input type="date" data-n="'+n+'" data-f="end" value="'+esc(x.end||"")+'" min="'+esc(x.date)+'" aria-label="ដល់ថ្ងៃ">'+
       '<button data-n="'+n+'" aria-label="ដកចេញ">ដក</button></div></div>'});
-  $("#hList").innerHTML=h||'<div class="empty">មិនទាន់មានថ្ងៃឈប់សម្រាកទេ។ បន្ថែមម្តងមួយ បិទភ្ជាប់បញ្ជី ឬស្កេនប្រកាស ខាងក្រោម។</div>'}
+  $("#hList").innerHTML=h||'<div class="empty">មិនទាន់មានថ្ងៃឈប់សម្រាកទេ។ បន្ថែមម្តងមួយ ឬបិទភ្ជាប់បញ្ជី ខាងក្រោម។</div>'}
 function hClose(force){if(!$("#hScrim").classList.contains("open"))return;
   if(hDirty&&!force){hMark(true,T("មានការប្តូរមិនទាន់រក្សាទុក — ចុច «បិទ» ម្តងទៀត ដើម្បីបោះបង់"));hDirty=false;$("#hDirty").scrollIntoView({block:"center"});return}
   $("#hScrim").classList.remove("open")}
@@ -700,12 +699,6 @@ $("#hAdd").onclick=function(){var d=$("#hDate").value,e=$("#hEnd").value,nm=$("#
 $("#hParse").onclick=function(){var t=$("#hPaste").value.trim(),b=this;if(!t){toast("សូមបិទភ្ជាប់បញ្ជីថ្ងៃឈប់សម្រាកសិន");$("#hPaste").focus();return}
   b.disabled=true;call({action:"holParse",text:t}).then(function(r){b.disabled=false;
     if(!r.ok){toast(errText(r));return}if(hAddAll(r.items))$("#hPaste").value=""})};
-$("#hScan").onchange=function(){var f=this.files[0];this.value="";if(!f||hScanning)return;hScanning=1;$("#hScanBtn").textContent=T("កំពុងអានប្រកាស...");
-  shrink(f).then(function(g){
-    if(g.size>5*1024*1024)return{ok:false,error:"toolarge"};
-    return b64(g).then(function(d){return call({action:"holScan",name:g.name||f.name,mime:g.type||f.type,data:d})})
-  }).then(function(r){if(r.ok)hAddAll(r.items);else toast(f.name+"៖ "+errText(r))},function(){toast("មិនអាចអានឯកសារ "+f.name)})
-  .then(function(){hScanning=0;$("#hScanBtn").textContent=T("📷 ស្កេនប្រកាស")})};
 $("#hSave").onclick=function(){var b=this;if(b.disabled)return;
   var lu=hWork.filter(function(x){return x.lu}).length;
   if(lu){var m=T("⚠️ បុណ្យចន្ទគតិ "+kh(lu)+" មិនទាន់កែថ្ងៃ — សូមដាក់ថ្ងៃតាមអនុក្រឹត្យ ឬចុច «ដក»");hMark(true,m);toast(m);var w=document.querySelector("#hList .hrow.lu");if(w)w.scrollIntoView({block:"center"});return}
