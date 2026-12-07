@@ -47,6 +47,10 @@ h1{font-size:1.75rem;margin:0;font-weight:700;line-height:1.3}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:36px;padding:0 15px;border-radius:999px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+/* ប្រភេទ៖ ប៊ូតុងទទឹងស្មើគ្នា ពេញជួរ; រយៈពេល៖ តូចបន្តិច ឱ្យនៅក្នុងអេក្រង់ (ម្ចាស់ ៧ ធ្នូ ២០២៦) */
+#kinds button{flex:1 1 0;padding:0 8px}
+#ranges{gap:3px}
+#ranges button{flex:1 1 auto;padding:0 5px;font-size:.76rem;min-height:34px}
 .day{margin:22px 0 10px;padding:7px 14px;border-radius:12px;background:var(--btn);color:var(--btnink);font-size:.92rem;font-weight:700;letter-spacing:.01em}
 #list>.day:first-child{margin-top:6px}
 .item{background:var(--card);border:1px solid var(--cardline);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
@@ -225,6 +229,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-v="history">ប្រវត្តិ</button>
       <button data-v="trash">បានលុប</button>
     </div>
+    <div class="tabs" id="kinds" role="group" aria-label="ប្រភេទ">
+      <button data-k="all">ប្រជុំ និងកម្មវិធី</button>
+      <button data-k="meet">ប្រជុំ</button>
+      <button data-k="event">កម្មវិធី</button>
+      <button data-k="yes" id="attOnly" hidden>✅ បានចូលរួម</button>
+      <button data-k="rep" id="repOnly" hidden>👤 ចាត់តំណាង</button>
+    </div>
     <div class="tabs" id="ranges" role="group" aria-label="រយៈពេល">
       <button data-r="all">ទាំងអស់</button>
       <button data-r="today">ថ្ងៃនេះ</button>
@@ -232,13 +243,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button data-r="week">សប្តាហ៍នេះ</button>
       <button data-r="nextweek">សប្តាហ៍ក្រោយ</button>
       <button data-r="month">ខែនេះ</button>
-    </div>
-    <div class="tabs" id="kinds" role="group" aria-label="ប្រភេទ">
-      <button data-k="all">ប្រជុំ និងកម្មវិធី</button>
-      <button data-k="meet">ប្រជុំ</button>
-      <button data-k="event">កម្មវិធី</button>
-      <button data-k="yes" id="attOnly" hidden>✅ បានចូលរួម</button>
-      <button data-k="rep" id="repOnly" hidden>👤 ចាត់តំណាង</button>
     </div>
     <input class="search" id="q" type="search" placeholder="🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម..." aria-label="ស្វែងរក">
     <div id="list"></div>
