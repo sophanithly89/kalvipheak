@@ -575,6 +575,11 @@ function holApi_(b, u, owner) {
   if (b.action === 'holSave') return lock_(() => {     // ជំនួសបញ្ជីទាំងមូល
     const a = holClean_(b.items);
     if (!a) return { ok: false, error: 'badHol' };
+    // base = បញ្ជីដែល app បើកមើល; បើអ្នកផ្សេងបានរក្សាទុកក្នុងពេលនោះ → បដិសេធ កុំឱ្យលុបការកែរបស់គេ (ម្ចាស់សម្រេច ៧ ធ្នូ ២០២៦)
+    if (Array.isArray(b.base)) {
+      const cur = hols_(), sig = l => JSON.stringify(l.map(h => [String(h.date || ''), String(h.end || ''), String(h.name || '')]));
+      if (sig(cur) !== sig(b.base)) return { ok: false, error: 'staleHol', holidays: cur };
+    }
     holWrite_(a, u);
     if (b.clearDraft && owner) P.deleteProperty('HOL_DRAFT');   // បញ្ជីពី Telegram ត្រូវបានពិនិត្យក្នុង app រួច
     return { ok: true, holidays: a };

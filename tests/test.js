@@ -402,6 +402,14 @@ t('assistant permissions: att/trash/restore (not secret), holidays, change own p
   assert.equal(ast({ action: 'list' }).holDraft, undefined);
   assert.ok(ast({ action: 'holSave', items: [], clearDraft: true }).ok); assert.ok(props.HOL_DRAFT); delete props.HOL_DRAFT;
   assert.ok(ast({ action: 'holParse', text: '៨ មីនា ២០២៨ ទិវាគំរូ' }).items.length === 1);
+  // រក្សាទុកពីបញ្ជីចាស់ (អ្នកផ្សេងបានកែរួច) → staleHol ហើយមិនជំនួស
+  const L0 = own({ action: 'list' }).holidays, X = { date: add(today, 40), end: '', name: 'ទិវាគំរូ ក' };
+  assert.ok(own({ action: 'holSave', base: L0, items: L0.concat([X]) }).ok);
+  const st = ast({ action: 'holSave', base: L0, items: L0.concat([{ date: add(today, 41), end: '', name: 'ទិវាគំរូ ខ' }]) });
+  assert.equal(st.error, 'staleHol'); assert.ok(st.holidays.some(h => h.name === 'ទិវាគំរូ ក'));
+  assert.ok(own({ action: 'list' }).holidays.some(h => h.name === 'ទិវាគំរូ ក'), 'owner edit kept');
+  const L1 = ast({ action: 'list' }).holidays;
+  assert.ok(ast({ action: 'holSave', base: L1, items: L1.filter(h => h.name !== 'ទិវាគំរូ ក') }).ok, 'fresh base saves');
   // ប្តូរពាក្យសម្ងាត់ខ្លួនឯង
   assert.ok(own({ action: 'userSave', user: { username: 'pwast', name: 'ជំនួយ PW', role: 'assistant', password: 'oldpass1' } }).ok);
   const c1 = gs.api_({ action: 'login', username: 'pwast', password: 'oldpass1' }).code; assert.ok(c1);
