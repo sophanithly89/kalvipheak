@@ -3,7 +3,19 @@
 # https://github.com/firebase/firebase-tools
 
 name: Deploy to Firebase Hosting on PR
-on: pull_request
+on:
+  pull_request:
+    # PR ដែលកែតែឯកសារ/Code.gs/តេស្ត មិនប្តូរ app → មិនបង្កើត preview (Firebase ទុកបាន ៥០ channel)
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'Code.gs'
+      - 'appsscript.json'
+      - '.clasp*'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/apps-script-deploy.yml'
+      - '.github/workflows/firebase-hosting-preview-cleanup.yml'
 permissions:
   checks: write
   contents: read

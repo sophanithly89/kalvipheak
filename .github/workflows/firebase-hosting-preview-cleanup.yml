@@ -1,0 +1,31 @@
+# លុបតំណ preview របស់ PR ពេល PR បិទ ឬ merge
+# (Firebase ទុក preview channel បានត្រឹម ៥០; បើមិនលុប PR ថ្មីៗបង្កើត preview មិនបាន «channel quota reached»)
+# ត្រូវការ secret: FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026 (ដូច workflow preview)
+name: លុប preview ពេល PR បិទ
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: លុប channel pr<លេខ>-*
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026 }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          ids=$(npx -y firebase-tools@latest hosting:channel:list --project kalvipheak-2026 --json \
+            | jq -r --arg p "pr${PR}-" '.result.channels[].name | split("/") | last | select(startswith($p))')
+          if [ -z "$ids" ]; then echo "គ្មាន preview សម្រាប់ PR #$PR"; fi
+          for c in $ids; do
+            npx -y firebase-tools@latest hosting:channel:delete "$c" --project kalvipheak-2026 --force
+          done
+          rm -f "$RUNNER_TEMP/sa.json"

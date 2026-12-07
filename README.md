@@ -95,7 +95,7 @@ Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូល
 
 1. បង្កើត Google Sheet ថ្មី រួចចុច **Extensions → Apps Script** ហើយបិទភ្ជាប់កូដពី `Code.gs`
 2. រត់ **`setup`** ម្តង។ វាបង្កើតផ្ទាំង `Events` និង `Users` ហើយបង្កើតកូដចូលសម្រាប់ម្ចាស់
-3. ចូល app លើកដំបូង៖ ទុក **ឈ្មោះអ្នកប្រើ** ទទេ ហើយវាយកូដចូលរបស់ម្ចាស់ (ពីផ្ទាំង `Users`) ក្នុងប្រអប់ **ពាក្យសម្ងាត់**។ បន្ទាប់មកចុច **គណនី → គ្រប់គ្រងអ្នកប្រើ → កែ** ដើម្បីកំណត់ username/password ឱ្យខ្លួនឯង (កូដចូលចាស់នឹងលែងប្រើបាន)
+3. ចូល app លើកដំបូង៖ ទុក **ឈ្មោះអ្នកប្រើ** ទទេ ហើយវាយកូដចូលរបស់ម្ចាស់ (ពីផ្ទាំង `Users`) ក្នុងប្រអប់ **ពាក្យសម្ងាត់**។ បន្ទាប់មកចុច **ការកំណត់ → គណនី → កែ** ដើម្បីកំណត់ username/password ឱ្យខ្លួនឯង (កូដចូលចាស់នឹងលែងប្រើបាន)
 4. បន្ថែមជំនួយការក្នុង app៖ **ការកំណត់ → គណនី → ＋ បន្ថែមអ្នកប្រើថ្មី** (ឈ្មោះបង្ហាញ, username, password)។ ផ្ទាំង `Users` មានជួរ `code | name | role | username | hash | salt` ពាក្យសម្ងាត់រក្សាជា hash
 5. ចុច **Deploy → New deployment → Web app**៖ Execute as = **Me**, Who has access = **Anyone**
 6. ដាក់តំណ `/exec` ក្នុងអថេរ `API` ខាងលើ `<script>` ក្នុង `index.html`
@@ -121,7 +121,7 @@ Telegram ប្រើ **polling** មិនមែន webhook ទេ។ មូល
 firebase deploy --only hosting --project kalvipheak-2026
 ```
 
-ពេល merge ចូល `main` GitHub Actions deploy ដោយខ្លួនឯង (secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` កំណត់រួចហើយ)។ PR នីមួយៗក៏មានតំណ preview សម្រាប់មើលមុន merge ដែរ។ ពាក្យបញ្ជាខាងលើប្រើពេលចង់ deploy ដោយដៃ
+ពេល merge ចូល `main` GitHub Actions deploy ដោយខ្លួនឯង (secret `FIREBASE_SERVICE_ACCOUNT_KALVIPHEAK_2026` កំណត់រួចហើយ)។ PR នីមួយៗដែលប្តូរ app ក៏មានតំណ preview សម្រាប់មើលមុន merge ដែរ (PR កែតែឯកសារ/Code.gs គ្មាន preview; preview ត្រូវលុបដោយខ្លួនឯងពេល PR បិទ)។ ពាក្យបញ្ជាខាងលើប្រើពេលចង់ deploy ដោយដៃ
 
 ## ពេលកែកូដ
 
