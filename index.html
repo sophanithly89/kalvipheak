@@ -686,6 +686,7 @@ $("#hCopy").onclick=function(){var ys=hWork.map(function(x){return +x.date.slice
   hMark(true);hRender();hFirstNew();
   toast("បានចម្លង "+kh(n)+" ថ្ងៃបុណ្យទៅឆ្នាំ "+kh(y+1)+(L?" · ⚠️ បុណ្យចន្ទគតិ "+kh(L)+" ត្រូវកែថ្ងៃតាមអនុក្រឹត្យ":""))};
 $("#holBtn").onclick=holOpen;
+window.addEventListener("hashchange",function(){if(location.hash==="#hol"&&me&&isOwner()){try{history.replaceState(null,"",location.pathname)}catch(e){}holOpen()}});
 $("#hList").oninput=function(e){var t=e.target,x=hWork[t.dataset.n];if(!x)return;x[t.dataset.f]=t.value;hMark(true);
   if(t.dataset.f==="date"&&x.lu){x.lu=0;var w=t.closest(".hrow");w.classList.remove("lu");if(w.querySelector(".hwarn"))w.querySelector(".hwarn").remove()}
   if(t.dataset.f==="date")t.parentNode.querySelector('[data-f="end"]').min=t.value};
