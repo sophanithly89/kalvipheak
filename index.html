@@ -472,7 +472,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "ឈ្មោះអ្នកប្រើ (username)":"Username","ពាក្យសម្ងាត់ (password)":"Password","ចូល":"Sign in",
   "ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ":"Refresh data","ប្រជុំនឹងមកដល់":"Upcoming meetings","កម្មវិធីនឹងមកដល់":"Upcoming events",
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
-  "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","✅ បានចូលរួម":"✅ Attended","⏳ រង់ចាំ":"⏳ Pending","ស្ថានភាពចូលរួម":"Attendance",
+  "ប្រភេទ":"Type","ប្រជុំ និងកម្មវិធី":"Meetings & events","ប្រជុំ":"Meeting","កម្មវិធី":"Event","⏳ រង់ចាំ":"⏳ Pending","ស្ថានភាពចូលរួម":"Attendance",
   "🔍 ស្វែងរក កម្មវត្ថុ ទីកន្លែង អធិបតី អ្នកចូលរួម...":"🔍 Search subject, venue, chair, participants...","កម្មវត្ថុ":"Subject","ទីកន្លែងប្រារព្ធពិធី":"Venue","ស្វែងរក":"Search",
   "ម៉ឺនុយ":"Menu","ប្រវត្តិ":"History","បន្ថែមថ្មី":"Add new","គណនី":"Accounts","ការកំណត់":"Settings",
   "គ្រប់គ្រងអ្នកប្រើ":"Manage users","រូបរាង":"Appearance","តាមប្រព័ន្ធ":"System","ស្រាល":"Light","ងងឹត":"Dark","ភាសា":"Language",
@@ -497,6 +497,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "សូមបញ្ចូលម៉ោងចាប់ផ្តើមសិន":"Please enter the start time first","សូមបញ្ចូលឈ្មោះអ្នកតំណាង":"Please enter the representative's name","ចាត់តំណាងឱ្យអ្នកណា?":"Who will represent?","🔔 មុន ១ ម៉ោង":"🔔 1 hour before","🔔 ៦ ព្រឹក":"🔔 6 AM",
   "ទីតាំង":"Location","បើកផែនទី":"Open map","ក្រុមការងារ":"Team","តំណ":"Link","បើកតំណ":"Open link","លិខិតអញ្ជើញ":"Invitation letter","កំពុងប្រព្រឹត្តិទៅ":"ongoing",
   "មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":"No past items yet. Items appear here once their date has passed.",
+  "គ្មានកម្មវិធីកន្លងផុតដែលត្រូវនឹងតម្រងនេះទេ។ ជ្រើស «ទាំងអស់» ដើម្បីមើលទាំងអស់។":"No past items match these filters. Choose “All” to see everything.",
   "មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"No items yet. Tap “Add new” to start.",
   "មិនមានកម្មវិធីក្នុងរយៈពេលនេះទេ។ ជ្រើស «ទាំងអស់» ឬចុច «បន្ថែមថ្មី»។":"Nothing in this period. Choose “All” or tap “Add new”.",
   "ផ្ទុកឡើង server":"Upload to server","មិនយក":"Discard","កំពុងផ្ទុកកម្មវិធីដែលបានលុប...":"Loading deleted items...",
@@ -902,7 +903,7 @@ function render(){
     if(k!==last){last=k;h+='<div class="day">'+(k===td?"ថ្ងៃនេះ · ":k===addD(td,1)?"ស្អែក · ":"")+esc(fmtDate(k))+(holsOn(k).length?'<span class="dh">'+holHtml(k)+'</span>':"")+'</div>'}
     h+=card(i,x.k)});
   if(!h)h='<div class="empty">'+(q?"រកមិនឃើញកម្មវិធីដែលត្រូវនឹង «"+esc(q)+"» ទេ។":
-    view==="history"?"មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។":
+    view==="history"?(kf!=="all"||af!=="all"?"គ្មានកម្មវិធីកន្លងផុតដែលត្រូវនឹងតម្រងនេះទេ។ ជ្រើស «ទាំងអស់» ដើម្បីមើលទាំងអស់។":"មិនទាន់មានកម្មវិធីកន្លងផុតទេ។ កម្មវិធីដែលហួសថ្ងៃ នឹងមកនៅទីនេះ។"):
     !items.length?"មិនទាន់មានកម្មវិធីទេ។ ចុច «បន្ថែមថ្មី» ដើម្បីចាប់ផ្តើម។":"មិនមានកម្មវិធីក្នុងរយៈពេលនេះទេ។ ជ្រើស «ទាំងអស់» ឬចុច «បន្ថែមថ្មី»។")+'</div>';
   var n=isOwner()&&view==="list"?oldItems().length:0;
   if(n)h='<div class="banner">មានកម្មវិធី '+kh(n)+' ដែលរក្សាទុកតែក្នុងទូរសព្ទនេះ (ពីកំណែមុន)។ ផ្ទុកឡើង server ដើម្បីឱ្យជំនួយការ និង Telegram ឃើញ។'+
