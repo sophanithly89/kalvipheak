@@ -28,9 +28,12 @@ function setup() {
   ev.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   ev.setFrozenRows(1);
   const us = ss.getSheetByName('Users') || ss.insertSheet('Users');
-  us.getRange('A:F').setNumberFormat('@');
+  us.getRange('A:G').setNumberFormat('@');
   if (us.getLastRow() < 1) us.getRange(1, 1, 1, UCOLS.length).setValues([UCOLS]);
-  if (us.getLastRow() < 2) us.appendRow([Utilities.getUuid().slice(0, 8), 'ម្ចាស់', 'owner']);
+  if (us.getLastRow() < 2) {                            // ម្ចាស់ដំបូង admin/admin — ត្រូវប្តូរពាក្យសម្ងាត់ពេលចូលលើកដំបូង (reset = Y)
+    const salt = Utilities.getUuid();
+    us.appendRow([Utilities.getUuid(), 'ម្ចាស់', 'owner', 'admin', hash_('admin', salt), salt, 'Y']);
+  }
   holSheet_();
   if (!P.getProperty('TG_SECRET')) P.setProperty('TG_SECRET', Utilities.getUuid().replace(/-/g, ''));
 }
@@ -77,17 +80,18 @@ function rows_() {
 function user_(code) {
   if (!code) return null;
   const r = sheet_('Users').getDataRange().getValues().slice(1).find(x => String(x[0]) === String(code));
-  return r ? { name: String(r[1]), role: String(r[2]), username: String(r[3] ?? '') } : null;
+  return r ? { name: String(r[1]), role: String(r[2]), username: String(r[3] ?? ''), reset: String(r[6] ?? '') === 'Y' } : null;
 }
 
 /* ───────── អ្នកប្រើ (ឈ្មោះអ្នកប្រើ + ពាក្យសម្ងាត់) ─────────
- * ផ្ទាំង Users: code (សញ្ញាសម្គាល់ការចូល មិនបង្ហាញ), name, role, username, hash, salt
- * ពាក្យសម្ងាត់រក្សាជា hash (SHA-256 + salt) មិនរក្សាអក្សរដើមទេ */
-const UCOLS = ['code', 'name', 'role', 'username', 'hash', 'salt'];
+ * ផ្ទាំង Users: code (សញ្ញាសម្គាល់ការចូល មិនបង្ហាញ), name, role, username, hash, salt, reset
+ * ពាក្យសម្ងាត់រក្សាជា hash (SHA-256 + salt) មិនរក្សាអក្សរដើមទេ
+ * reset = Y៖ ពាក្យសម្ងាត់ដំបូង (admin/admin) — server បដិសេធគ្រប់ action (mustchange) លើកលែង passwd */
+const UCOLS = ['code', 'name', 'role', 'username', 'hash', 'salt', 'reset'];
 function users_() {
   const s = sheet_('Users');
-  if (s.getLastColumn() < UCOLS.length) {               // ផ្ទាំងចាស់មានតែ code/name/role
-    s.getRange('A:F').setNumberFormat('@');
+  if (s.getLastColumn() < UCOLS.length) {               // ផ្ទាំងចាស់មានតែ code/name/role (ឬគ្មាន reset)
+    s.getRange('A:G').setNumberFormat('@');
     s.getRange(1, 1, 1, UCOLS.length).setValues([UCOLS]);
   }
   return s.getDataRange().getValues().slice(1)
@@ -116,7 +120,7 @@ function login_(b) {
   }
   if (!u || !u.code) { cache.put(key, String(n + 1), 600); return { ok: false, error: 'badlogin' }; }
   cache.remove(key);
-  return { ok: true, code: u.code };
+  return u.reset === 'Y' ? { ok: true, code: u.code, reset: true } : { ok: true, code: u.code };
 }
 /* គ្រប់គ្រងអ្នកប្រើ (សម្រាប់តែម្ចាស់) */
 function users_api_(b, u) {
@@ -140,7 +144,7 @@ function users_api_(b, u) {
     const self = !!cur && cur.code === String(b.code);
     const o = cur || {};
     o.username = un; o.name = nm; o.role = role;
-    if (pw) { o.salt = Utilities.getUuid(); o.hash = hash_(pw, o.salt); o.code = Utilities.getUuid(); }  // ប្តូរពាក្យសម្ងាត់ → ឧបករណ៍ចាស់ត្រូវចូលម្តងទៀត
+    if (pw) { o.salt = Utilities.getUuid(); o.hash = hash_(pw, o.salt); o.code = Utilities.getUuid(); o.reset = ''; }  // ប្តូរពាក្យសម្ងាត់ → ឧបករណ៍ចាស់ត្រូវចូលម្តងទៀត
     const s = sheet_('Users'), row = cur ? cur._row : s.getLastRow() + 1;
     s.getRange(row, 1, 1, UCOLS.length).setValues([UCOLS.map(c => o[c] || '')]);
     return { ok: true, code: self && pw ? o.code : undefined };
@@ -169,7 +173,8 @@ function passwd_(b, code) {
     if (!(cur.hash ? hash_(old, cur.salt) === cur.hash : old.trim() === cur.code)) { cache.put(key, String(n + 1), 600); return { ok: false, error: 'badold' }; }
     cache.remove(key);
     if (pw.length < 6) return { ok: false, error: 'shortpw' };
-    cur.salt = Utilities.getUuid(); cur.hash = hash_(pw, cur.salt); cur.code = Utilities.getUuid();
+    if (pw === old) return { ok: false, error: 'samepw' };
+    cur.salt = Utilities.getUuid(); cur.hash = hash_(pw, cur.salt); cur.code = Utilities.getUuid(); cur.reset = '';
     sheet_('Users').getRange(cur._row, 1, 1, UCOLS.length).setValues([UCOLS.map(c => cur[c] || '')]);
     return { ok: true, code: cur.code };
   });
@@ -221,6 +226,7 @@ function api_(b) {
   if (b.action === 'login') return login_(b);
   const u = user_(b.code);
   if (!u) return { ok: false, error: 'unauthorized' };
+  if (u.reset && b.action !== 'passwd') return { ok: false, error: 'mustchange', name: u.name, username: u.username };
   const owner = u.role === 'owner';
   if (/^user/.test(b.action || '')) return owner ? (users_api_(b, u) || { ok: false, error: 'forbidden' }) : { ok: false, error: 'forbidden' };
   const all = rows_();
