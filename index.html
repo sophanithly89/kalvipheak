@@ -346,13 +346,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div class="scrim" id="pScrim">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
     <h2 id="pTitle">ប្តូរពាក្យសម្ងាត់</h2>
+    <p class="lhint" id="pForce" hidden>នេះជាពាក្យសម្ងាត់ដំបូង។ សូមកំណត់ពាក្យសម្ងាត់ថ្មីរបស់អ្នក មុនប្រើ app។</p>
     <label for="pOld">ពាក្យសម្ងាត់បច្ចុប្បន្ន</label>
     <input id="pOld" type="password" autocomplete="current-password">
     <label for="pNew">ពាក្យសម្ងាត់ថ្មី</label>
     <input id="pNew" type="password" autocomplete="new-password" placeholder="យ៉ាងតិច ៦ តួ">
     <label for="pNew2">វាយពាក្យសម្ងាត់ថ្មីម្តងទៀត</label>
     <input id="pNew2" type="password" autocomplete="new-password">
-    <p class="lhint" style="margin-top:8px">ប្តូររួច ទូរសព្ទ ឬកុំព្យូទ័រផ្សេងទៀតដែលចូលគណនីនេះ ត្រូវចូលម្តងទៀតដោយពាក្យសម្ងាត់ថ្មី។</p>
+    <p class="lhint" id="pHint" style="margin-top:8px">ប្តូររួច ទូរសព្ទ ឬកុំព្យូទ័រផ្សេងទៀតដែលចូលគណនីនេះ ត្រូវចូលម្តងទៀតដោយពាក្យសម្ងាត់ថ្មី។</p>
     <button class="save" id="pSave">ប្តូរពាក្យសម្ងាត់</button>
     <button class="closeb" id="pClose">បិទ</button>
   </div>
@@ -423,7 +424,7 @@ var ATT={yes:"✅ ចូលរួម",rep:"👤 ចាត់តំណាង",no:
 var ERR={unauthorized:"សូមចូលម្តងទៀត",staleHol:"បញ្ជីថ្ងៃឈប់សម្រាកត្រូវបានកែដោយអ្នកផ្សេង — បានផ្ទុកបញ្ជីថ្មី សូមកែម្តងទៀត",ocr:"អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ",badHol:"សូមពិនិត្យ៖ ថ្ងៃឈប់សម្រាកនីមួយៗត្រូវមានថ្ងៃ និងឈ្មោះ",pastPost:"ថ្ងៃដើមកន្លងផុតហើយ សូមចុច «កែ» ដើម្បីដាក់ថ្ងៃថ្មី",badlogin:"ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ",
   locked:"ព្យាយាមខុសច្រើនដងពេក សូមរង់ចាំ ១០ នាទី",noname:"សូមបញ្ចូលឈ្មោះបង្ហាញ",
   badusername:"ឈ្មោះអ្នកប្រើត្រូវមាន ៣-៣០ តួ (a-z, 0-9, . _ -) គ្មានដកឃ្លា",taken:"ឈ្មោះអ្នកប្រើនេះមានរួចហើយ",
-  nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",badold:"ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ",nousername:"គណនីនេះមិនទាន់មានឈ្មោះអ្នកប្រើ សូមសុំម្ចាស់កំណត់",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
+  nopw:"សូមដាក់ពាក្យសម្ងាត់",shortpw:"ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ",badold:"ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ",samepw:"ពាក្យសម្ងាត់ថ្មីត្រូវខុសពីពាក្យសម្ងាត់បច្ចុប្បន្ន",mustchange:"សូមប្តូរពាក្យសម្ងាត់ជាមុនសិន",nousername:"គណនីនេះមិនទាន់មានឈ្មោះអ្នកប្រើ សូមសុំម្ចាស់កំណត់",lastowner:"ត្រូវមានម្ចាស់យ៉ាងតិចម្នាក់",
   self:"មិនអាចលុបគណនីខ្លួនឯងបានទេ",forbidden:"អ្នកគ្មានសិទ្ធិធ្វើសកម្មភាពនេះទេ",missing:"សូមបញ្ចូលកម្មវត្ថុ និងថ្ងៃ",
   notfound:"រកមិនឃើញកម្មវិធីនេះ (ប្រហែលត្រូវបានលុបរួច)",network:"មិនអាចភ្ជាប់ server បាន សូមពិនិត្យអ៊ីនធឺណិត",
   noapi:"មិនទាន់កំណត់តំណ API (អថេរ API ក្នុង index.html)",badEnd:"ដល់ថ្ងៃ មិនអាចមុនថ្ងៃចាប់ផ្តើមទេ",noRep:"សូមបញ្ចូលឈ្មោះអ្នកតំណាង",badEndTime:"ដល់ម៉ោង ត្រូវក្រោយម៉ោងចាប់ផ្តើម",
@@ -468,7 +469,7 @@ var EN={"📋 ចម្លងពីឆ្នាំមុន":"📋 Copy from las
   "សូមបិទភ្ជាប់បញ្ជីថ្ងៃឈប់សម្រាកសិន":"Please paste the holiday list first","រកមិនឃើញថ្ងៃបុណ្យថ្មីទេ សូមបញ្ចូលដោយដៃ":"No new holidays found. Please add them by hand",
   "បានរក្សាទុកថ្ងៃឈប់សម្រាក":"Holidays saved","ថ្ងៃឈប់សម្រាក៖":"Holiday:",
   "អានប្រកាសមិនបាន សូមបិទភ្ជាប់ ឬបញ្ចូលដោយដៃ":"Couldn't read the announcement. Please paste or add by hand",
-  "កាលវិភាគ":"Schedule","ប្តូរពាក្យសម្ងាត់":"Change password","ពាក្យសម្ងាត់បច្ចុប្បន្ន":"Current password","ពាក្យសម្ងាត់ថ្មី":"New password","វាយពាក្យសម្ងាត់ថ្មីម្តងទៀត":"Repeat new password","យ៉ាងតិច ៦ តួ":"At least 6 characters","ប្តូររួច ទូរសព្ទ ឬកុំព្យូទ័រផ្សេងទៀតដែលចូលគណនីនេះ ត្រូវចូលម្តងទៀតដោយពាក្យសម្ងាត់ថ្មី។":"After changing, other phones or computers signed in to this account must sign in again with the new password.","សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន":"Please enter your current password","ពាក្យសម្ងាត់ថ្មីទាំងពីរមិនដូចគ្នា":"The two new passwords do not match","បានប្តូរពាក្យសម្ងាត់":"Password changed","ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ":"Current password is incorrect","គណនីនេះមិនទាន់មានឈ្មោះអ្នកប្រើ សូមសុំម្ចាស់កំណត់":"This account has no username yet; ask the owner to set one","សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់":"Enter your username and password",
+  "កាលវិភាគ":"Schedule","ប្តូរពាក្យសម្ងាត់":"Change password","ពាក្យសម្ងាត់បច្ចុប្បន្ន":"Current password","ពាក្យសម្ងាត់ថ្មី":"New password","វាយពាក្យសម្ងាត់ថ្មីម្តងទៀត":"Repeat new password","យ៉ាងតិច ៦ តួ":"At least 6 characters","ប្តូររួច ទូរសព្ទ ឬកុំព្យូទ័រផ្សេងទៀតដែលចូលគណនីនេះ ត្រូវចូលម្តងទៀតដោយពាក្យសម្ងាត់ថ្មី។":"After changing, other phones or computers signed in to this account must sign in again with the new password.","សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន":"Please enter your current password","ពាក្យសម្ងាត់ថ្មីទាំងពីរមិនដូចគ្នា":"The two new passwords do not match","បានប្តូរពាក្យសម្ងាត់":"Password changed","សូមប្តូរពាក្យសម្ងាត់":"Please change your password","នេះជាពាក្យសម្ងាត់ដំបូង។ សូមកំណត់ពាក្យសម្ងាត់ថ្មីរបស់អ្នក មុនប្រើ app។":"This is the initial password. Please set your own new password before using the app.","ពាក្យសម្ងាត់ថ្មីត្រូវខុសពីពាក្យសម្ងាត់បច្ចុប្បន្ន":"The new password must be different from the current one","សូមប្តូរពាក្យសម្ងាត់ជាមុនសិន":"Please change your password first","ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ":"Current password is incorrect","គណនីនេះមិនទាន់មានឈ្មោះអ្នកប្រើ សូមសុំម្ចាស់កំណត់":"This account has no username yet; ask the owner to set one","សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់":"Enter your username and password",
   "ឈ្មោះអ្នកប្រើ (username)":"Username","ពាក្យសម្ងាត់ (password)":"Password","ចូល":"Sign in",
   "ធ្វើបច្ចុប្បន្នភាពទិន្នន័យ":"Refresh data","ប្រជុំនឹងមកដល់":"Upcoming meetings","កម្មវិធីនឹងមកដល់":"Upcoming events",
   "រយៈពេល":"Period","ទាំងអស់":"All","ថ្ងៃនេះ":"Today","ថ្ងៃស្អែក":"Tomorrow","ស្អែក":"Tomorrow","សប្តាហ៍នេះ":"This week","សប្តាហ៍ក្រោយ":"Next week","ខែនេះ":"This month",
@@ -578,6 +579,7 @@ function refresh(){
   return call({action:"list"}).then(function(r){
     if(r.ok){applyList(r);if(view==="trash")loadTrash()}
     else if(r.error==="unauthorized"){if(!me)logout(ERR.unauthorized)}
+    else if(r.error==="mustchange")mustChange("");
     else{if(me)toast(errText(r));else showLogin(errText(r))}
     return r})
 }
@@ -591,16 +593,17 @@ function loadTrash(){
 function showLogin(msg){me=null;$("#app").hidden=true;$("#nav").hidden=true;$("#login").hidden=false;
   $("#lErr").textContent=msg||(API?"":ERR.noapi);setTimeout(function(){$("#lUser").focus()},50)}
 function enter(){$("#login").hidden=true;$("#app").hidden=false;$("#nav").hidden=false;$("#usersBtn").hidden=$("#logBtn").hidden=!isOwner();$("#holBtn").hidden=false;$("#pwBtn").hidden=!(me&&me.username)}
-function logout(msg){code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];busyL=[];health=[];trash=null;view="list";
+function logout(msg){pUnforce();code="";lsSet(CODE_KEY,null);lsSet(CACHE_KEY,null);items=[];busyL=[];health=[];trash=null;view="list";
   closeSheet();$("#mScrim").classList.remove("open");$("#uScrim").classList.remove("open");$("#pScrim").classList.remove("open");$("#gScrim").classList.remove("open");$("#hScrim").classList.remove("open");holidays=[];holDraft=[];$("#lPass").value="";showLogin(msg)}
 function doLogin(){
   var u=$("#lUser").value.trim(),p=$("#lPass").value,b=$("#lGo");
   if(!p){$("#lErr").textContent="សូមបញ្ចូលពាក្យសម្ងាត់";$("#lPass").focus();return}
   if(b.disabled)return;busy(b,"កំពុងពិនិត្យ...");$("#lErr").textContent="";code="";
   call({action:"login",username:u,password:p}).then(function(r){
-    if(!r.ok)return r;code=r.code;return call({action:"list"})
+    if(!r.ok)return r;code=r.code;return r.reset?{ok:false,error:"mustchange"}:call({action:"list"})
   }).then(function(r){unbusy(b);
     if(r.ok){lsSet(CODE_KEY,code);$("#lPass").value="";applyList(r);toast("សួស្តី "+r.name)}
+    else if(r.error==="mustchange"){lsSet(CODE_KEY,code);mustChange(p);$("#lPass").value=""}
     else{code="";$("#lErr").textContent=errText(r)}})
 }
 $("#lGo").onclick=doLogin;
@@ -654,9 +657,17 @@ $("#mScrim").onclick=function(e){if(e.target===this)this.classList.remove("open"
 $("#usersBtn").onclick=function(){$("#mScrim").classList.remove("open");uReset();$("#uList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#uScrim").classList.add("open");loadUsers()};
 $("#uClose").onclick=function(){$("#uScrim").classList.remove("open")};
 /* ប្តូរពាក្យសម្ងាត់ខ្លួនឯង (គ្រប់តួនាទី; action passwd) */
-$("#pwBtn").onclick=function(){$("#mScrim").classList.remove("open");$("#pOld").value=$("#pNew").value=$("#pNew2").value="";$("#pScrim").classList.add("open");setTimeout(function(){$("#pOld").focus()},50)};
-$("#pClose").onclick=function(){$("#pScrim").classList.remove("open")};
-$("#pScrim").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+/* ពាក្យសម្ងាត់ដំបូង (admin/admin)៖ បង្ខំប្តូរមុនប្រើ app — server បដិសេធ action ផ្សេង (mustchange) */
+var pForce=false;
+function pMode(on,old){pForce=on;$("#pScrim").classList.toggle("force",on);$("#pTitle").textContent=on?"សូមប្តូរពាក្យសម្ងាត់":"ប្តូរពាក្យសម្ងាត់";
+  $("#pForce").hidden=!on;$("#pHint").hidden=on;$("#pClose").textContent=on?"ចាកចេញ":"បិទ";
+  $("#pOld").hidden=$('label[for="pOld"]').hidden=!!(on&&old);$("#pOld").value=on&&old||""}
+function pUnforce(){if(pForce)pMode(false)}
+function mustChange(old){me=null;$("#app").hidden=true;$("#nav").hidden=true;$("#login").hidden=false;$("#lErr").textContent="";
+  pMode(true,old);$("#pNew").value=$("#pNew2").value="";$("#pScrim").classList.add("open");setTimeout(function(){$(old?"#pNew":"#pOld").focus()},50)}
+$("#pwBtn").onclick=function(){pUnforce();$("#mScrim").classList.remove("open");$("#pOld").value=$("#pNew").value=$("#pNew2").value="";$("#pScrim").classList.add("open");setTimeout(function(){$("#pOld").focus()},50)};
+$("#pClose").onclick=function(){if(pForce)logout();else $("#pScrim").classList.remove("open")};
+$("#pScrim").onclick=function(e){if(e.target===this&&!pForce)this.classList.remove("open")};
 $("#pSave").onclick=function(){var b=this;if(b.disabled)return;
   var o=$("#pOld").value,n=$("#pNew").value;
   if(!o){toast("សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន");$("#pOld").focus();return}
@@ -665,7 +676,8 @@ $("#pSave").onclick=function(){var b=this;if(b.disabled)return;
   busy(b,"កំពុងរក្សាទុក...");
   call({action:"passwd",old:o,password:n}).then(function(r){unbusy(b);
     if(!r.ok){toast(errText(r));return}
-    code=r.code;lsSet(CODE_KEY,code);$("#pScrim").classList.remove("open");toast("បានប្តូរពាក្យសម្ងាត់")})};
+    code=r.code;lsSet(CODE_KEY,code);$("#pScrim").classList.remove("open");toast("បានប្តូរពាក្យសម្ងាត់");
+    if(pForce){pMode(false);refresh()}})};
 /* កត់ត្រាការកែប្រែ (ម្ចាស់)៖ ដាក់ក្រុមតាមថ្ងៃ ថ្មី→ចាស់ */
 $("#logBtn").onclick=function(){$("#mScrim").classList.remove("open");$("#gList").innerHTML='<div class="empty">កំពុងផ្ទុក...</div>';$("#gScrim").classList.add("open");
   call({action:"log"}).then(function(r){
@@ -968,7 +980,7 @@ function closeSheet(){if($("#scrim").classList.contains("open"))dropScans(true);
 $("#add").onclick=function(){openSheet()};
 $("#cancel").onclick=closeSheet;
 $("#scrim").onclick=function(e){if(e.target===this)closeSheet()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");$("#pScrim").classList.remove("open");$("#gScrim").classList.remove("open");hClose();$("#mScrim").classList.remove("open")}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeSheet();$("#uScrim").classList.remove("open");if(!pForce)$("#pScrim").classList.remove("open");$("#gScrim").classList.remove("open");hClose();$("#mScrim").classList.remove("open")}});
 $("#fDate").onchange=function(){$("#fEnd").min=this.value;if($("#fEnd").value&&$("#fEnd").value<this.value){$("#fEnd").value="";toast("បានសម្អាត «ដល់ថ្ងៃ» ព្រោះនៅមុនថ្ងៃចាប់ផ្តើម")}dayInfo()};
 $("#fFiles").onchange=function(e){var c=e.target.closest("input[data-c]");if(!c)return;formFiles[+c.dataset.c].on=c.checked;renderFiles()};
 $("#fFiles").onclick=function(e){var b=e.target.closest("button[data-n]");if(!b)return;formFiles.splice(+b.dataset.n,1);renderFiles()};

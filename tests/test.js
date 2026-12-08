@@ -5,6 +5,7 @@ const CODE = require('path').join(__dirname, '..', 'Code.gs');
 const E = makeEnv(CODE), { gs, props, tg, sheets } = E;
 props.CHAT_ID = '-100123'; props.BOT_TOKEN = 'x';
 gs.setup();
+const ADM = sheets.Users._d[1].slice();                 // ម្ចាស់ដំបូង admin/admin ពី setup()
 // owner + assistant codes
 const U = sheets.Users._d; U[1] = ['OWN', 'ម្ចាស់', 'owner']; U.push(['AST', 'ជំនួយ', 'assistant']);
 const own = b => gs.api_(Object.assign({ code: 'OWN' }, b)), ast = b => gs.api_(Object.assign({ code: 'AST' }, b));
@@ -425,4 +426,18 @@ t('assistant permissions: att/trash/restore (not secret), holidays, change own p
   assert.equal(gs.api_({ code: c2, action: 'passwd', old: 'newpass1', password: 'another1' }).error, 'locked');
   assert.equal(ast({ action: 'users' }).error, 'forbidden'); assert.equal(ast({ action: 'log' }).error, 'forbidden');
 }, 'function passwd_');
+t('first login admin/admin must change password', () => {
+  assert.deepEqual(ADM.slice(1, 4).concat(ADM[6]), ['ម្ចាស់', 'owner', 'admin', 'Y']);
+  U.push(ADM);
+  const r = gs.api_({ action: 'login', username: 'admin', password: 'admin' }); assert.ok(r.ok && r.code && r.reset);
+  const adm = b => gs.api_(Object.assign({ code: r.code }, b));
+  ['list', 'save', 'users', 'trash', 'log', 'holSave'].forEach(a => assert.equal(adm({ action: a }).error, 'mustchange', a));
+  assert.equal(adm({ action: 'passwd', old: 'admin', password: 'admin' }).error, 'shortpw');
+  assert.equal(adm({ action: 'passwd', old: 'admin12', password: 'admin12' }).error, 'badold');
+  const c = adm({ action: 'passwd', old: 'admin', password: 'newadmin1' }); assert.ok(c.ok && c.code !== r.code);
+  const l = gs.api_({ code: c.code, action: 'list' }); assert.ok(l.ok && l.role === 'owner');
+  assert.equal(gs.api_({ action: 'login', username: 'admin', password: 'admin' }).error, 'badlogin');
+  const r2 = gs.api_({ action: 'login', username: 'admin', password: 'newadmin1' }); assert.ok(r2.ok && !r2.reset);
+  assert.ok(!own({ action: 'users' }).users.some(x => x.username === 'admin' && x.reset));
+}, 'mustchange');
 console.log('ALL', ok, 'passed');
