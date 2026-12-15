@@ -755,13 +755,23 @@ function cardA_(o, dn) {
   L.push(j([o.team && '☎️ ' + h_(kh_(o.team)), h_(status_(o))]));   // ទំនាក់ទំនង · ស្ថានភាព នៅជួរចុងក្រោយ
   return L.join('\n');
 }
+/* ទម្រង់ចាស់ (រក្សាទុកសម្រាប់ត្រឡប់ទៅវិញ)៖ Script Properties `TG_FORMAT` = `old` → blocks_ ប្រើ body_/short_ អត្ថបទធម្មតា
+   ជាមួយលេខរៀង «ទី១/៣» ដូចមុន ១៥ ធ្នូ ២០២៦; លុប property ឬដាក់តម្លៃផ្សេង → គំរូ ក */
+const oldFmt_ = () => String(P.getProperty('TG_FORMAT') || '').trim().toLowerCase() === 'old';
+function short_(o, seq, dn) {
+  const tm = o.time ? '\n⏰ ម៉ោង ' + tm_(o) : '';
+  const d = dayN_(dn);
+  if (o.secret === 'Y') return '🔁 ⛔ រវល់' + d + ' ' + seq + tm;
+  return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
+}
 function shortA_(o, dn) {                                // ថ្ងៃបន្តនៃកម្មវិធីច្រើនថ្ងៃ (ក្នុងរយៈពេលវែង)
   return lineA_(o, dn) + (o.secret === 'Y' ? '' : '\n🔁 បន្ត · ' + h_(status_(o)));
 }
 function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោះបន្ថែម (មិនបង្ខំ)
+  const old = oldFmt_(), H = old ? (x => String(x)) : h_;   // ទម្រង់ចាស់ = អត្ថបទធម្មតា (មិន escape)
   const ev = rows_().filter(o => o.deleted !== 'Y' && o.post !== 'Y' && o.date && last_(o) >= from && o.date <= to && (!pick || pick(o)));
   const hs = hols_().filter(h => h.date <= to && holLast_(h) >= from);
-  if (!ev.length) return [h_((empty || head + '\n\n📭 មិនមានកម្មវិធី') + (from === to ? (holOn_(from, hs) ? ' · 🎉 ' + holOn_(from, hs) : '')
+  if (!ev.length) return [H((empty || head + '\n\n📭 មិនមានកម្មវិធី') + (from === to ? (holOn_(from, hs) ? ' · 🎉 ' + holOn_(from, hs) : '')
     : hs.map(h => '\n🎉 ' + fd_(h.date) + (h.end ? ' ដល់ ' + fd_(h.end) : '') + '៖ ' + h.name).join('')))];
   const byDay = {};
   ev.forEach(o => {
@@ -769,10 +779,16 @@ function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោ
     for (let d = o.date < from ? from : o.date, first = true; d <= end; d = add_(d, 1), first = false)
       (byDay[d] = byDay[d] || []).push({ o: o, dn: { n: nth_(o.date, d), N: N }, full: first || from === to });
   });
-  const out = ['<b>' + h_(head) + '</b>'];
+  const out = [old ? head : '<b>' + h_(head) + '</b>'];
   Object.keys(byDay).sort().forEach(d => {
     const a = byDay[d].sort((x, y) => (x.o.time || '99:99').localeCompare(y.o.time || '99:99')), n = a.length;
     const hol = holOn_(d, hs);
+    if (old) {
+      out.push('━━━━━━━━━━━━━━\n📆 ' + fd_(d) + ' (' + kh_(n) + ' កម្មវិធី)' + (hol ? '\n🎉 ' + hol : '') + '\n━━━━━━━━━━━━━━');
+      a.forEach((x, i) => { const seq = 'ទី' + kh_(i + 1) + '/' + kh_(n);
+        out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + (x.full ? body_(x.o, seq, x.dn) : short_(x.o, seq, x.dn))); });
+      return;
+    }
     out.push('━━━━━━━━━━━━━━\n📆 <b>' + fd_(d) + '</b> · ' + kh_(n) + ' កម្មវិធី' + (hol ? '\n🎉 ' + h_(hol) : '') + '\n━━━━━━━━━━━━━━');
     a.forEach((x, i) => out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + (x.full ? cardA_(x.o, x.dn) : shortA_(x.o, x.dn))));
   });
@@ -844,11 +860,12 @@ function pollTelegram() {
 }
 function sendBlocks_(bl) {                               // បំបែកសារកុំឱ្យលើស ៤០៩៦ តួអក្សរ; true = ផ្ញើបានទាំងអស់
   let cur = '', ok = true;
+  const html = !oldFmt_();                               // គំរូ ក = HTML; ទម្រង់ចាស់ = អត្ថបទធម្មតា
   bl.forEach(b => {
-    if (cur && (cur + '\n\n' + b).length > 3800) { ok = send_(cur, true).ok && ok; cur = b; }
+    if (cur && (cur + '\n\n' + b).length > 3800) { ok = send_(cur, html).ok && ok; cur = b; }
     else cur = cur ? cur + '\n\n' + b : b;
   });
-  if (cur) ok = send_(cur, true).ok && ok;
+  if (cur) ok = send_(cur, html).ok && ok;
   return ok;
 }
 function tg_(u) {
