@@ -736,11 +736,11 @@ const h_ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, 
 const url_ = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
 const a_ = (u, t) => url_(u) ? '<a href="' + h_(url_(u)) + '">' + h_(t) + '</a>' : h_(u);
 const dayA_ = dn => dn && dn.N > 1 ? ' (ថ្ងៃ ' + kh_(dn.n) + '/' + kh_(dn.N) + ')' : '';
-function lineA_(o, dn) {                                 // ជួរទីមួយ៖ ចំណុចពណ៌ + <b>ម៉ោង · កម្មវត្ថុ</b> (ថ្ងៃ n/N)
+function lineA_(o, dn, one) {                            // ជួរទីមួយ៖ ចំណុចពណ៌ + <b>ម៉ោង · កម្មវត្ថុ</b> (ថ្ងៃ n/N); one = តែបន្ទាត់ទីមួយនៃកម្មវត្ថុ
   const tm = o.time ? tm_(o) + ' · ' : '';
   if (o.secret === 'Y') return '⚫ <b>' + tm + '⛔ រវល់</b>' + dayA_(dn);
   const t = String(o.title).split('\n');
-  return (o.k === 'meet' ? '🔵' : '🟡') + ' <b>' + h_(tm + t[0]) + '</b>' + dayA_(dn) + (t.length > 1 ? '\n' + h_(t.slice(1).join('\n')) : '');
+  return (o.k === 'meet' ? '🔵' : '🟡') + ' <b>' + h_(tm + t[0]) + '</b>' + dayA_(dn) + (!one && t.length > 1 ? '\n' + h_(t.slice(1).join('\n')) : '');
 }
 function cardA_(o, dn) {
   if (o.secret === 'Y') return lineA_(o, dn);
@@ -765,7 +765,7 @@ function short_(o, seq, dn) {
   return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
 }
 function shortA_(o, dn) {                                // ថ្ងៃបន្តនៃកម្មវិធីច្រើនថ្ងៃ (ក្នុងរយៈពេលវែង)
-  return lineA_(o, dn) + (o.secret === 'Y' ? '' : '\n🔁 បន្ត · ' + h_(status_(o)));
+  return lineA_(o, dn, true) + (o.secret === 'Y' ? '' : '\n🔁 បន្ត · ' + h_(status_(o)));
 }
 function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោះបន្ថែម (មិនបង្ខំ)
   const old = oldFmt_(), H = old ? (x => String(x)) : h_;   // ទម្រង់ចាស់ = អត្ថបទធម្មតា (មិន escape)
