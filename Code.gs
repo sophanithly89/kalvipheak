@@ -263,7 +263,7 @@ function api_(b) {
     return { ok: true };
   }
 
-  let note = '';                                        // សារទៅ group ផ្ញើក្រោយដោះ lock
+  let note = '', noteHtml = false;                      // សារទៅ group ផ្ញើក្រោយដោះ lock (noteHtml = parse_mode HTML)
   const out = (() => {
   if (b.action === 'save') return lock_(() => {
     const e = b.item || {};
@@ -361,13 +361,13 @@ function api_(b) {
     s.getRange(o._row, COLS.indexOf('deleted') + 1, 1, 2).setValues([['', '']]);
     s.getRange(o._row, COLS.indexOf('deletedAt') + 1).setValue('');
     if (o.deleted === 'Y') log_(u, 'ស្តារវិញ', o, '');
-    if (o.deleted === 'Y' && (o.end || o.date) >= today_()) note = '♻️ ស្តារវិញ\n\n' + body_(o);
+    if (o.deleted === 'Y' && (o.end || o.date) >= today_()) { noteHtml = !oldFmt_(); note = noteHtml ? '♻️ ស្តារវិញ\n' + oneB_(o) : '♻️ ស្តារវិញ\n\n' + body_(o); }
     return { ok: true };
   });
 
   return { ok: false, error: 'forbidden' };
   })();
-  if (note) { try { send_(note); } catch (x) { Logger.log(x); } }
+  if (note) { try { send_(note, noteHtml); } catch (x) { Logger.log(x); } }
   return out;
 }
 
@@ -710,6 +710,12 @@ function body_(o, seq, dn) {                            // seq = លេខរៀ
 }
 /* ឈ្មោះ ថ្ងៃ ម៉ោង (សម្ងាត់ = រវល់) សម្រាប់សារលុប */
 function head_(o) {
+  if (!oldFmt_()) {                                      // ទម្រង់ថ្មី៖ 📆 ថ្ងៃ → ⏰ ម៉ោង → 📝 កម្មវត្ថុ (ឬ ⛔ រវល់)
+    const L = ['📆 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '')];
+    if (o.time) L.push('⏰ ម៉ោង ' + tm_(o));
+    L.push(o.secret === 'Y' ? '⛔ រវល់' : '📝 ' + o.title);
+    return L.join('\n');
+  }
   const L = [];
   if (o.secret !== 'Y') L.push('📝 ' + o.title);
   L.push('📅 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : ''));
@@ -724,7 +730,7 @@ function changeMsg_(a, b) {
   const L = [];
   if (dt(a) !== dt(b)) L.push('📅 ' + dt(a) + ' → ' + dt(b));
   if (tm(a) !== tm(b)) L.push('⏰ ' + tm(a) + ' → ' + tm(b));
-  if (b.secret !== 'Y' && a.secret !== 'Y' && a.place !== b.place) L.push('📍 ទីកន្លែងប្រារព្ធពិធី៖ ' + (a.place || 'គ្មាន') + ' → ' + (b.place || 'គ្មាន'));
+  if (b.secret !== 'Y' && a.secret !== 'Y' && a.place !== b.place) L.push('📍 ' + (oldFmt_() ? 'ទីកន្លែងប្រារព្ធពិធី' : 'ទីកន្លែង') + '៖ ' + (a.place || 'គ្មាន') + ' → ' + (b.place || 'គ្មាន'));
   if (!L.length) return '';
   if (b.secret === 'Y') return '✏️ ប្តូរកាលវិភាគ (⛔ រវល់)\n' + L.join('\n');
   return '✏️ ប្តូរកាលវិភាគ\n📝 ' + b.title + (b.time && tm(a) === tm(b) ? '\n⏰ ម៉ោង ' + tm_(b) : '') + '\n' + L.join('\n');
@@ -737,11 +743,11 @@ const h_ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, 
 const url_ = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
 const a_ = (u, t) => url_(u) ? '<a href="' + h_(url_(u)) + '">' + h_(t) + '</a>' : h_(u);
 const seqB_ = (i, n) => ' (កម្មវិធីទី ' + kh_(i) + ' នៃ ' + kh_(n) + ')';
-const timeB_ = (o, i, n) => '⏰ ' + (o.time ? 'ម៉ោង ' + tm_(o) : 'គ្មានម៉ោង') + seqB_(i, n);
+const timeB_ = (o, i, n) => '⏰ ' + (o.time ? 'ម៉ោង ' + tm_(o) : 'គ្មានម៉ោង') + (n ? seqB_(i, n) : '');
 function cardB_(o, i, n, dn) {
   if (o.secret === 'Y') return timeB_(o, i, n) + '\n⛔ រវល់' + dayN_(dn);
   const t = String(o.title).split('\n'); t[0] += dayN_(dn);
-  const L = [timeB_(o, i, n), '📝 ' + h_(t.join('\n'))];
+  const L = (n || o.time ? [timeB_(o, i, n)] : []).concat('📝 ' + h_(t.join('\n')));
   if (o.place) L.push('📍 ទីកន្លែង៖ ' + h_(o.place));
   if (o.map) L.push('🗺 ' + a_(o.map, 'ផែនទី'));
   if (o.org) L.push('🎙 ក្រោមអធិបតីភាព៖ ' + h_(o.org));
@@ -751,6 +757,10 @@ function cardB_(o, i, n, dn) {
   if (o.note) L.push('💬 ' + h_(o.note));
   files_(o).forEach(f => L.push('📎 ' + a_(f.url, f.name || 'លិខិត')));
   return L.join('\n');
+}
+/* សារមួយកម្មវិធី (⏰ មុន ១ ម៉ោង, ♻️ ស្តារ)៖ «📆 ថ្ងៃ» រួចទម្រង់ដូចសារសរុប (គ្មាន «កម្មវិធីទី…», គ្មានម៉ោង = មិនបង្ហាញជួរ ⏰) */
+function oneB_(o, dn) {
+  return '📆 ' + fd_(o.date) + (o.end && o.end > o.date ? ' ដល់ ' + fd_(o.end) : '') + '\n' + cardB_(o, 0, 0, dn);
 }
 function shortB_(o, i, n, dn) {                          // ថ្ងៃបន្តនៃកម្មវិធីច្រើនថ្ងៃ (ក្នុងរយៈពេលវែង)
   return timeB_(o, i, n) + '\n🔁 ' + (o.secret === 'Y' ? '⛔ រវល់' : 'បន្ត៖ ' + h_(String(o.title).split('\n')[0])) + dayN_(dn);
@@ -1072,7 +1082,8 @@ function checkReminders() {
       if (d < o.date || d > last_(o) || (done && done >= d)) return;
       const start = kht_(d, o.time);
       if (start < now || now < new Date(start.getTime() - 36e5)) return;
-      if (send_('⏰ ជូនដំណឹងមុន ១ ម៉ោង\n\n' + body_(o, '', { n: nth_(o.date, d), N: N })).ok)
+      if ((oldFmt_() ? send_('⏰ ជូនដំណឹងមុន ១ ម៉ោង\n\n' + body_(o, '', { n: nth_(o.date, d), N: N }))
+                      : send_('⏰ ជូនដំណឹងមុន ១ ម៉ោង\n' + oneB_(o, { n: nth_(o.date, d), N: N }), true)).ok)
         s.getRange(o._row, COLS.indexOf('sent30') + 1).setValue('Y ' + d);
     });
   });
