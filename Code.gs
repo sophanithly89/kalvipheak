@@ -729,38 +729,75 @@ function changeMsg_(a, b) {
   if (b.secret === 'Y') return '✏️ ប្តូរកាលវិភាគ (⛔ រវល់)\n' + L.join('\n');
   return '✏️ ប្តូរកាលវិភាគ\n📝 ' + b.title + (b.time && tm(a) === tm(b) ? '\n⏰ ម៉ោង ' + tm_(b) : '') + '\n' + L.join('\n');
 }
-/* កម្មវិធីច្រើនថ្ងៃ៖ ដាក់ក្រោមក្បាលគ្រប់ថ្ងៃដែលវាប្រព្រឹត្តទៅក្នុងរយៈពេល; ព័ត៌មានពេញនៅថ្ងៃទីមួយក្នុងរយៈពេល
-   (ឬគ្រប់ថ្ងៃ បើសួរតែមួយថ្ងៃ) ហើយថ្ងៃបន្ទាប់ៗមួយបន្ទាត់ «🔁 បន្ត៖ …» */
+/* ───────── ទម្រង់សារសរុប «គំរូ ក» (HTML)៖ ម៉ោង + កម្មវត្ថុ ដិតជួរតែមួយ, 🔵 ប្រជុំ / 🟡 កម្មវិធី / ⚫ រវល់,
+   ព័ត៌មានតូចៗរួមជួរដោយ « · », តំណផែនទីជាពាក្យ «ផែនទី»; ប្រើក្នុង blocks_ (៦ ព្រឹក, ១៨:០០, ពាក្យបញ្ជា)
+   កម្មវិធីច្រើនថ្ងៃ៖ ដាក់ក្រោមក្បាលគ្រប់ថ្ងៃក្នុងរយៈពេល; ព័ត៌មានពេញនៅថ្ងៃទីមួយ (ឬគ្រប់ថ្ងៃ បើសួរតែមួយថ្ងៃ) ថ្ងៃបន្ទាប់ៗ shortA_ ───────── */
+const h_ = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const url_ = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+const a_ = (u, t) => url_(u) ? '<a href="' + h_(url_(u)) + '">' + h_(t) + '</a>' : h_(u);
+const dayA_ = dn => dn && dn.N > 1 ? ' (ថ្ងៃ ' + kh_(dn.n) + '/' + kh_(dn.N) + ')' : '';
+function lineA_(o, dn) {                                 // ជួរទីមួយ៖ ចំណុចពណ៌ + <b>ម៉ោង · កម្មវត្ថុ</b> (ថ្ងៃ n/N)
+  const tm = o.time ? tm_(o) + ' · ' : '';
+  if (o.secret === 'Y') return '⚫ <b>' + tm + '⛔ រវល់</b>' + dayA_(dn);
+  const t = String(o.title).split('\n');
+  return (o.k === 'meet' ? '🔵' : '🟡') + ' <b>' + h_(tm + t[0]) + '</b>' + dayA_(dn) + (t.length > 1 ? '\n' + h_(t.slice(1).join('\n')) : '');
+}
+function cardA_(o, dn) {
+  if (o.secret === 'Y') return lineA_(o, dn);
+  const L = [lineA_(o, dn)], j = a => a.filter(Boolean).join(' · ');
+  const map = url_(o.map) ? '<a href="' + h_(url_(o.map)) + '">ផែនទី</a>' : (o.map ? h_(o.map) : '');
+  if (o.place || map) L.push('📍 ' + j([h_(o.place), map]));
+  if (o.org) L.push('🎙 ' + h_(o.org));
+  if (o.dress || o.people) L.push(j([o.dress && '👔 ' + h_(o.dress), o.people && '👥 ' + h_(o.people)]));
+  if (o.link) L.push('🔗 ' + a_(o.link, 'បើកតំណ (Zoom/Meet)'));
+  if (o.note) L.push('💬 ' + h_(o.note));
+  files_(o).forEach(f => L.push('📎 ' + a_(f.url, f.name || 'លិខិត')));
+  L.push(j([o.team && '☎️ ' + h_(kh_(o.team)), h_(status_(o))]));   // ទំនាក់ទំនង · ស្ថានភាព នៅជួរចុងក្រោយ
+  return L.join('\n');
+}
+/* ទម្រង់ចាស់ (រក្សាទុកសម្រាប់ត្រឡប់ទៅវិញ)៖ Script Properties `TG_FORMAT` = `old` → blocks_ ប្រើ body_/short_ អត្ថបទធម្មតា
+   ជាមួយលេខរៀង «ទី១/៣» ដូចមុន ១៥ ធ្នូ ២០២៦; លុប property ឬដាក់តម្លៃផ្សេង → គំរូ ក */
+const oldFmt_ = () => String(P.getProperty('TG_FORMAT') || '').trim().toLowerCase() === 'old';
 function short_(o, seq, dn) {
   const tm = o.time ? '\n⏰ ម៉ោង ' + tm_(o) : '';
   const d = dayN_(dn);
   if (o.secret === 'Y') return '🔁 ⛔ រវល់' + d + ' ' + seq + tm;
   return '🔁 បន្ត៖ ' + String(o.title).split('\n')[0] + d + ' ' + seq + tm + '\n📌 ស្ថានភាព៖ ' + status_(o);
 }
+function shortA_(o, dn) {                                // ថ្ងៃបន្តនៃកម្មវិធីច្រើនថ្ងៃ (ក្នុងរយៈពេលវែង)
+  return lineA_(o, dn) + (o.secret === 'Y' ? '' : '\n🔁 បន្ត · ' + h_(status_(o)));
+}
 function blocks_(from, to, head, empty, pick) {          // pick៖ ច្រោះបន្ថែម (មិនបង្ខំ)
+  const old = oldFmt_(), H = old ? (x => String(x)) : h_;   // ទម្រង់ចាស់ = អត្ថបទធម្មតា (មិន escape)
   const ev = rows_().filter(o => o.deleted !== 'Y' && o.post !== 'Y' && o.date && last_(o) >= from && o.date <= to && (!pick || pick(o)));
   const hs = hols_().filter(h => h.date <= to && holLast_(h) >= from);
-  if (!ev.length) return [(empty || head + '\n\n📭 មិនមានកម្មវិធី') + (from === to ? (holOn_(from, hs) ? ' · 🎉 ' + holOn_(from, hs) : '')
-    : hs.map(h => '\n🎉 ' + fd_(h.date) + (h.end ? ' ដល់ ' + fd_(h.end) : '') + '៖ ' + h.name).join(''))];
+  if (!ev.length) return [H((empty || head + '\n\n📭 មិនមានកម្មវិធី') + (from === to ? (holOn_(from, hs) ? ' · 🎉 ' + holOn_(from, hs) : '')
+    : hs.map(h => '\n🎉 ' + fd_(h.date) + (h.end ? ' ដល់ ' + fd_(h.end) : '') + '៖ ' + h.name).join('')))];
   const byDay = {};
   ev.forEach(o => {
     const N = nth_(o.date, last_(o)), end = last_(o) < to ? last_(o) : to;
     for (let d = o.date < from ? from : o.date, first = true; d <= end; d = add_(d, 1), first = false)
       (byDay[d] = byDay[d] || []).push({ o: o, dn: { n: nth_(o.date, d), N: N }, full: first || from === to });
   });
-  const out = [head];
+  const out = [old ? head : '<b>' + h_(head) + '</b>'];
   Object.keys(byDay).sort().forEach(d => {
     const a = byDay[d].sort((x, y) => (x.o.time || '99:99').localeCompare(y.o.time || '99:99')), n = a.length;
     const hol = holOn_(d, hs);
-    out.push('━━━━━━━━━━━━━━\n📆 ' + fd_(d) + ' (' + kh_(n) + ' កម្មវិធី)' + (hol ? '\n🎉 ' + hol : '') + '\n━━━━━━━━━━━━━━');
-    a.forEach((x, i) => { const seq = 'ទី' + kh_(i + 1) + '/' + kh_(n);
-      out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + (x.full ? body_(x.o, seq, x.dn) : short_(x.o, seq, x.dn))); });
+    if (old) {
+      out.push('━━━━━━━━━━━━━━\n📆 ' + fd_(d) + ' (' + kh_(n) + ' កម្មវិធី)' + (hol ? '\n🎉 ' + hol : '') + '\n━━━━━━━━━━━━━━');
+      a.forEach((x, i) => { const seq = 'ទី' + kh_(i + 1) + '/' + kh_(n);
+        out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + (x.full ? body_(x.o, seq, x.dn) : short_(x.o, seq, x.dn))); });
+      return;
+    }
+    out.push('━━━━━━━━━━━━━━\n📆 <b>' + fd_(d) + '</b> · ' + kh_(n) + ' កម្មវិធី' + (hol ? '\n🎉 ' + h_(hol) : '') + '\n━━━━━━━━━━━━━━');
+    a.forEach((x, i) => out.push((i ? '┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n' : '') + (x.full ? cardA_(x.o, x.dn) : shortA_(x.o, x.dn))));
   });
   return out;
 }
-function send_(text) {
-  const r = tgApi_('sendMessage', { chat_id: String(P.getProperty('CHAT_ID')).trim(), text: text,
-                                     disable_web_page_preview: true, protect_content: true });   // បិទ forward/ចម្លង
+function send_(text, html) {                             // html = true → parse_mode HTML (អត្ថបទអ្នកប្រើត្រូវ h_() រួច)
+  const q = { chat_id: String(P.getProperty('CHAT_ID')).trim(), text: text, disable_web_page_preview: true, protect_content: true };   // បិទ forward/ចម្លង
+  if (html) q.parse_mode = 'HTML';
+  const r = tgApi_('sendMessage', q);
   if (!r.ok) {
     Logger.log('sendMessage បរាជ័យ: ' + JSON.stringify(r));
     const n = Number(P.getProperty('TG_FAILS') || 0) + 1;
@@ -823,11 +860,12 @@ function pollTelegram() {
 }
 function sendBlocks_(bl) {                               // បំបែកសារកុំឱ្យលើស ៤០៩៦ តួអក្សរ; true = ផ្ញើបានទាំងអស់
   let cur = '', ok = true;
+  const html = !oldFmt_();                               // គំរូ ក = HTML; ទម្រង់ចាស់ = អត្ថបទធម្មតា
   bl.forEach(b => {
-    if (cur && (cur + '\n\n' + b).length > 3800) { ok = send_(cur).ok && ok; cur = b; }
+    if (cur && (cur + '\n\n' + b).length > 3800) { ok = send_(cur, html).ok && ok; cur = b; }
     else cur = cur ? cur + '\n\n' + b : b;
   });
-  if (cur) ok = send_(cur).ok && ok;
+  if (cur) ok = send_(cur, html).ok && ok;
   return ok;
 }
 function tg_(u) {
