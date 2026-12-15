@@ -140,18 +140,18 @@ t('multi-day: telegram groups under each day, short line later, daily 1h reminde
   // tomorrow summary on evening of D (for D2): CONF under D2 header, full body, day 2 of 3
   setNow(D + 'T18:01:00+07:00'); clear(); gs.checkReminders();
   let m = sent().map(x => x.text).join('\n');
-  // ទម្រង់ «គំរូ ក» (HTML)
+  // ទម្រង់ថ្មី (ទម្រង់ចាស់ដែលម្ចាស់កែ, HTML)
   assert.ok(sent().every(x => x.parse_mode === 'HTML'));
-  assert.match(m, new RegExp('📆 <b>' + gs.fd_(D2) + '</b>')); assert.ok(!m.includes('📆 <b>' + gs.fd_(D) + '</b>'), 'no start-day header');
-  assert.match(m, /🟡 <b>០៨:០០ · CONF<\/b> \(ថ្ងៃ ២\/៣\)\nline2/); assert.match(m, /📍 HALL/);
-  assert.match(m, /⚫ <b>១៣:០០ · ⛔ រវល់<\/b>/); assert.ok(!/SEC3/.test(m));
+  assert.match(m, new RegExp('📆 ' + gs.fd_(D2) + ' \\(')); assert.ok(!m.includes('📆 ' + gs.fd_(D) + ' ('), 'no start-day header');
+  assert.match(m, /⏰ ម៉ោង ០៨:០០ \(កម្មវិធីទី ១ នៃ ២\)\n📝 CONF \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)\nline2\n📍 ទីកន្លែង៖ HALL/);
+  assert.match(m, /⏰ ម៉ោង ១៣:០០ \(កម្មវិធីទី ២ នៃ ២\)\n⛔ រវល់/); assert.ok(!/SEC3/.test(m));
   // /week style range covering D..D3: full on D, short later
   const bl = gs.blocks_(D, D3, 'H').join('\n');
-  assert.equal((bl.match(/📍 HALL/g) || []).length, 1); assert.equal((bl.match(/line2/g) || []).length, 1);
-  assert.match(bl, /CONF<\/b> \(ថ្ងៃ ២\/៣\)\n🔁 បន្ត · /); assert.match(bl, /CONF<\/b> \(ថ្ងៃ ៣\/៣\)\n🔁 បន្ត · /);
-  assert.match(bl, /⚫ <b>១៣:០០ · ⛔ រវល់<\/b> \(ថ្ងៃ ២\/២\)/);
+  assert.equal((bl.match(/📍 ទីកន្លែង៖ HALL/g) || []).length, 1); assert.equal((bl.match(/line2/g) || []).length, 1);
+  assert.match(bl, /\n🔁 បន្ត៖ CONF \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)/); assert.match(bl, /\n🔁 បន្ត៖ CONF \(ថ្ងៃទី៣ នៃ ៣ ថ្ងៃ\)/);
+  assert.match(bl, /🔁 ⛔ រវល់ \(ថ្ងៃទី២ នៃ ២ ថ្ងៃ\)/);
   // range starting mid-event: full body on first day in range
-  const bl2 = gs.blocks_(D2, D3, 'H').join('\n'); assert.match(bl2, /CONF<\/b> \(ថ្ងៃ ២\/៣\)\nline2/); assert.match(bl2, /📍 HALL/);
+  const bl2 = gs.blocks_(D2, D3, 'H').join('\n'); assert.match(bl2, /📝 CONF \(ថ្ងៃទី២ នៃ ៣ ថ្ងៃ\)\nline2/); assert.match(bl2, /📍 ទីកន្លែង៖ HALL/);
   // ទម្រង់ចាស់ (TG_FORMAT = old)៖ អត្ថបទធម្មតា ដូចមុន
   props.TG_FORMAT = 'old';
   setNow(add(D, -1) + 'T18:01:00+07:00'); props.SENT_TOMORROW = ''; clear(); gs.checkReminders(); assert.ok(sent().every(x => !x.parse_mode));
@@ -185,7 +185,7 @@ t('delegate (rep): owner + assistant, name required, telegram status + note, not
   // assistant edit keeps rep
   ast({ action: 'save', item: Object.assign({}, it, { att: '', rep: '', title: 'DEL2' }) });
   it = own({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.att, 'rep'); assert.equal(it.rep, 'ឯកឧត្តម ក');
-  assert.match(gs.blocks_(D, D, 'H').join('\n'), /\n👤 ចាត់តំណាង៖ ឯកឧត្តម ក$/);
+  assert.ok(!/ស្ថានភាព|ចាត់តំណាង/.test(gs.blocks_(D, D, 'H').join('\n')), 'no status line in summaries');
   // owner save with att rep but empty name → error; switching away clears rep
   assert.equal(own({ action: 'save', item: Object.assign({}, it, { rep: '' }) }).error, 'noRep');
   own({ action: 'att', id: r.id, att: 'yes' }); assert.equal(gs.rows_().find(o => o.id === r.id).rep, '');
@@ -203,7 +203,7 @@ t('endTime: validation, display, change message', () => {
   { const w = Date.now(); while (Date.now() < w + 3); }
   const r = own({ action: 'save', item: { title: 'ET', date: D, time: '08:00', endTime: '11:00' } });
   let it = own({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.endTime, '11:00');
-  assert.match(gs.blocks_(D, D, 'H').join('\n'), /<b>០៨:០០ – ១១:០០ · ET<\/b>/);
+  assert.match(gs.blocks_(D, D, 'H').join('\n'), /⏰ ម៉ោង ០៨:០០ – ១១:០០ \(កម្មវិធីទី \S+ នៃ \S+\)\n📝 ET/);
   clear(); own({ action: 'save', item: Object.assign({}, it, { endTime: '12:00' }) });
   assert.match(sent()[0].text, /⏰ ០៨:០០ – ១១:០០ → ០៨:០០ – ១២:០០/);
   const sx = own({ action: 'save', item: { title: 'SX', date: D, time: '13:00', endTime: '15:00', secret: true } });
@@ -437,15 +437,16 @@ t('assistant permissions: att/trash/restore (not secret), holidays, change own p
   assert.equal(gs.api_({ code: c2, action: 'passwd', old: 'newpass1', password: 'another1' }).error, 'locked');
   assert.equal(ast({ action: 'users' }).error, 'forbidden'); assert.equal(ast({ action: 'log' }).error, 'forbidden');
 }, 'function passwd_');
-t('telegram «គំរូ ក»៖ escape HTML, តំណផែនទី, ស្ថានភាពជួរចុងក្រោយ', () => {
+t('telegram សារសរុប៖ ទម្រង់ថ្មី, escape HTML, តំណផែនទី', () => {
   const D = add(today, 123);
   own({ action: 'save', item: { k: 'meet', title: 'A <b> & "C"', date: D, time: '10:00', place: 'P<1>', map: 'https://maps.app.goo.gl/x?a=1&b=2', org: 'ORG', dress: 'DR', people: 'PP', team: '012 345', note: 'N&B' } });
   own({ action: 'save', item: { title: 'EV', k: 'event', date: D, map: 'not a url' } });
   const b = gs.blocks_(D, D, 'H<x>').join('\n\n');
-  assert.match(b, /^<b>H&lt;x&gt;<\/b>/);
-  assert.match(b, /🔵 <b>១០:០០ · A &lt;b&gt; &amp; &quot;C&quot;<\/b>\n📍 P&lt;1&gt; · <a href="https:\/\/maps\.app\.goo\.gl\/x\?a=1&amp;b=2">ផែនទី<\/a>\n🎙 ORG\n👔 DR · 👥 PP\n💬 N&amp;B\n☎️ ០១២ ៣៤៥ · ⏳ រង់ចាំការសម្រេច/);
-  assert.match(b, /🟡 <b>EV<\/b>\n📍 not a url\n⏳ រង់ចាំការសម្រេច/);
-  assert.ok(!/<(?!\/?(b|a)[ >])/.test(b.replace(/<a href="[^"]*">/g, '<a >')), 'only <b>/<a> tags');
+  assert.match(b, /^H&lt;x&gt;\n━━━━━━━━━━━━━━\n📆 [^\n]+ \(២ កម្មវិធី\)\n━━━━━━━━━━━━━━\n⏰ /, 'no blank lines after title/day header');
+  assert.match(b, /⏰ ម៉ោង ១០:០០ \(កម្មវិធីទី ១ នៃ ២\)\n📝 A &lt;b&gt; &amp; &quot;C&quot;\n📍 ទីកន្លែង៖ P&lt;1&gt;\n🗺 <a href="https:\/\/maps\.app\.goo\.gl\/x\?a=1&amp;b=2">ផែនទី<\/a>\n🎙 ក្រោមអធិបតីភាព៖ ORG\n👔 សម្លៀកបំពាក់៖ DR\n☎️ ទំនាក់ទំនង៖ ០១២ ៣៤៥\n💬 N&amp;B$/m);
+  assert.match(b, /\n\n┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n⏰ គ្មានម៉ោង \(កម្មវិធីទី ២ នៃ ២\)\n📝 EV\n🗺 not a url/);
+  assert.ok(!/📅|👥|PP|📌|📢|ទីកន្លែងប្រារព្ធពិធី/.test(b), 'removed lines');
+  assert.ok(!/<(?!\/?a[ >])/.test(b.replace(/<a href="[^"]*">/g, '<a >')), 'only <a> tags');
 });
 t('first login admin/admin must change password', () => {
   assert.deepEqual(ADM.slice(1, 4).concat(ADM[6]), ['ម្ចាស់', 'owner', 'admin', 'Y']);
