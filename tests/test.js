@@ -48,9 +48,9 @@ t('secret: hidden from assistant, busy list, masked change/delete msgs', () => {
   clear(); own({ action: 'remove', id: r.id }); assert.match(sent()[0].text, /❌ លុបចោល/); assert.ok(!/SECRET/.test(sent()[0].text));
 });
 t('remove/restore notify, deletedAt set & cleared', () => {
-  clear(); own({ action: 'remove', id: A.id }); assert.match(sent()[0].text, /❌ លុបចោល\n📝 A2/);
+  clear(); own({ action: 'remove', id: A.id }); assert.match(sent()[0].text, /^❌ លុបចោល\n📆 [^\n]+\n⏰ ម៉ោង [^\n]+\n📝 A2$/);
   const tr = own({ action: 'trash' }).items.find(i => i.id === A.id); assert.equal(tr.deletedAt, today);
-  clear(); own({ action: 'restore', id: A.id }); assert.match(sent()[0].text, /♻️ ស្តារវិញ/); assert.match(sent()[0].text, /📌 ស្ថានភាព៖ ✅ ចូលរួម/);
+  clear(); own({ action: 'restore', id: A.id }); assert.match(sent()[0].text, /^♻️ ស្តារវិញ\n📆 [^\n]+\n⏰ ម៉ោង [^\n]+\n📝 A2\n📍 ទីកន្លែង៖ /); assert.equal(sent()[0].parse_mode, 'HTML'); assert.ok(!/📌/.test(sent()[0].text));
   assert.equal(gs.rows_().find(o => o.id === A.id).deletedAt, '');
 });
 t('past item change/delete: no notification', () => {
@@ -179,7 +179,7 @@ t('delegate (rep): owner + assistant, name required, telegram status + note, not
   assert.equal(own({ action: 'att', id: r.id, att: 'rep', rep: '  ' }).error, 'noRep');
   assert.ok(ast({ action: 'att', id: r.id, att: 'rep', rep: 'X' }).ok);
   clear(); assert.ok(own({ action: 'att', id: r.id, att: 'rep', rep: 'ឯកឧត្តម ក' }).ok);
-  assert.equal(sent().length, 1); assert.match(sent()[0].text, /^👤 ចាត់តំណាង\n📝 DEL/); assert.match(sent()[0].text, /👤 តំណាង៖ ឯកឧត្តម ក/);
+  assert.equal(sent().length, 1); assert.match(sent()[0].text, /^👤 ចាត់តំណាង\n📆 [^\n]+\n⏰ ម៉ោង [^\n]+\n📝 DEL\n/); assert.match(sent()[0].text, /👤 តំណាង៖ ឯកឧត្តម ក/);
   clear(); own({ action: 'att', id: r.id, att: 'rep', rep: 'ឯកឧត្តម ក' }); assert.equal(sent().length, 0, 'same rep: no msg');
   let it = ast({ action: 'list' }).items.find(i => i.id === r.id); assert.equal(it.att, 'rep'); assert.equal(it.rep, 'ឯកឧត្តម ក');
   // assistant edit keeps rep
@@ -447,6 +447,18 @@ t('telegram សារសរុប៖ ទម្រង់ថ្មី, escape HTML
   assert.match(b, /\n\n┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n⏰ គ្មានម៉ោង \(កម្មវិធីទី ២ នៃ ២\)\n📝 EV\n🗺 not a url/);
   assert.ok(!/📅|👥|PP|📌|📢|ទីកន្លែងប្រារព្ធពិធី/.test(b), 'removed lines');
   assert.ok(!/<(?!\/?a[ >])/.test(b.replace(/<a href="[^"]*">/g, '<a >')), 'only <a> tags');
+});
+t('telegram សារមួយកម្មវិធី៖ ទម្រង់ថ្មី និង TG_FORMAT=old', () => {
+  const D = add(today, 140);
+  const r = own({ action: 'save', item: { k: 'meet', title: 'ONE', date: D, time: '09:00', place: 'PL', map: 'https://m.x/1', people: 'PPL' } });
+  clear(); own({ action: 'remove', id: r.id }); assert.match(sent()[0].text, /^❌ លុបចោល\n📆 [^\n]+\n⏰ ម៉ោង ០៩:០០\n📝 ONE$/);
+  clear(); own({ action: 'restore', id: r.id });
+  assert.match(sent()[0].text, /^♻️ ស្តារវិញ\n📆 [^\n]+\n⏰ ម៉ោង ០៩:០០\n📝 ONE\n📍 ទីកន្លែង៖ PL\n🗺 <a href="https:\/\/m\.x\/1">ផែនទី<\/a>$/);
+  props.TG_FORMAT = 'old';
+  clear(); own({ action: 'remove', id: r.id }); assert.match(sent()[0].text, /^❌ លុបចោល\n📝 ONE\n📅 /);
+  clear(); own({ action: 'restore', id: r.id }); assert.ok(!sent()[0].parse_mode);
+  assert.match(sent()[0].text, /^♻️ ស្តារវិញ\n\n📢 សេចក្តីជូនដំណឹងកិច្ចប្រជុំ\n📝 ONE\n📅 [^\n]+\n⏰ ម៉ោង ០៩:០០\n📍 ទីកន្លែងប្រារព្ធពិធី៖ PL\n🗺 https:\/\/m\.x\/1\n👥 អ្នកចូលរួម៖ PPL\n📌 ស្ថានភាព៖ /);
+  delete props.TG_FORMAT;
 });
 t('first login admin/admin must change password', () => {
   assert.deepEqual(ADM.slice(1, 4).concat(ADM[6]), ['ម្ចាស់', 'owner', 'admin', 'Y']);
